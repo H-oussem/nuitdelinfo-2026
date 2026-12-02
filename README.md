@@ -23,6 +23,28 @@ curl http://localhost:3000/api/logs    # in-memory error log (JSON)
 
 Optional config: copy `.env.example` to `.env` (`PORT`, `NODE_ENV`).
 
+## Docker / deployment
+
+The app is one always-on Node service (API + built frontend) listening on
+`0.0.0.0:$PORT` (default 3000). Platforms like Northflank or Railway can build
+the `Dockerfile` from the `main` branch and give an HTTPS URL.
+
+```bash
+docker build -t nuitdelinfo .
+docker run --rm -p 3000:3000 nuitdelinfo
+```
+
+- Required env vars: none for now (`PORT` is optional; platforms usually set it).
+- Health check: `GET /health` returns `{"status":"ok"}`.
+- Content negotiation only uses the `Accept` header, so it also works behind a
+  reverse proxy (`trust proxy` is set to 1).
+
+Test the deployed URL (plain text for curl, 10 s limit):
+
+```powershell
+curl.exe -sL --max-time 10 https://YOUR-URL
+```
+
 ## Quality
 
 ```bash

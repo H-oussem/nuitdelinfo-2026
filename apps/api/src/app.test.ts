@@ -58,7 +58,36 @@ describe('content negotiation on /', () => {
   });
 });
 
+describe('negotiation behind a reverse proxy', () => {
+  const proxyHeaders = {
+    'X-Forwarded-For': '203.0.113.5',
+    'X-Forwarded-Proto': 'https',
+    'X-Forwarded-Host': 'example.test',
+  };
+
+  it('still returns plain text to curl', async () => {
+    const res = await fetch(`${base}/`, {
+      headers: { ...proxyHeaders, Accept: '*/*', 'User-Agent': 'curl/8.0' },
+    });
+    expect(res.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+  });
+
+  it('still returns HTML to browsers', async () => {
+    const res = await fetch(`${base}/`, {
+      headers: { ...proxyHeaders, Accept: 'text/html,*/*;q=0.8' },
+    });
+    expect(res.headers.get('content-type')).toMatch(/^text\/html/);
+  });
+});
+
 describe('API', () => {
+  it('GET /health returns 200 JSON', async () => {
+    const res = await fetch(`${base}/health`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toMatch(/application\/json/);
+    expect(await res.json()).toEqual({ status: 'ok' });
+  });
+
   it('GET /api/content returns the same data as the data module', async () => {
     const body = (await (await fetch(`${base}/api/content`)).json()) as Content;
     expect(body).toEqual(getContent());

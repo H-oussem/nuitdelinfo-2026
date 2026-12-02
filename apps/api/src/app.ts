@@ -23,7 +23,15 @@ export function createApp(options: AppOptions = {}): Express {
 
   const app = express();
   app.disable('x-powered-by');
+  // Behind a platform reverse proxy (one hop). Content negotiation only reads
+  // the Accept header, which proxies forward unchanged.
+  app.set('trust proxy', 1);
   app.use(requestLogger());
+
+  // Liveness probe for the hosting platform.
+  app.get('/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
 
   // Built frontend assets (JS/CSS). "/" itself is handled below.
   if (hasWeb) app.use(express.static(webDist, { index: false }));
