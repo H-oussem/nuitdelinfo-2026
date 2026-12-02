@@ -44,3 +44,21 @@ Vite frontend, Vitest (coverage with v8), ESLint 9 (flat config).
 - Update the shared types in `packages/shared` BEFORE changing API contracts.
 - Write tests for new logic. Do not duplicate content: add it to the data module.
 - No secrets in git: use `.env` (ignored) and keep `.env.example` current.
+
+## Git policy
+
+The agent owns git and GitHub for this repo (GitHub user H-oussem, repo
+`nuitdelinfo-2026`): commit, push, branch, open PRs and merge without asking,
+then report briefly.
+
+- Commit small and often (every meaningful working step), with clear messages.
+- Work on a branch per feature (`feat/<name>`). Push branches freely.
+- Merge to `main` only when lint, typecheck, tests and build all pass locally.
+  Then push, watch CI, and fix it immediately if it goes red. Never leave
+  `main` red.
+- Prefer a PR merged with rebase or squash. Always pull/rebase before pushing,
+  because teammates also push.
+- Never force-push, never rewrite pushed history, never delete `main`, never
+  commit secrets or `.env`.
+- If a merge conflict touches code you did not write, stop and ask the user
+  instead of guessing.
