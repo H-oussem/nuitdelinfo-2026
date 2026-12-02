@@ -42,6 +42,9 @@ Vite frontend, Vitest (coverage with v8), ESLint 9 (flat config).
 - Before any UI, copy, naming or feature decision, read `docs/CONCEPT.md` and
   stay consistent with it. If a spec or request conflicts with the concept,
   stop and ask the human instead of choosing.
+- While `docs/CONCEPT.md` still contains `<placeholder>` text, treat the
+  concept as unset. Do not make UI, copy or naming decisions on your own; only
+  do work the human explicitly specifies.
 - Small commits; keep `main` green (lint, typecheck, test, build must pass).
 - One branch per feature (`feat/<name>`), merged via PR.
 - Update the shared types in `packages/shared` BEFORE changing API contracts.

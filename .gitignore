@@ -7,3 +7,4 @@ coverage/
 !.env.example
 .vite/
 .DS_Store
+.claude/settings.local.json
