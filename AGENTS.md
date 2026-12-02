@@ -40,7 +40,7 @@ Vite frontend, Vitest (coverage with v8), ESLint 9 (flat config).
 ## Conventions
 
 - Small commits; keep `main` green (lint, typecheck, test, build must pass).
-- One branch per feature (`feature/<name>`), merged via PR.
+- One branch per feature (`feat/<name>`), merged via PR.
 - Update the shared types in `packages/shared` BEFORE changing API contracts.
 - Write tests for new logic. Do not duplicate content: add it to the data module.
 - No secrets in git: use `.env` (ignored) and keep `.env.example` current.
@@ -62,3 +62,30 @@ then report briefly.
   commit secrets or `.env`.
 - If a merge conflict touches code you did not write, stop and ask the user
   instead of guessing.
+
+## Team collaboration
+
+Two developers (Houssem and his teammate), each with their own AI agent
+(Claude Code and GitHub Copilot). Both agents read this file.
+
+1. **One owner per feature.** Each feature has a spec in
+   `docs/specs/<name>.md` and a branch `feat/<name>`. The owner is named in
+   `docs/STATUS.md`. Only the owner (and their agent) edits that feature's
+   files without asking.
+2. **Helping on someone else's feature:** work on a sub-branch
+   (`feat/<name>-<helper>`) off the owner's branch, or take clearly separate
+   files agreed in `docs/STATUS.md`. Never edit the same file as another person
+   at the same time. Pull and rebase before every push.
+3. **Shared files** (`packages/shared` types, API routes index, data module,
+   `AGENTS.md`, CI config) are changed in small, separate commits and PRs,
+   merged quickly, and announced in `docs/STATUS.md`. Change the shared
+   contract first, then the code that uses it.
+4. **Before starting work:** read `AGENTS.md`, the feature's spec and
+   `docs/STATUS.md`. **After finishing:** update `docs/STATUS.md` (owner,
+   branch, status, next step, blockers).
+5. **Definition of done:** every spec has acceptance criteria. A feature is
+   done only when tests pass, it works on the deployed URL, and `STATUS.md`
+   says done.
+6. **Keep `main` deployable at all times.** The Git policy above applies.
+7. **When unsure** whether a change collides with another feature, stop and
+   ask the human.
