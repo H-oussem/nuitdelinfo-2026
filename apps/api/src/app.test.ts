@@ -80,6 +80,39 @@ describe('negotiation behind a reverse proxy', () => {
   });
 });
 
+describe('SPA fallback', () => {
+  it('returns the app for an unknown page a browser asks for', async () => {
+    const res = await fetch(`${base}/salle/numerique`, {
+      headers: { Accept: 'text/html,application/xhtml+xml,*/*;q=0.8' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toMatch(/^text\/html/);
+    expect(await res.text()).toContain('<div id="root">');
+  });
+
+  it('does not return the app without an explicit text/html', async () => {
+    const res = await fetch(`${base}/salle/numerique`, {
+      headers: { Accept: 'application/json' },
+    });
+    expect(res.status).toBe(404);
+    expect(await res.text()).not.toContain('<div id="root">');
+  });
+
+  it('never sends the app to /api, even with Accept: text/html', async () => {
+    const res = await fetch(`${base}/api/unknown`, {
+      headers: { Accept: 'text/html' },
+    });
+    expect(res.status).toBe(404);
+    expect(res.headers.get('content-type')).toMatch(/application\/json/);
+  });
+
+  it('leaves /health alone', async () => {
+    const res = await fetch(`${base}/health`, { headers: { Accept: 'text/html' } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: 'ok' });
+  });
+});
+
 describe('API', () => {
   it('GET /health returns 200 JSON', async () => {
     const res = await fetch(`${base}/health`);
