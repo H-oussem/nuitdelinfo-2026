@@ -6,7 +6,7 @@ in `AGENTS.md`). Status: todo | in progress | blocked | done.
 | Feature | Owner | Branch | Status | Next step | Notes |
 | ------- | ----- | ------ | ------ | --------- | ----- |
 | Skeleton (API + web + deploy) | Houssem | main | done | Wait for the challenge subject | Deployed on Northflank |
-| Museum UI | Nour | feat/museum-ui | in progress | Review and merge the PR; then replace `apps/web/src/data/museum.ts` internals with API calls (rooms/exhibits endpoints, to agree with Houssem) | Spec: `docs/specs/museum-ui.md`. UI complete on mock data (5 rooms, 9-step tour). Does not touch `apps/api`. **Blocked for "done"** by the SPA fallback, see below |
+| Museum UI | Nour | feat/museum-ui | in progress | Wait for Houssem's SPA fallback, then check deep links on the deployed URL | Spec: `docs/specs/museum-ui.md`. UI complete on mock data (5 rooms, 9-step tour). Does not touch `apps/api`. **Blocked for "done"** by the SPA fallback, see below |
 
 ## Blockers
 

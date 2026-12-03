@@ -102,6 +102,7 @@ de la visite. Il ressent : « ce futur se construit, et il part d'aujourd'hui »
 
 - Pas de comptes, de panier, de boutique ni de commentaires.
 - Pas de contenu généré à la volée : chaque œuvre est écrite et sourcée.
+- Le Vérificateur ne crée jamais d'œuvre : ses analyses restent « en attente » dans un registre séparé, jamais exposées comme œuvres.
 - Pas de version anglaise dans cette première itération (le texte est prêt à
   être traduit via un fichier unique).
 - Pas de modification du serveur depuis la feature « Museum UI ».
