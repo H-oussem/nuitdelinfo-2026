@@ -15,6 +15,42 @@ export interface Content {
   sections: Section[];
 }
 
+// --- Museum (Le Musée des Mémoires du Futur) ---
+
+export type RoomId = 'sante' | 'climat' | 'espace' | 'numerique' | 'societe';
+
+export type Status = 'documented' | 'projected' | 'fictional' | 'unverified';
+
+export type Origin =
+  | 'savant-fou'
+  | 'concours-lepine'
+  | 'collectif'
+  | 'equipe'
+  | 'hasard-heureux';
+
+export interface Exhibit {
+  id: string;
+  room: RoomId;
+  year: number;
+  previous: string | null;
+  next: string | null;
+  title: { fr: string; en: string };
+  text: { fr: string; en: string };
+  image: { src: string; alt: string } | null;
+  status: Status;
+  origin: Origin;
+  sources: { label: string; url: string; date: string; kind: string }[];
+  witness: null | { name: string; audio: string | null; transcript: string };
+  anomaly: null | { clue: string; explanation: string };
+  author: string;
+}
+
+export interface Room {
+  id: RoomId;
+  name: string;
+  firstExhibit: string;
+}
+
 /** One entry of GET /api/logs */
 export interface LogEntry {
   timestamp: string; // ISO 8601
