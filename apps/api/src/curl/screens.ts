@@ -20,6 +20,7 @@ import {
 } from './ansi.js';
 import {
   AIDE,
+  ENQUETE_AIDE,
   FADING_LINE,
   FUTURE_NOTE,
   LEGEND,
@@ -447,7 +448,18 @@ export function renderVisite(
 }
 
 /** `/aide` : every command, and the tips. */
-export function renderAide(ctx: Ctx, rooms: Room[], tour: TourEntry[]): string {
+/** An exhibit that has an enquête (Data Detective): its id and title. */
+export interface EnqueteLink {
+  id: string;
+  title: string;
+}
+
+export function renderAide(
+  ctx: Ctx,
+  rooms: Room[],
+  tour: TourEntry[],
+  enquete?: EnqueteLink,
+): string {
   const para = (text: string): string[] =>
     wrapVisible(text.replace('{site}', ctx.base), ctx.width - 4).map((l) => INDENT + l);
   const sub = (text: string): string => INDENT + paint(ctx, 'gold', text);
@@ -489,6 +501,15 @@ export function renderAide(ctx: Ctx, rooms: Room[], tour: TourEntry[]): string {
     ...para(AIDE.tips.nocolor),
     ...para(AIDE.tips.windows),
     ...para(AIDE.tips.browser),
+    ...(enquete
+      ? [
+          '',
+          sub(ENQUETE_AIDE.heading),
+          ...para(ENQUETE_AIDE.text(enquete.title)),
+          // A bare address, never cut, so it still pastes into a browser.
+          `${INDENT}${ctx.base}/expo/${enquete.id}/enquete`,
+        ]
+      : []),
     '',
     ...footer(ctx, commands),
   ]);

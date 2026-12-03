@@ -1,6 +1,7 @@
 // The curl routes: content negotiation, base URL, colour, and the text screens.
 import type { Express, NextFunction, Request, Response } from 'express';
 import { getExhibit, getExhibits, getRoomSummaries, getRooms, getTour } from '../data.js';
+import { ENQUETES } from '../enquete/scenarios.js';
 import { type Ctx, makeCtx } from './ansi.js';
 import {
   renderAide,
@@ -43,6 +44,13 @@ export function ctxFrom(req: Request): Ctx {
 export function sendText(res: Response, status: number, body: string): void {
   res.vary('Accept').vary('User-Agent');
   res.status(status).type('text/plain; charset=utf-8').send(body);
+}
+
+/** The first exhibit with an enquête, for the line in /aide. */
+function enqueteLink(): { id: string; title: string } | undefined {
+  const id = ENQUETES.keys().next().value;
+  const exhibit = id === undefined ? undefined : getExhibit(id);
+  return exhibit ? { id: exhibit.id, title: exhibit.title.fr } : undefined;
 }
 
 export interface CurlDeps {
@@ -123,7 +131,10 @@ export function registerCurlRoutes(app: Express, deps: CurlDeps = {}): void {
       }
       res.redirect(302, '/');
     },
-    textRoute((_req, ctx) => ({ status: 200, body: renderAide(ctx, getRooms(), getTour()) })),
+    textRoute((_req, ctx) => ({
+      status: 200,
+      body: renderAide(ctx, getRooms(), getTour(), enqueteLink()),
+    })),
   );
 
   // Last: any other page asked by curl gets a text 404 with the commands;

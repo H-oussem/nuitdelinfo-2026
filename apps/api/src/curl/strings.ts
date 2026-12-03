@@ -45,6 +45,13 @@ export const FUTURE_NOTE = "≈ Un souvenir du futur : il s'estompe.";
 export const NO_SOURCES = "Aucune source : ce souvenir du futur n'est pas encore documenté.";
 
 /** Sections of /aide (plain paragraphs; the commands are in the footer). */
+/** Data Detective, in /aide: one line to try, then the address. */
+export const ENQUETE_AIDE = {
+  heading: 'DATA DETECTIVE',
+  text: (title: string): string =>
+    `Essayez dans un navigateur : ${title} → Pourquoi ce statut ?`,
+} as const;
+
 export const AIDE = {
   title: 'COMMANDES ET ASTUCES',
   tour: {

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { getRooms } from '../data.js';
 import { makeCtx, stripAnsi, visibleWidth } from './ansi.js';
 import type { Exhibit } from '@app/shared';
-import { getExhibits, getRoomSummaries, getTour } from '../data.js';
+import { getExhibit, getExhibits, getRoomSummaries, getTour } from '../data.js';
+import { ENQUETES } from '../enquete/scenarios.js';
 import {
   renderAide,
   renderExpo,
@@ -367,5 +368,28 @@ describe('palette (Level 4)', () => {
     ]) {
       expect(text).not.toContain('\u001b');
     }
+  });
+});
+
+describe('/aide: the Data Detective line', () => {
+  const link = (() => {
+    const id = ENQUETES.keys().next().value;
+    const e = id === undefined ? undefined : getExhibit(id);
+    if (!e) throw new Error('no enquête');
+    return { id: e.id, title: e.title.fr };
+  })();
+
+  it.each([HOST_SPEC, HOST_45])('names the exhibit and gives the address (host %s)', (host) => {
+    for (const color of [true, false]) {
+      const text = renderAide(makeCtx(host, color), rooms, getTour(), link);
+      expect(problems(text)).toEqual([]);
+      const plain = stripAnsi(text);
+      expect(squash(plain)).toContain(`Essayez dans un navigateur : ${link.title} → Pourquoi ce statut ?`);
+      expect(plain.split('\n')).toContain(`  ${host}/expo/${link.id}/enquete`);
+    }
+  });
+
+  it('is left out when no exhibit has an enquête', () => {
+    expect(renderAide(makeCtx(HOST_SPEC, false), rooms, getTour())).not.toContain('Pourquoi ce statut');
   });
 });

@@ -16,6 +16,7 @@ import {
   getRooms,
   getTour,
 } from '../data.js';
+import { ENQUETES } from '../enquete/scenarios.js';
 import { registerMuseumRoutes } from '../museum-routes.js';
 import { registerVerificateurRoutes } from '../verificateur/routes.js';
 import { stripAnsi } from './ansi.js';
@@ -187,6 +188,15 @@ describe.each(sites)('screens on a $host.length-character host', (site) => {
       .map((c) => new URL(parseCurl(c).url).pathname.replace('/expo/', ''))
       .slice(0, apiTour.length);
     expect(visite).toEqual(apiTour.map((t) => t.id));
+  });
+
+  it('tells the jury to try the enquête, on the real /aide', async () => {
+    const id = ENQUETES.keys().next().value ?? '';
+    const title = getExhibit(id)?.title.fr ?? '';
+    expect(title).not.toBe('');
+    const text = squash((await get(site, '/aide')).body);
+    expect(text).toContain(`Essayez dans un navigateur : ${title} → Pourquoi ce statut ?`);
+    expect(text).toContain(`${site.host}/expo/${id}/enquete`);
   });
 
   it('fades the memories of the future, with a cue that is not colour', async () => {
