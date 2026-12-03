@@ -4,6 +4,8 @@ export const homePath = '/';
 export const roomsPath = '/salles';
 export const ephemeralPath = '/ephemere';
 export const tourEndPath = '/visite/fin';
+export const verifierPath = '/verifier';
+export const methodePath = '/methode';
 export const roomPath = (id: string) => `/salle/${id}`;
 export const exhibitPath = (id: string) => `/expo/${id}`;
 

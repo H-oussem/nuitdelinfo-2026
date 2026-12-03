@@ -1,4 +1,4 @@
-import type { Origin, RoomId, Status } from '@app/shared';
+import type { Level, Mode, Origin, RoomId, Status } from '@app/shared';
 
 // All UI text lives here (French). English will be added later.
 
@@ -21,6 +21,7 @@ export const fr = {
     map: 'Plan du musée',
     tour: 'Visite guidée',
     ephemeral: 'Exposition éphémère',
+    verifier: 'Le Vérificateur',
   },
   footer: {
     line: "Vos souvenirs du futur s'effacent. Le temps presse.",
@@ -121,6 +122,68 @@ export const fr = {
     text: "Ce souvenir s'est effacé, ou n'a jamais existé. Revenez sur vos pas.",
     home: "Retour à l'accueil",
     map: 'Voir le plan du musée',
+  },
+  verificateur: {
+    navTitle: 'Le Vérificateur',
+    intro:
+      'Certains souvenirs rapportés de 2046 sont vrais, d\'autres non. Collez ' +
+      'un texte : nous cherchons les indices.',
+    label: 'Le texte à vérifier',
+    placeholder: 'Collez ici le souvenir à vérifier (20 à 2000 caractères).',
+    submit: 'Vérifier',
+    busy: 'Vérification…',
+    examples: 'Exemples',
+    result: 'Résultat',
+    levelLabel: 'Niveau de preuve',
+    modeLegend: 'Ce texte parle…',
+    pastOption: 'du passé',
+    futureOption: 'du futur',
+    detected: 'mode détecté',
+    chosen: 'mode choisi par vous',
+    sources: (count: number) => `Sources citées : ${count} (non contrôlées)`,
+    rules: 'Règles déclenchées',
+    noRules: 'Aucune règle déclenchée.',
+    toHelp: 'Ce qui aiderait',
+    notChecked: "Ce que nous n'avons pas pu vérifier",
+    methodLink: 'Comment marche le Vérificateur ?',
+    verifierLink: 'Le Vérificateur',
+    required: 'Le texte doit faire entre 20 et 2000 caractères.',
+    tooMany: 'Trop de vérifications : réessayez dans une minute.',
+    unavailable: 'Le serveur ne répond pas pour l\'instant. Réessayez.',
+    loading: 'Chargement…',
+    warningSentence:
+      'Un niveau de preuve faible ne veut pas dire faux : cela veut dire que ' +
+      'le texte ne donne pas de quoi le vérifier.',
+    highLevelSentence:
+      "Un niveau élevé ne veut pas dire vrai : nous n'ouvrons pas les liens.",
+    disclaimer:
+      'Évaluation fondée sur des règles, pas une probabilité de vérité.',
+    method: {
+      title: 'Comment marche le Vérificateur ?',
+      intro:
+        'Un niveau de preuve, jamais une vérité : les règles décident seules, ' +
+        "l'IA n'influence jamais le résultat.",
+      detection: 'Deux modes, et comment ils se détectent',
+      rules: 'Règles et points',
+      pastGroup: 'Règles du passé (niveau de preuve)',
+      futureGroup: 'Règles du futur (plausibilité)',
+      thresholds: 'Seuils',
+      ai: 'Assistance IA',
+      data: 'Données',
+      curl: 'En curl',
+      limits: 'Limites connues',
+      dashboard: 'Tableau de bord',
+      noModel: 'aucun pour l\'instant',
+    },
+    levelLabels: {
+      low: 'faible',
+      medium: 'moyen',
+      high: 'élevé',
+    } satisfies Record<Level, string>,
+    modeLabels: {
+      past: 'passé',
+      future: 'futur',
+    } satisfies Record<Mode, string>,
   },
   status: {
     documented: 'Documenté',

@@ -1157,3 +1157,102 @@ img {
 @keyframes dust {
   to { transform: translateY(-1rem); opacity: 0.35; }
 }
+
+/* ---------- Vérificateur ---------- */
+
+.verifier-page {
+  max-width: 48rem;
+}
+
+.verifier-form {
+  margin-top: 1.5rem;
+}
+
+.verifier-label {
+  display: block;
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.verifier-textarea {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.verifier-textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.verifier-count {
+  margin: 0.35rem 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.verifier-examples {
+  margin-top: 0.75rem;
+}
+
+.verifier-level {
+  font-weight: 600;
+}
+
+.verifier-fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+}
+
+.verifier-legend {
+  padding: 0 0.35rem;
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.verifier-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+
+.verifier-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.verifier-mode-note {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.verifier-disclaimer {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.verifier-code {
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--text);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

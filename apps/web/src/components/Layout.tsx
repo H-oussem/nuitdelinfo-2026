@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { fr } from '../i18n/fr';
-import { ephemeralPath, homePath, roomsPath, tourStartPath } from '../routes';
+import { ephemeralPath, homePath, roomsPath, tourStartPath, verifierPath } from '../routes';
 
 export function Layout() {
   const { pathname } = useLocation();
@@ -42,6 +42,9 @@ export function Layout() {
             </li>
             <li>
               <NavLink to={ephemeralPath}>{fr.nav.ephemeral}</NavLink>
+            </li>
+            <li>
+              <NavLink to={verifierPath}>{fr.nav.verifier}</NavLink>
             </li>
           </ul>
         </nav>
