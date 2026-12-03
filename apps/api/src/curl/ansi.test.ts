@@ -15,10 +15,10 @@ import {
   visibleWidth,
   wrapVisible,
 } from './ansi.js';
-import { HOST_40, problems } from './testkit.js';
+import { HOST_SPEC, problems } from './testkit.js';
 
-const on = makeCtx(HOST_40, true);
-const off = makeCtx(HOST_40, false);
+const on = makeCtx(HOST_SPEC, true);
+const off = makeCtx(HOST_SPEC, false);
 
 describe('paint and widths', () => {
   it('wraps in ANSI codes, or returns the text when colour is off', () => {
@@ -119,13 +119,13 @@ describe('footer', () => {
     expect(lines[0]).toMatch(/^── Commandes ─+$/);
     expect(lines.slice(1)).toEqual([
       '  # Une salle',
-      `  curl -s ${HOST_40}/salle/x`,
+      `  curl -s ${HOST_SPEC}/salle/x`,
       '  # Une nuance',
-      `  curl -s "${HOST_40}/salles?nocolor=1"`,
+      `  curl -s "${HOST_SPEC}/salles?nocolor=1"`,
       '  # Vérifier',
-      `  curl -s -d "texte=Bonjour le monde, ici." ${HOST_40}/verifier`,
+      `  curl -s -d "texte=Bonjour le monde, ici." ${HOST_SPEC}/verifier`,
       '  ← Retour',
-      `  curl -s ${HOST_40}/`,
+      `  curl -s ${HOST_SPEC}/`,
     ]);
   });
 

@@ -175,8 +175,8 @@ export function progress(ctx: Ctx, step: number, total: number, cells = 36): str
 export interface FooterCommand {
   /** Printed above the command, after "# " unless `plain`. */
   label: string;
-  /** Path from the base URL, e.g. "/salles". */
-  path: string;
+  /** Path from the base URL, e.g. "/salles". Omit for a note without command. */
+  path?: string;
   /** Extra curl arguments before the URL, e.g. `-d "texte=..."`. */
   flags?: string;
   /** Print the label as is, without "# " (navigation lines). */
@@ -194,9 +194,12 @@ export function curlLine(ctx: Ctx, path: string, flags?: string): string {
 export function footer(ctx: Ctx, commands: FooterCommand[]): string[] {
   const out = [rule(ctx, 'Commandes')];
   for (const c of commands) {
-    const label = truncateVisible(c.plain ? c.label : `# ${c.label}`, ctx.width - 4);
+    const bare = c.plain || c.path === undefined;
+    const label = truncateVisible(bare ? c.label : `# ${c.label}`, ctx.width - 4);
     out.push(`  ${paint(ctx, 'muted', label)}`);
-    out.push(`  ${paint(ctx, 'command', curlLine(ctx, c.path, c.flags))}`);
+    if (c.path !== undefined) {
+      out.push(`  ${paint(ctx, 'command', curlLine(ctx, c.path, c.flags))}`);
+    }
   }
   return out;
 }

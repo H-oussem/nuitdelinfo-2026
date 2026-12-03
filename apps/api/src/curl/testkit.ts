@@ -2,8 +2,8 @@
 import stringWidth from 'string-width';
 import { stripAnsi } from './ansi.js';
 
-/** The 40-character example host of the spec, and a 45-character one. */
-export const HOST_40 = 'https://p01--musee--9xkq2m4h7v.code.run';
+/** The example host of the spec (39 characters, the spec says 40), and a 45-character one. */
+export const HOST_SPEC = 'https://p01--musee--9xkq2m4h7v.code.run';
 export const HOST_45 = `https://${'m'.repeat(37)}`;
 
 const HTML_TAG = /<\/?[a-z!][^>]*>/i;

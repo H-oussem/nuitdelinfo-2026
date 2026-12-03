@@ -35,3 +35,34 @@ export const NOT_FOUND = {
   exhibit: { title: 'CETTE ŒUVRE S’EST EFFACÉE' },
   text: "Ce souvenir s'est effacé, ou n'a jamais existé. Revenez sur vos pas.",
 } as const;
+
+export const SALLES_INTRO =
+  "Chaque salle est un fil du temps : une œuvre vient d'une autre et mène à la suivante, de 2006 jusqu'à 2046.";
+
+export const LEGEND =
+  "● l'histoire, nette   ○ souvenir du futur, qui s'efface (texte estompé)";
+export const FUTURE_NOTE = "≈ Un souvenir du futur : il s'estompe.";
+export const NO_SOURCES = "Aucune source : ce souvenir du futur n'est pas encore documenté.";
+
+/** Sections of /aide (plain paragraphs; the commands are in the footer). */
+export const AIDE = {
+  title: 'COMMANDES ET ASTUCES',
+  tour: {
+    heading: 'LA VISITE EN 2 COMMANDES',
+    text: "D'abord la liste des étapes, puis la première œuvre. À chaque écran, suivez « Où ça mène → » : c'est la visite guidée, sans quitter le terminal.",
+  },
+  verify: {
+    heading: 'VÉRIFIER UN SOUVENIR',
+    text: "Donnez une phrase d'au moins 20 caractères : Le Vérificateur donne un niveau de preuve, jamais une vérité. Pour un texte long, ou avec & ou +, utilisez --data-urlencode. Ajoutez -d mode=futur pour forcer le mode futur (ou mode=passe).",
+    registre:
+      'Ensuite, relisez le registre dans le terminal, puis ouvrez {site}/registre dans un navigateur : le même souvenir y est.',
+  },
+  tips: {
+    heading: 'ASTUCES',
+    nocolor:
+      "?nocolor=1 à la fin d'une adresse enlève toutes les couleurs. NO_COLOR est une variable de votre terminal : curl ne l'envoie jamais au serveur, d'où ?nocolor=1.",
+    windows:
+      "Sous Windows, utilisez curl.exe (pas l'alias curl de PowerShell). Sous Windows, si les accents s'affichent mal : chcp 65001, ou utilisez Windows Terminal.",
+    browser: 'Ajoutez ?format=texte à une adresse pour voir un écran texte dans un navigateur.',
+  },
+} as const;

@@ -1,12 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { getRooms } from '../data.js';
 import { makeCtx, stripAnsi, visibleWidth } from './ansi.js';
-import { renderHome, renderNotFound, renderTemple } from './screens.js';
+import type { Exhibit } from '@app/shared';
+import { getExhibits, getRoomSummaries, getTour } from '../data.js';
+import {
+  renderAide,
+  renderExpo,
+  renderHome,
+  renderNotFound,
+  renderSalle,
+  renderSalles,
+  renderTemple,
+  renderTimelineBar,
+  renderVisite,
+} from './screens.js';
+import { expoNav, tourPosition } from './tour.js';
 import { NATIONAL_SUBJECT_LINE, STORY_LINES } from './strings.js';
-import { HOST_40, HOST_45, commandsOf, problems } from './testkit.js';
+import { HOST_SPEC, HOST_45, commandsOf, problems } from './testkit.js';
 
 const rooms = getRooms();
-const contexts = [HOST_40, HOST_45].flatMap((host) => [
+const contexts = [HOST_SPEC, HOST_45].flatMap((host) => [
   makeCtx(host, true),
   makeCtx(host, false),
 ]);
@@ -21,7 +34,7 @@ describe('renderHome (Level 1)', () => {
   );
 
   it('has the app name, the 3 story lines and the national subject', () => {
-    const text = squash(renderHome(makeCtx(HOST_40, true), rooms));
+    const text = squash(renderHome(makeCtx(HOST_SPEC, true), rooms));
     expect(text).toContain('LE MUSÉE DES MÉMOIRES DU FUTUR');
     expect(STORY_LINES).toHaveLength(3);
     for (const line of STORY_LINES) expect(text).toContain(line);
@@ -38,14 +51,14 @@ describe('renderHome (Level 1)', () => {
   });
 
   it('draws one cell per room in the plan, whatever the rooms are', () => {
-    const text = stripAnsi(renderHome(makeCtx(HOST_40, false), rooms));
+    const text = stripAnsi(renderHome(makeCtx(HOST_SPEC, false), rooms));
     for (const room of rooms) expect(text).toContain(room.name);
     expect(text).toContain('Entrée');
   });
 
   it('has no ANSI code without colour, and some with it', () => {
-    expect(renderHome(makeCtx(HOST_40, false), rooms)).not.toContain('\u001b');
-    expect(renderHome(makeCtx(HOST_40, true), rooms)).toContain('\u001b[1;33m');
+    expect(renderHome(makeCtx(HOST_SPEC, false), rooms)).not.toContain('\u001b');
+    expect(renderHome(makeCtx(HOST_SPEC, true), rooms)).toContain('\u001b[1;33m');
   });
 
   it('copes with a single room and with many rooms', () => {
@@ -53,14 +66,14 @@ describe('renderHome (Level 1)', () => {
     if (!first) throw new Error('no room');
     const many = Array.from({ length: 14 }, (_, i) => ({ ...first, id: first.id, name: `Salle ${i}` }));
     for (const list of [[first], many, []]) {
-      expect(problems(renderHome(makeCtx(HOST_40, true), list))).toEqual([]);
+      expect(problems(renderHome(makeCtx(HOST_SPEC, true), list))).toEqual([]);
     }
   });
 });
 
 describe('renderTemple', () => {
   it('is centred and symmetrical on a 41 column facade', () => {
-    const lines = renderTemple(makeCtx(HOST_40, false));
+    const lines = renderTemple(makeCtx(HOST_SPEC, false));
     expect(lines.length).toBeGreaterThan(5);
     for (const l of lines) expect(visibleWidth(l)).toBeLessThanOrEqual(80);
     expect(lines.join('\n')).toContain('LE MUSÉE DES MÉMOIRES DU FUTUR');
@@ -78,9 +91,201 @@ describe('renderNotFound', () => {
   });
 
   it('lists every room command for an unknown room', () => {
-    const commands = commandsOf(renderNotFound(makeCtx(HOST_40, false), 'room', rooms));
+    const commands = commandsOf(renderNotFound(makeCtx(HOST_SPEC, false), 'room', rooms));
     for (const room of rooms) {
-      expect(commands).toContain(`curl -s ${HOST_40}/salle/${room.id}`);
+      expect(commands).toContain(`curl -s ${HOST_SPEC}/salle/${room.id}`);
+    }
+  });
+});
+
+const exhibits = getExhibits();
+const base = (() => {
+  const first = exhibits[0];
+  if (!first) throw new Error('no exhibit');
+  return first;
+})();
+const roomOf = (e: Exhibit): (typeof rooms)[number] => {
+  const room = rooms.find((r) => r.id === e.room);
+  if (!room) throw new Error(e.room);
+  return room;
+};
+
+describe('renderExpo edge cases', () => {
+  const show = (e: Exhibit, ctx = makeCtx(HOST_45, true)): string =>
+    renderExpo(ctx, e, roomOf(e), tourPosition(e.id), expoNav(e));
+
+  it('prints a source URL longer than 76 characters whole, alone on its line', () => {
+    const url = `https://example.org/${'long-path/'.repeat(10)}fin`;
+    expect(url.length).toBeGreaterThan(76);
+    const text = show({
+      ...base,
+      sources: [{ label: 'Une source', url, date: '2026-12-03', kind: 'x' }],
+    });
+    expect(stripAnsi(text).split('\n')).toContain(url);
+    expect(problems(text)).toEqual([]);
+  });
+
+  it('keeps a short URL indented and still within 80 columns', () => {
+    const url = `https://example.org/${'a'.repeat(56)}`;
+    expect(url.length).toBe(76);
+    const text = show({ ...base, sources: [{ label: 'x', url, date: '2026-01-01', kind: 'x' }] });
+    expect(stripAnsi(text).split('\n')).toContain(`    ${url}`);
+    expect(problems(text)).toEqual([]);
+  });
+
+  it('wraps a very long title and a very long source label', () => {
+    const title = 'Un titre vraiment très long '.repeat(6).trim();
+    const text = show({
+      ...base,
+      title: { fr: title, en: title },
+      sources: [{ label: title, url: 'https://a.example', date: '2026-01-01', kind: 'x' }],
+    });
+    expect(problems(text)).toEqual([]);
+  });
+
+  it('shows no witness block without a witness, and no sources note with sources', () => {
+    const none = stripAnsi(show({ ...base, witness: null, sources: [] }));
+    expect(none).not.toContain('TÉMOIGNAGE');
+    expect(none).toContain('Aucune source');
+    const some = stripAnsi(
+      show({ ...base, sources: [{ label: 'x', url: 'https://a.example', date: '2026-01-01', kind: 'x' }] }),
+    );
+    expect(some).not.toContain('Aucune source');
+  });
+
+  it('ends the chain with the next room, then with the end of the tour', () => {
+    const last = tourOf().at(-1);
+    if (!last) throw new Error('empty tour');
+    const lastExhibit = exhibits.find((e) => e.id === last.id);
+    if (!lastExhibit) throw new Error('missing');
+    expect(stripAnsi(show(lastExhibit))).toContain('Terminer la visite →');
+    for (const e of exhibits.filter((x) => x.next === null)) {
+      const nav = expoNav(e);
+      expect(nav.next).toBeNull();
+      const text = stripAnsi(show(e));
+      if (nav.nextRoom) expect(text).toContain('Salle suivante →');
+      else expect(text).toContain('Terminer la visite →');
+    }
+  });
+
+  it('starts every chain with "Début du fil du temps"', () => {
+    for (const e of exhibits.filter((x) => x.previous === null)) {
+      expect(stripAnsi(show(e))).toContain('Début du fil du temps');
+    }
+  });
+
+  it('offers D\'où ça vient and Où ça mène inside a chain', () => {
+    for (const e of exhibits.filter((x) => x.previous !== null && x.next !== null)) {
+      const text = stripAnsi(show(e));
+      expect(text).toContain("← D'où ça vient");
+      expect(text).toContain('Où ça mène →');
+    }
+  });
+
+  it('shows the progress bar from the tour position, and none off the tour', () => {
+    const e = exhibits[0];
+    if (!e) throw new Error('none');
+    const step = tourPosition(e.id);
+    expect(step).not.toBeNull();
+    expect(stripAnsi(show(e))).toContain(`Étape ${step?.index} / ${step?.total} de la visite`);
+    const text = renderExpo(makeCtx(HOST_SPEC, false), e, roomOf(e), null, expoNav(e));
+    expect(text).not.toContain('Étape');
+  });
+});
+
+function tourOf(): { id: string }[] {
+  return getTour();
+}
+
+describe('renderSalle and the timeline', () => {
+  it('copes with a room that has no exhibit', () => {
+    const [room, next] = rooms;
+    if (!room) throw new Error('none');
+    const text = renderSalle(makeCtx(HOST_SPEC, true), room, [], next);
+    expect(problems(text)).toEqual([]);
+    expect(text).toContain('Cette salle est encore vide.');
+  });
+
+  it('truncates a long title with an ellipsis and keeps the badge on the right', () => {
+    const [room] = rooms;
+    if (!room) throw new Error('none');
+    const long = { ...base, title: { fr: 'Titre interminable '.repeat(8), en: '' } };
+    const text = stripAnsi(renderSalle(makeCtx(HOST_SPEC, false), room, [long], undefined));
+    const row = text.split('\n').find((l) => l.includes('Titre interminable')) ?? '';
+    expect(row).toContain('…');
+    expect(visibleWidth(row)).toBe(76);
+    expect(row.endsWith(']')).toBe(true);
+  });
+
+  it('puts the markers on the 61-cell scale (the 2026 mark wins its column)', () => {
+    const ctx = makeCtx(HOST_SPEC, false);
+    const [bar, labels] = renderTimelineBar(ctx, [
+      { year: 2006 },
+      { year: 2017 },
+      { year: 2026 },
+      { year: 2046 },
+    ]);
+    expect(bar).toBe(`  ●${'─'.repeat(16)}●${'─'.repeat(12)}┃${'─'.repeat(29)}○`);
+    expect(labels?.trim().split(/\s+/)).toEqual(['2006', '2016', '2026', '2036', '2046']);
+  });
+
+  it('clamps years outside the scale and shows ○ after 2026', () => {
+    const [bar] = renderTimelineBar(makeCtx(HOST_SPEC, false), [{ year: 1990 }, { year: 2100 }]);
+    expect(bar?.startsWith('  ●')).toBe(true);
+    expect(bar?.endsWith('○')).toBe(true);
+    expect(visibleWidth(bar ?? '')).toBe(63);
+  });
+});
+
+describe('renderSalles, renderVisite, renderAide', () => {
+  const summaries = getRoomSummaries();
+  const tour = getTour();
+
+  it('lists every room, with a singular for one exhibit', () => {
+    const text = stripAnsi(renderSalles(makeCtx(HOST_SPEC, false), summaries));
+    for (const s of summaries) {
+      expect(text).toContain(s.name);
+      expect(text).toContain(s.count === 1 ? '1 œuvre ' : `${s.count} œuvres`);
+    }
+    expect(problems(text)).toEqual([]);
+  });
+
+  it('prints the tour in order, framed only when the commands fit', () => {
+    for (const host of [HOST_SPEC, HOST_45]) {
+      const text = stripAnsi(renderVisite(makeCtx(host, false), tour, rooms, exhibits));
+      expect(problems(text)).toEqual([]);
+      const steps = text.split('── Commandes')[0] ?? '';
+      const commands = steps.split('\n').filter((l) => l.includes('curl -s '));
+      expect(commands).toHaveLength(tour.length);
+      const framedFits = tour.every(
+        (t) => `  │  curl -s ${host}/expo/${t.id}`.length <= 80,
+      );
+      for (const line of commands) expect(line.includes('│')).toBe(framedFits);
+      tour.forEach((t, i) => expect(commands[i]).toContain(`/expo/${t.id}`));
+    }
+  });
+
+  it('numbers the steps with a common width past 9 steps', () => {
+    const many = Array.from({ length: 12 }, (_, i) => tour[i % tour.length]!);
+    const text = stripAnsi(renderVisite(makeCtx(HOST_SPEC, false), many, rooms, exhibits));
+    expect(text).toContain(' 1. ');
+    expect(text).toContain('12. ');
+    expect(problems(text)).toEqual([]);
+  });
+
+  it('prints the aide with the subject, the tips and every command', () => {
+    const text = stripAnsi(renderAide(makeCtx(HOST_SPEC, false), rooms, tour));
+    expect(squash(text)).toContain(NATIONAL_SUBJECT_LINE);
+    for (const word of ['?nocolor=1', 'NO_COLOR', 'curl.exe', 'chcp 65001', '--data-urlencode', 'mode=futur']) {
+      expect(text).toContain(word);
+    }
+    expect(problems(text)).toEqual([]);
+  });
+
+  it('survives empty data', () => {
+    const ctx = makeCtx(HOST_SPEC, true);
+    for (const text of [renderAide(ctx, [], []), renderVisite(ctx, [], [], []), renderSalles(ctx, [])]) {
+      expect(problems(text)).toEqual([]);
     }
   });
 });
