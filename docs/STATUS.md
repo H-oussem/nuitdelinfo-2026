@@ -6,13 +6,8 @@ in `AGENTS.md`). Status: todo | in progress | blocked | done.
 | Feature | Owner | Branch | Status | Next step | Notes |
 | ------- | ----- | ------ | ------ | --------- | ----- |
 | Skeleton (API + web + deploy) | Houssem | main | done | Wait for the challenge subject | Deployed on Northflank |
-| Museum UI | Nour | feat/museum-ui | in progress | Wait for Houssem's SPA fallback, then check deep links on the deployed URL | Spec: `docs/specs/museum-ui.md`. Roman-futurist UI uses mock data (5 rooms, 9-step tour). Does not touch `apps/api`. **Blocked for "done"** by the SPA fallback, see below |
-
-## Blockers
-
-| Feature | Blocker | Owner of the fix |
-| ------- | ------- | ---------------- |
-| Museum UI | Deep links (`/salles`, `/salle/numerique`, `/expo/le-nuage`, `/ephemere`, `/visite/fin`) return 404 with `npm run build && npm start`: `apps/api/src/app.ts` only serves `index.html` for `GET /`. Needs an SPA fallback after the API routes and before the `/api` 404 (any non-`/api` `GET` accepting `text/html` gets `index.html`). Works in `npm run dev`. | Houssem (`apps/api`) |
+| Museum UI | Nour | feat/museum-ui | in progress | Verify SPA fallback, wire Vérificateur pages, open PR to main | Spec: `docs/specs/museum-ui.md`. Roman-futurist UI uses mock data (5 rooms, 9-step tour). Does not touch `apps/api`. |
+| Le Vérificateur (Info ou intox) | Houssem | `feat/verificateur` | in progress | Wire the 3 route lines + nav link after `feat/museum-ui` is merged, move `strings.ts` into `i18n/fr.ts` | MVP tasks 0a–6 done on the branch (135 tests, lint/typecheck/test/build green); extensions 7–12 not started; never pushed |
 
 ## Shared contract changes
 
@@ -21,6 +16,10 @@ module, `AGENTS.md`, CI config), newest first.
 
 | Date | Who | Change |
 | ---- | --- | ------ |
+| 2026-12-03 | Houssem | `MethodInfo.thresholds` typed as `Thresholds` (was `unknown` in the spec snippet) |
+| 2026-12-03 | Houssem | `packages/shared/src/verificateur.ts` (re-exported from `index.ts`): `Mode`, `Level`, `AnalysisStatus`, `RuleCategory`, `RuleHit`, `Verdict`, `RuleDefinition`, `Thresholds`, `MethodInfo`, `AiClaim`, `AiAssistance`, `Analysis`, `RegistreEntry`, `DemoExample` |
+| 2026-12-03 | Houssem | Cherry-picked Nour's museum types from `feat/museum-ui` (`a75a345` → `e386190`): `RoomId`, `Status`, `Origin`, `Exhibit`, `Room` |
+| 2026-12-03 | Houssem | API: SPA fallback in `createApp` for non-`/api` GET pages requested with `Accept: text/html` |
 | 2026-12-03 | Nour | `apps/web` now depends on `react-router-dom` and `@fontsource/*` (lockfile updated) |
 | 2026-12-03 | Nour | Museum types added: `RoomId`, `Status`, `Origin`, `Exhibit`, `Room` (existing types unchanged) |
 | 2026-12-02 | Houssem | Initial contracts: `Content`, `LogEntry` |

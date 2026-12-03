@@ -58,6 +58,19 @@ export function createApp(options: AppOptions = {}): Express {
 
   options.routes?.(app);
 
+  // SPA fallback: an unknown page requested by a browser (Accept: text/html)
+  // gets the app, so client-side routes survive a reload. Without an explicit
+  // text/html (curl sends */*) or with a web build missing, nothing changes,
+  // and /api routes never get the page (the JSON 404 below still answers).
+  app.use((req, res, next) => {
+    const accept = req.get('accept') ?? '';
+    if (!hasWeb || req.method !== 'GET' || req.path.startsWith('/api') || !accept.includes('text/html')) {
+      next();
+      return;
+    }
+    res.sendFile('index.html', { root: webDist });
+  });
+
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });
   });
