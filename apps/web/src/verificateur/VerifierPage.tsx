@@ -133,6 +133,8 @@ export function VerifierPage() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The offline notice comes with a « Réessayer » button that resends `asked`.
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -152,11 +154,15 @@ export function VerifierPage() {
   const run = async (source: Source, chosen: Mode | null): Promise<void> => {
     setBusy(true);
     setError(null);
+    setOffline(false);
     try {
+      // Always try the real request (navigator.onLine is never trusted) and
+      // give up after 10 s, so the button never stays busy forever.
       const res = await fetch('/api/verifier', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...source, ...(chosen ? { mode: chosen } : {}) }),
+        signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) {
         setError(
@@ -170,7 +176,8 @@ export function VerifierPage() {
       }
       setAnalysis((await res.json()) as Analysis);
     } catch {
-      setError(strings.unavailable);
+      setOffline(true);
+      setError(strings.offline);
     } finally {
       setBusy(false);
     }
@@ -248,6 +255,22 @@ export function VerifierPage() {
         {error ? (
           <p role="alert" className="notice">
             {error}
+          </p>
+        ) : null}
+        {offline && asked ? (
+          <p>
+            <button
+              type="button"
+              className="button button--ghost"
+              disabled={busy}
+              onClick={() => {
+                setOffline(false);
+                setError(null);
+                void run(asked, mode);
+              }}
+            >
+              {strings.retry}
+            </button>
           </p>
         ) : null}
         {analysis ? (

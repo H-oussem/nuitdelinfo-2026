@@ -112,6 +112,63 @@ function textToAnalyse(body: z.infer<typeof requestSchema>): string | null {
   return text.length >= MIN_CHARS && text.length <= MAX_CHARS ? text : null;
 }
 
+/**
+ * Body bytes back to text: UTF-8 when they are valid UTF-8, windows-1252
+ * otherwise (Git Bash on Windows, and any shell that does not speak UTF-8).
+ */
+export function decodeBytes(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
+/** The bytes of one form field: `%E9` and `+` decoded, the rest as UTF-8. */
+function formBytes(source: string): Uint8Array {
+  const bytes: number[] = [];
+  for (let index = 0; index < source.length; index += 1) {
+    const char = source.charAt(index);
+    const hex = source.slice(index + 1, index + 3);
+    if (char === '%' && /^[0-9a-f]{2}$/i.test(hex)) {
+      bytes.push(Number.parseInt(hex, 16));
+      index += 2;
+    } else if (char === '+') {
+      bytes.push(0x20);
+    } else {
+      bytes.push(...Buffer.from(char, 'utf8'));
+    }
+  }
+  return Uint8Array.from(bytes);
+}
+
+/** The fields of a curl body: plain text, or `texte` and `mode` in a form. */
+export function readCurlBody(
+  body: unknown,
+  contentType: string,
+): { text: string; rawMode: string } {
+  const bytes = body instanceof Buffer ? body : Buffer.alloc(0);
+  if (!contentType.includes('application/x-www-form-urlencoded')) {
+    return { text: decodeBytes(bytes), rawMode: '' };
+  }
+  // latin1 keeps every byte in one character, so %-escapes stay ASCII.
+  const raw = bytes.toString('latin1');
+  // `curl -d @fichier` sends the text itself: no field name, so no `=`.
+  if (!/^[A-Za-z_]{1,20}=/.test(raw) && !raw.includes('&')) {
+    return { text: decodeBytes(bytes), rawMode: '' };
+  }
+  const fields: Record<string, string> = {};
+  for (const pair of raw.split('&')) {
+    if (pair === '') continue;
+    const cut = pair.indexOf('=');
+    const key = cut === -1 ? pair : pair.slice(0, cut);
+    fields[decodeBytes(formBytes(key))] = decodeBytes(
+      formBytes(cut === -1 ? '' : pair.slice(cut + 1)),
+    );
+  }
+  return { text: fields.texte ?? '', rawMode: fields.mode ?? '' };
+}
+
 export function registerVerificateurRoutes(
   app: Express,
   options: VerificateurOptions = {},
@@ -215,16 +272,10 @@ export function registerVerificateurRoutes(
       send(429, `${wrap('Trop de vérifications : réessayez dans une minute.').join('\n')}\n`);
       return;
     }
-    const body: unknown = req.body;
-    let text = '';
-    let rawMode = '';
-    if (typeof body === 'string') {
-      text = body;
-    } else if (typeof body === 'object' && body !== null) {
-      const fields = body as Record<string, unknown>;
-      if (typeof fields.texte === 'string') text = fields.texte;
-      if (typeof fields.mode === 'string') rawMode = fields.mode;
-    }
+    const { text, rawMode } = readCurlBody(
+      req.body,
+      req.get('content-type') ?? '',
+    );
     const usage = `${usageLines().join('\n')}\n`;
     const mode = parseCurlMode(rawMode);
     if (mode === null) {
@@ -249,10 +300,14 @@ export function registerVerificateurRoutes(
     send(200, renderVerdictText(verdict));
   };
 
+  // Bytes, never a decoded string: curl may send windows-1252 (Git Bash on
+  // Windows), so readCurlBody decodes the fields itself.
   app.post(
     '/verifier',
-    express.urlencoded({ extended: false, limit: '64kb' }),
-    express.text({ type: 'text/plain', limit: '64kb' }),
+    express.raw({
+      type: ['application/x-www-form-urlencoded', 'text/plain'],
+      limit: '64kb',
+    }),
     curlAnalyse,
   );
 

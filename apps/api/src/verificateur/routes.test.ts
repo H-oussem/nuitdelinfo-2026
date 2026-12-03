@@ -12,6 +12,7 @@ import type {
 } from '@app/shared';
 import { createApp } from '../app.js';
 import { DEMOS } from './demos.js';
+import { MemoryClaimStore } from './registre.js';
 import { registerVerificateurRoutes, type VerificateurOptions } from './routes.js';
 import { HIGH_LEVEL_SENTENCE, WARNING_SENTENCE } from './wording.js';
 
@@ -421,6 +422,84 @@ describe('registre without ADMIN_TOKEN', () => {
     expect((await adminReset(running.base, 'Bearer jeton-test')).status).toBe(
       404,
     );
+  });
+});
+
+/** The text of the encoding tests, with its é (U+00E9) in UTF-8. */
+const ACCENT_TEXT = 'En 2041, on a 100 % raison, preuve é, nette.';
+
+/** The same text as a windows-1252 shell sends it: 0xE9, not 0xC3 0xA9. */
+function cp1252(): Buffer[] {
+  return [
+    Buffer.from('En 2041, on a 100 % raison, preuve ', 'latin1'),
+    Buffer.from([0xe9]),
+    Buffer.from(', nette.', 'latin1'),
+  ];
+}
+
+describe('POST /verifier (curl encoding)', () => {
+  let running: Running;
+  const store = new MemoryClaimStore();
+
+  beforeAll(async () => {
+    running = await start({ rateLimit: { limit: 100 }, store });
+  });
+
+  afterAll(async () => {
+    await running.close();
+  });
+
+  beforeEach(() => {
+    store.reset();
+  });
+
+  const excerpt = () => store.list(1)[0]?.excerpt;
+
+  it('reads a percent-encoded windows-1252 é as é', async () => {
+    // What `curl --data-urlencode texte@file` sends on Windows.
+    const body = Buffer.concat([
+      Buffer.from('texte=En+2041%2C+on+a+100+%25+raison%2C+preuve+%E9', 'latin1'),
+      Buffer.from('%2C+nette.', 'latin1'),
+    ]);
+    const res = await fetch(`${running.base}/verifier`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body,
+    });
+    expect(res.status).toBe(200);
+    expect(excerpt()).toBe(ACCENT_TEXT);
+  });
+
+  it('reads a raw body with a windows-1252 é as é', async () => {
+    // What `curl -d @fichier` sends: the bytes, unencoded, with no field.
+    const res = await fetch(`${running.base}/verifier`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: Buffer.concat(cp1252()),
+    });
+    expect(res.status).toBe(200);
+    expect(excerpt()).toBe(ACCENT_TEXT);
+  });
+
+  it('reads raw form fields with a windows-1252 é as é', async () => {
+    // What `curl -d "texte=..."` sends: the bytes, unencoded.
+    const res = await fetch(`${running.base}/verifier`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: Buffer.concat([Buffer.from('texte=', 'latin1'), ...cp1252()]),
+    });
+    expect(res.status).toBe(200);
+    expect(excerpt()).toBe(ACCENT_TEXT);
+  });
+
+  it('leaves a UTF-8 é unchanged', async () => {
+    const res = await fetch(`${running.base}/verifier`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ texte: ACCENT_TEXT }).toString(),
+    });
+    expect(res.status).toBe(200);
+    expect(excerpt()).toBe(ACCENT_TEXT);
   });
 });
 

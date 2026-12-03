@@ -157,6 +157,10 @@ export const fr = {
     required: 'Le texte doit faire entre 20 et 2000 caractères.',
     tooMany: 'Trop de vérifications : réessayez dans une minute.',
     unavailable: 'Le serveur ne répond pas pour l\'instant. Réessayez.',
+    offline:
+      'La vérification a besoin du réseau. Réessayez quand la connexion ' +
+      'revient.',
+    retry: 'Réessayer',
     loading: 'Chargement…',
     warningSentence:
       'Un niveau de preuve faible ne veut pas dire faux : cela veut dire que ' +
