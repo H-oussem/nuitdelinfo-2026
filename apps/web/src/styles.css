@@ -1256,3 +1256,87 @@ img {
   opacity: 0.6;
   cursor: wait;
 }
+
+/* ---------- Network banner & PWA update toast ---------- */
+
+.network-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  width: 100%;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 0.35rem 1.25rem;
+}
+
+.network-banner {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.network-banner--compact {
+  border-color: rgba(143, 217, 168, 0.35);
+}
+
+.network-banner--online .network-banner__icon {
+  color: var(--documented);
+}
+
+.network-banner--slow {
+  width: 100%;
+  border-color: var(--amber);
+  border-radius: var(--radius);
+}
+
+.network-banner--slow .network-banner__icon {
+  color: var(--amber);
+}
+
+.network-banner--offline {
+  width: 100%;
+  border-color: var(--unverified);
+  border-radius: var(--radius);
+}
+
+.network-banner--offline .network-banner__icon {
+  color: var(--unverified);
+}
+
+.network-banner__readiness {
+  color: var(--muted);
+}
+
+.update-toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 26rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--amber);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.update-toast__btn {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.95rem;
+}

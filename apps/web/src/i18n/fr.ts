@@ -27,6 +27,19 @@ export const fr = {
     line: "Vos souvenirs du futur s'effacent. Le temps presse.",
     credit: 'Nuit de l\'Info 2026',
   },
+  network: {
+    online: 'Connecté · Le serveur est accessible',
+    slow: 'Connexion lente',
+    offline: 'Hors ligne : le musée reste ouvert',
+    simulatedSuffix: ' (simulation)',
+  },
+  pwa: {
+    preparing: 'Préparation du mode hors ligne…',
+    ready: 'Prêt pour le hors-ligne',
+    unsupported: 'Mode hors ligne indisponible sur ce navigateur',
+    updateAvailable: 'Une nouvelle version du musée est disponible',
+    reload: 'Recharger',
+  },
   home: {
     title: 'Accueil',
     eyebrow: 'Archives de l’humanité · 2006 — 2046',

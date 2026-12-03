@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { fr } from '../i18n/fr';
 import { ephemeralPath, homePath, roomsPath, tourStartPath, verifierPath } from '../routes';
+import { NetworkBanner } from './NetworkBanner';
 
 export function Layout() {
   const { pathname } = useLocation();
@@ -49,6 +50,7 @@ export function Layout() {
           </ul>
         </nav>
       </header>
+      <NetworkBanner />
       <main id="contenu" ref={mainRef} tabIndex={-1} className="site-main">
         <Outlet />
       </main>
