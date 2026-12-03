@@ -1,6 +1,7 @@
 import { createApp } from './app.js';
 import { readPublicUrl } from './curl/config.js';
 import { registerCurlRoutes } from './curl/routes.js';
+import { registerEnqueteRoutes } from './enquete/routes.js';
 import { registerMuseumRoutes } from './museum-routes.js';
 import { registerVerificateurRoutes } from './verificateur/routes.js';
 
@@ -18,6 +19,7 @@ try {
 createApp({
   routes: (app) => {
     registerMuseumRoutes(app);
+    registerEnqueteRoutes(app);
     registerVerificateurRoutes(app);
     registerCurlRoutes(app, { publicUrl });
   },
