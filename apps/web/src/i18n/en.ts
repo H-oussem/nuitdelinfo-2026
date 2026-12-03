@@ -75,8 +75,24 @@ export const en: Messages = {
   },
   quiz: {
     title: 'Quiz en famille', // TODO-EN
-    intro: 'Bientôt disponible : le quiz des souvenirs du musée.', // TODO-EN
+    intro: 'Dix questions pour garder vivants les souvenirs du musée.', // TODO-EN
     back: 'Retour à La Traversée', // TODO-EN
+    questionYear: (title: string) => `En quelle année situe-t-on « ${title} » ?`, // TODO-EN
+    questionRoom: (title: string) => `Dans quelle salle se trouve « ${title} » ?`, // TODO-EN
+    questionEra: (title: string) => `« ${title} » : déjà arrivé ou souvenir du futur ?`, // TODO-EN
+    past: "Jusqu’à 2026 : déjà arrivé", // TODO-EN
+    future: 'Après 2026 : souvenir du futur', // TODO-EN
+    progress: (current: number, total: number) => `Question ${current} / ${total}`, // TODO-EN
+    correct: 'Bravo !', // TODO-EN
+    incorrect: (answer: string) => `Presque : c’était ${answer}.`, // TODO-EN
+    next: 'Question suivante', // TODO-EN
+    score: (score: number, total: number) => `Votre score : ${score} / ${total}`, // TODO-EN
+    badgeApprentice: 'Apprenti·e du temps', // TODO-EN
+    badgeKeeper: 'Gardien·ne des souvenirs', // TODO-EN
+    badgeMemory: 'Mémoire du futur', // TODO-EN
+    bestScore: (score: number) => `Votre meilleur score : ${score}`, // TODO-EN
+    replay: 'Rejouer', // TODO-EN
+    empty: 'Le musée est vide pour le moment. Revenez bientôt.', // TODO-EN
   },
   home: {
     title: 'Accueil', // TODO-EN

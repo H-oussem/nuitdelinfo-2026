@@ -1543,3 +1543,62 @@ html[data-ambiance='tunnel'] .hero__dust {
   font-variant-numeric: tabular-nums;
   min-width: 3rem;
 }
+
+.quiz-page {
+  max-width: 52rem;
+}
+
+.quiz-progress {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+}
+
+.quiz-choice {
+  min-height: 3.5rem;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+}
+
+.quiz-choice--correct {
+  border-color: var(--documented);
+  background: var(--documented);
+  color: var(--ink);
+}
+
+.quiz-choice--incorrect {
+  border-color: var(--unverified);
+  background: var(--unverified);
+  color: var(--ink);
+}
+
+.quiz-feedback,
+.quiz-result {
+  margin-top: 1.25rem;
+}
+
+.quiz-result {
+  text-align: center;
+}
+
+.quiz-result .button {
+  margin-top: 0.5rem;
+}
+
+html[data-ambiance='jour'] .quiz-choice--correct {
+  background: #1e6b3a;
+  color: #fff;
+}
+
+html[data-ambiance='jour'] .quiz-choice--incorrect {
+  background: #8a4a12;
+  color: #fff;
+}
