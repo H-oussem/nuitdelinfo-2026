@@ -73,6 +73,16 @@ curl -s https://YOUR-URL/methode
 curl -s https://YOUR-URL/aide
 ```
 
+## Data Detective : peut-on faire confiance à ce statut ?
+
+Data Detective · Essayez : Un nouvel œil dans le ciel → Pourquoi ce statut ?
+Une enquête sur les preuves d'une œuvre : la règle, les sources, trois
+anomalies rejouées sur une copie des données, et un journal des décisions.
+
+- Dans un navigateur : `https://YOUR-URL/expo/regard-webb/enquete`
+- Les données : `curl -s https://YOUR-URL/api/enquete/regard-webb`
+- Les décisions sont gardées en mémoire jusqu'au prochain redéploiement.
+
 ## Quality
 
 ```bash
