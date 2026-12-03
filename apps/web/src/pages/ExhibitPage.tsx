@@ -3,6 +3,7 @@ import { ExhibitImage } from '../components/ExhibitImage';
 import { OriginTag } from '../components/OriginTag';
 import { StatusBadge } from '../components/StatusBadge';
 import { useDocumentTitle } from '../components/useDocumentTitle';
+import { enqueteLinkLabel, enquetePath, hasEnquete } from '../enquete/config';
 import { getExhibit, getRoom, getTourStep, isFutureMemory } from '../data/museum';
 import { fr } from '../i18n/fr';
 import { exhibitPath, roomPath, tourEndPath } from '../routes';
@@ -100,6 +101,11 @@ export function ExhibitPage() {
               </li>
             ))}
           </ul>
+        )}
+        {hasEnquete(exhibit.id) && (
+          <p className="sources__why">
+            <Link to={enquetePath(exhibit.id)}>{enqueteLinkLabel}</Link>
+          </p>
         )}
       </section>
 
