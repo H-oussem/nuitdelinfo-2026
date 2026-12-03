@@ -63,21 +63,23 @@ de la visite. Il ressent : « ce futur se construit, et il part d'aujourd'hui »
 
 ## Visual direction
 
-- Palette (une archive du futur, la nuit, éclairée à la lampe) :
-  - Fond (encre de nuit) : `#0B1020`
-  - Surface (cartes, panneaux) : `#151C36`
-  - Bordures / filets : `#2C3558`
+- Palette (marbre sombre, dorures et lumière de bougie) :
+  - Fond (marbre noir) : `#10100F`
+  - Surface (cartes, panneaux) : `#211D19`
+  - Bordures / filets : `#5D4C36`
   - Texte (parchemin) : `#EFE8D8`
-  - Texte atténué : `#B9B5C8`
-  - Accent « aujourd'hui » (ambre) : `#E8B65A`
+  - Texte atténué : `#C9BFAE`
+  - Accent « aujourd'hui » (or chaud) : `#E8C486`
   - Accent « futur » (cyan pâle) : `#86D8E4`
   - Statuts : documenté `#8FD9A8`, projeté `#86D8E4`, fiction `#D9A8F0`,
     non vérifié `#F2B28C` (toujours accompagnés d'un texte)
 - Typography: titres en **Cormorant Garamond** (serif d'exposition, élégant),
   texte en **Source Sans 3** (lisible), auto-hébergées via `@fontsource`.
   Corps 18 px minimum, interlignage 1,6, titres fluides (`clamp`).
-- Mood: archive, nuit, lampe d'ambre, mémoire qui s'efface, musée feutré.
-  Références : un cabinet de curiosités, la lumière d'un planétarium.
+- Mood: musée romain réinventé en 2046 : arches, colonnes et sculptures
+  dans une archive feutrée, éclairée à la bougie, traversée de halos
+  holographiques. Les ornements restent discrets et ne cachent jamais le
+  contenu. Références : luxe antique, musée romain et musée du futur.
 
 ## Product principles
 
