@@ -8,3 +8,4 @@ export { detectMode, evaluate, levelFor, statusFor, RULES, THRESHOLDS } from './
 export type { ModeDetection } from './rules.js';
 export { explainTemplate, renderMethodText, renderVerdictText } from './explain.js';
 export { getMethodInfo } from './method.js';
+export { buildAnalysis, registerVerificateurRoutes } from './routes.js';

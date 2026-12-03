@@ -1,0 +1,210 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Analysis, DemoExample, MethodInfo } from '@app/shared';
+import { createApp } from '../app.js';
+import { DEMOS } from './demos.js';
+import { registerVerificateurRoutes, type VerificateurOptions } from './routes.js';
+import { HIGH_LEVEL_SENTENCE, WARNING_SENTENCE } from './wording.js';
+
+const webDist = mkdtempSync(join(tmpdir(), 'verificateur-web-'));
+writeFileSync(
+  join(webDist, 'index.html'),
+  '<!doctype html><title>app</title><div id="root"></div>',
+);
+
+interface Running {
+  base: string;
+  close: () => Promise<void>;
+}
+
+async function start(options: VerificateurOptions = {}): Promise<Running> {
+  const app = createApp({
+    webDist,
+    routes: (instance) => registerVerificateurRoutes(instance, options),
+  });
+  const server: Server = await new Promise((resolve) => {
+    const listening = app.listen(0, () => resolve(listening));
+  });
+  return {
+    base: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+  };
+}
+
+function post(base: string, body: unknown): Promise<Response> {
+  return fetch(`${base}/api/verifier`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+const FIABLE_TEXT =
+  'Le 9 janvier 2007, Steve Jobs a présenté le premier iPhone lors de la ' +
+  'Macworld à San Francisco. Sources : https://www.apple.com/newsroom et ' +
+  'https://fr.wikipedia.org/wiki/IPhone';
+
+describe('POST /api/verifier (JSON)', () => {
+  let running: Running;
+
+  beforeAll(async () => {
+    // High limit here: this suite makes more than 10 requests on purpose.
+    running = await start({ rateLimit: { limit: 100 } });
+  });
+
+  afterAll(async () => {
+    await running.close();
+  });
+
+  it('returns 200 and an analysis for a valid text', async () => {
+    const res = await post(running.base, { texte: FIABLE_TEXT });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toMatch(/application\/json/);
+    const analysis = (await res.json()) as Analysis;
+    expect(analysis.id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(Number.isNaN(Date.parse(analysis.createdAt))).toBe(false);
+    expect(analysis.ai).toEqual({ state: 'off', claims: [] });
+    expect(analysis.disclaimer).toBe(`${WARNING_SENTENCE} ${HIGH_LEVEL_SENTENCE}`);
+    expect(analysis.score).toBe(5);
+    expect(analysis.level).toBe('high');
+    expect(analysis.status).toBe('unverified');
+  });
+
+  it('gives the same verdict as the demo examples', async () => {
+    const expected = [
+      ['fiable', 5, 'high', 'unverified'],
+      ['trompeur', -6, 'low', 'unverified'],
+      ['incertain', 1, 'medium', 'unverified'],
+      ['futur', 2, 'medium', 'projected'],
+    ] as const;
+    for (const [exemple, score, level, status] of expected) {
+      const res = await post(running.base, { exemple });
+      expect(res.status).toBe(200);
+      const analysis = (await res.json()) as Analysis;
+      expect([analysis.score, analysis.level, analysis.status]).toEqual([
+        score,
+        level,
+        status,
+      ]);
+    }
+  });
+
+  it('accepts a mode override', async () => {
+    const res = await post(running.base, { exemple: 'futur', mode: 'past' });
+    const analysis = (await res.json()) as Analysis;
+    expect(analysis.mode).toBe('past');
+    expect(analysis.modeSource).toBe('user');
+    expect(analysis.status).toBe('unverified');
+  });
+
+  it('returns 400 for a text shorter than 20 characters', async () => {
+    const res = await post(running.base, { texte: 'trop court' });
+    expect(res.status).toBe(400);
+    expect((await res.json()) as { error: string }).toHaveProperty('error');
+  });
+
+  it('returns 400 for a text longer than 2,000 characters', async () => {
+    const res = await post(running.base, { texte: 'a'.repeat(2001) });
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 400 for an unknown example', async () => {
+    const res = await post(running.base, { exemple: 'inconnu' });
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 400 with neither a text nor an example', async () => {
+    expect((await post(running.base, {})).status).toBe(400);
+  });
+
+  it('returns 400 for malformed JSON', async () => {
+    const res = await fetch(`${running.base}/api/verifier`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{ not json',
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it('never returns a percentage or a probability of truth', async () => {
+    const res = await post(running.base, { texte: FIABLE_TEXT });
+    const analysis = (await res.json()) as Analysis;
+    expect(Object.keys(analysis)).not.toContain('confidence');
+    expect(Object.keys(analysis)).not.toContain('percentage');
+    expect(Number.isInteger(analysis.score)).toBe(true);
+    expect(['low', 'medium', 'high']).toContain(analysis.level);
+    expect(JSON.stringify(analysis)).not.toMatch(/\d+\s?%/);
+  });
+});
+
+describe('GET /api/verifier/exemples', () => {
+  let running: Running;
+
+  beforeAll(async () => {
+    running = await start();
+  });
+
+  afterAll(async () => {
+    await running.close();
+  });
+
+  it('returns the 4 demo examples', async () => {
+    const res = await fetch(`${running.base}/api/verifier/exemples`);
+    expect(res.status).toBe(200);
+    const examples = (await res.json()) as DemoExample[];
+    expect(examples.map((demo) => demo.id)).toEqual([
+      'fiable',
+      'trompeur',
+      'incertain',
+      'futur',
+    ]);
+    expect(examples).toEqual(DEMOS);
+  });
+});
+
+describe('GET /api/methode', () => {
+  let running: Running;
+
+  beforeAll(async () => {
+    running = await start();
+  });
+
+  afterAll(async () => {
+    await running.close();
+  });
+
+  it('returns the rules, thresholds and AI calls', async () => {
+    const res = await fetch(`${running.base}/api/methode`);
+    expect(res.status).toBe(200);
+    const method = (await res.json()) as MethodInfo;
+    expect(method.rules.map((rule) => rule.id)).toContain('E1');
+    expect(method.thresholds.past.low).toBe('≤ 0 points');
+    expect(method.aiCallsPerAnalysis).toEqual({ web: 1, curl: 0 });
+  });
+});
+
+describe('rate limit', () => {
+  let running: Running;
+
+  beforeAll(async () => {
+    running = await start({ rateLimit: { limit: 2, windowMs: 60_000 } });
+  });
+
+  afterAll(async () => {
+    await running.close();
+  });
+
+  it('returns 429 after the limit', async () => {
+    expect((await post(running.base, { exemple: 'fiable' })).status).toBe(200);
+    expect((await post(running.base, { exemple: 'fiable' })).status).toBe(200);
+    const res = await post(running.base, { exemple: 'fiable' });
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({
+      error: 'Trop de vérifications : réessayez dans une minute.',
+    });
+  });
+});
