@@ -1,11 +1,13 @@
 # Spec: La Traversée · Défi Getlink Eurotunnel « Mission sous la Manche »
 
-Owner: Nour · Branch: `feat/getlink`, created from `main` **after**
-`feat/museum-ui` is merged · Status: draft, build not started
+Owner: Nour (implementation) · Houssem (deploys, runs the offline tests and
+the gates) · Branch: `feat/getlink`, created from `main` **after**
+`feat/museum-ui` is merged · Status: **locked (v2, 2026-12-03)**, build not
+started
 
-Go/no-go: **01:00**. If the offline mode is not reliable on the deployed URL
-by then, Getlink is dropped: the branch is not merged. There is no fake
-offline mode.
+Two gates (see "Gates"): **Gate A at 01:00** on the deployed URL decides
+whether Getlink continues; **Gate B** decides whether `feat/getlink` is
+merged. There is no fake offline mode: if Gate A fails, Getlink is dropped.
 
 ## Goal
 
@@ -20,47 +22,60 @@ tunnel is a passage through time, like the AI prompt that sent us to 2046.
 Under the sea, our memories of the future flicker; the museum must hold them
 even when the network is gone.
 
+## Scope tonight (pre-cut)
+
+Removed from scope now: the icon generator and PNG/maskable icons (one simple
+SVG icon at most), the real 35-minute mode (only the 3-minute crossing), the
+progress bar on every page (only on `/traversee`), the passing-light effect,
+and the quiz types "chain" and "status". The web keeps its bundled museum data
+(no switch to `/api` tonight).
+
 ## Acceptance criteria (mapped to the jury criteria)
 
 **Quality of the offline / degraded mode**
 
-- [ ] After one online visit, with the network really cut (DevTools
-      "Offline" and a phone in airplane mode, on the deployed https URL):
-      reloading `/`, `/salles`, any room and any exhibit already visited
-      works; `/traversee` and the quiz work; the banner says "Hors ligne".
+- [ ] On the deployed https URL, the page shows « Préparation du mode hors
+      ligne » and then « Prêt pour le hors-ligne » once the service worker is
+      active and the critical files are cached.
+- [ ] After that, with the network really cut (DevTools "Offline", and a phone
+      in airplane mode): every museum route opens and reloads (`/`, `/salles`,
+      every room, **every** exhibit, `/ephemere`), `/traversee` and the quiz
+      work, and the banner says « Hors ligne : le musée reste ouvert ».
 - [ ] With a slow connection (DevTools "Slow 3G"), the banner says
-      "Connexion lente" and pages still open from the cache.
-- [ ] Features that need the server say so clearly instead of failing:
-      the Vérificateur analysis shows "Hors ligne : la vérification reviendra
-      avec le réseau." Nothing spins forever.
-- [ ] A new deploy reaches visitors on their next visit (auto update), and
-      never serves a broken mix of old HTML and new assets.
+      « Connexion lente » after 2 consecutive slow probes.
+- [ ] Features that need the server fail gracefully: the Vérificateur
+      analysis shows a clear retry message, never spins forever; the
+      registre says it needs the network.
+- [ ] A new deploy shows « Une nouvelle version du musée est disponible »
+      with « Recharger »; nothing reloads by itself.
 
 **Clarity of messages · speed of comprehension**
 
-- [ ] A network banner on every page (connecté / lent / hors ligne), with the
-      exact messages below, announced with `aria-live`.
+- [ ] A network banner on every page with the exact messages below,
+      announced with `aria-live`.
 - [ ] Each crossing event shows a message that says what happened and what
-      changed, in the current language, within 1 second, and is added to the
+      changed, in the current language, within 1 second, and appears in the
       event log.
 
 **Originality and playfulness · integration with the main subject**
 
 - [ ] "Lancer la traversée" runs the 6 events in order (remous, tunnel, pause
-      en famille, contrôle britannique, retour côté français, sortie) in about
-      3 minutes (accelerated), with a progress bar and an event log. Real
-      mode (35 minutes) is available.
-- [ ] Each event has a visible effect: remous shakes the screen; tunnel turns
-      the museum to "nuit totale"; pause opens the family quiz; contrôle
-      britannique switches the whole museum UI to English; retour switches
-      back to French; sortie restores everything and shows a summary.
+      en famille, contrôle britannique, retour côté français, sortie) in
+      3 minutes, with a progress bar and an event log on `/traversee`.
+- [ ] Ambiences: the crossing starts in a light "jour / mer" ambience; the
+      tunnel switches to a clearly dark ambience with a « 🌑 Mode tunnel »
+      indicator; the exit restores the museum's normal ambience.
+- [ ] Remous shakes the screen; pause opens a dialog to the family quiz;
+      contrôle britannique switches the whole UI to English; retour switches
+      back to French.
 - [ ] Texts tie each event to the museum's story (memories, time travel).
 
 **Value of the family activity**
 
-- [ ] A bilingual quiz of 10 questions generated from the museum's exhibits,
-      fully offline, with feedback after each answer, a final badge and the
-      best score kept in `localStorage` (failure-safe).
+- [ ] A bilingual quiz (10 questions when there are at least 5 eligible
+      exhibits) generated from the museum's exhibits, fully offline, with
+      feedback after each answer, a final badge and the best score kept in
+      `localStorage` (failure-safe).
 
 **Demo**
 
@@ -71,253 +86,320 @@ even when the network is gone.
 **Always**
 
 - [ ] Museum routes, the Vérificateur pages (`/verifier`, `/methode`,
-      `/registre`) and the SPA fallback still work.
-- [ ] `prefers-reduced-motion` respected (outline pulse instead of shaking),
-      full keyboard access, AA contrast in tunnel mode, `<html lang>` follows
-      the language.
+      `/registre`) and the SPA fallback still work; curl is unaffected.
+- [ ] `prefers-reduced-motion` respected, full keyboard access, AA contrast
+      in all 3 ambiences, `lang` attributes correct.
 - [ ] `npm run lint`, `typecheck`, `test`, `build` pass.
 
 ## Offline strategy
 
 ### Tooling
 
-`vite-plugin-pwa` (v2, peer range includes Vite 7; we use Vite 7.3) with
-Workbox, in `apps/web/vite.config.ts`. It generates `sw.js` and
+`vite-plugin-pwa` (v2.0.0; its peer range includes Vite 7, we use 7.3) with
+Workbox, configured in `apps/web/vite.config.ts`. It generates `sw.js` and
 `manifest.webmanifest` into `apps/web/dist`, which Express already serves as
-static files (`express.static(webDist)`), so `/sw.js` is served from the
-root and its scope covers the whole site. Nothing changes in `apps/api`.
+static files, so `/sw.js` is served from the root and its scope covers the
+whole site. Nothing changes in `apps/api`. Registration uses
+`virtual:pwa-register/react` (`useRegisterSW`), which gives `offlineReady`,
+`needRefresh` and `updateServiceWorker`.
 
-### What is cached, and how
+### Museum data tonight
 
-| What | Strategy | Why |
-| ---- | -------- | --- |
-| App shell: `index.html`, JS, CSS (hashed) | Precache (`globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}']`) | Opens offline; hashes make updates safe |
-| Fonts (`@fontsource` woff2, bundled) | Precache | The design needs them offline |
-| `public/images/*.svg`, icons | Precache | Small, used everywhere |
-| Museum data | Bundled in the JS today (`mockExhibits.ts`), so already precached | Works offline for free |
-| `GET /api/exhibits*`, `/api/rooms`, `/api/tour` (once the web reads them) | Runtime `StaleWhileRevalidate`, cache `musee-api`, max 50 entries | Visited exhibits and rooms stay available offline |
-| `GET /api/verifier/exemples`, `/api/methode` | Runtime `StaleWhileRevalidate`, cache `verificateur-api` | The method page stays readable offline |
-| `GET /api/registre` | Runtime `NetworkFirst`, 3 s timeout, fallback to cache | Prefer fresh, show the last copy offline |
-| `POST /api/verifier` | Not cached (Workbox only caches GET) | The page shows the offline message instead |
-| `/health`, `/api/logs` | Never cached (network only) | `/health` is the network probe |
+The web keeps the **bundled** data (`mockExhibits.ts` read through
+`museum.ts`). It is part of the JS bundle, so it is precached and every
+exhibit is available offline, visited or not. **Do not switch the web to
+`/api` tonight.**
 
-Navigation: `navigateFallback: '/index.html'`, so any page opened offline gets
-the app shell and React Router renders it. `navigateFallbackDenylist:
-[/^\/api\//, /^\/health$/]`.
+Future rule (after the event): when the web reads the API, it fetches the
+**full** lists at boot (`GET /api/exhibits`, `/api/rooms`, `/api/tour`), keeps
+them in memory, and falls back to the bundled data if a fetch fails. It never
+fetches one exhibit at a time, so offline never depends on what was visited.
+
+### Precache (checked against a real build of `feat/museum-ui`)
+
+A build of `feat/museum-ui` (`70788a1`) produces: 1 `index.html`, 1 JS
+(286 kB), 1 CSS (27 kB), 2 SVG in `images/`, and fonts as 29 `.woff2`
+(≈ 400 kB) **plus** 29 `.woff` (≈ 530 kB). No jpg, png, webp or ico today.
+
+- `globPatterns: ['**/*.{js,css,html,svg,woff2,ico,png,jpg,jpeg,webp,webmanifest}']`
+  (the image types are there for content Nour may add; they cost nothing
+  when absent).
+- **Do not precache `.woff`**: modern browsers use the `.woff2` files; the
+  `.woff` ones would add 530 kB for nothing.
+- Add one SVG icon (`public/icon.svg`, the museum mark) used as the favicon
+  and the manifest icon, so no `/favicon.ico` 404 appears in the console.
+- After the build, read the precache list in `dist/sw.js` and check that
+  every file referenced by `index.html` and the CSS is in it.
+
+### Runtime cache and network-only
+
+| Requests | Strategy |
+| -------- | -------- |
+| `GET /api/exhibits*`, `GET /api/rooms`, `GET /api/tour` | `StaleWhileRevalidate`, cache name `musee-api-v1`, expiration max 100 entries / 7 days (used once the web reads the API) |
+| `/api/registre`, `/api/verifier*`, `/api/enquete*`, `/api/logs`, `/health` | **Network only, never cached** |
+| Every `POST` and `DELETE` | Network only (Workbox never caches them) |
+| Navigations | `navigateFallback: '/index.html'`, `navigateFallbackDenylist: [/^\/api\//, /^\/health$/]` |
+
+A cached registre would break the curl → browser interaction (the browser
+would show an old list) and keep personal excerpts on visitors' devices.
 
 ### Curl is never affected
 
 A service worker only runs inside a browser that has registered it. `curl`
-never registers or runs one, so the terminal routes (`/`, `/salles`,
-`/verifier`…) always reach Express and get their plain text. Browsers still
-get HTML for those paths, from the cache or the network, exactly as today.
+never registers or runs one, so the terminal routes always reach Express and
+get their plain text. Browsers get HTML for those paths from the precache or
+the network, as today.
 
-### Update flow
+### Updates
 
-- `registerType: 'autoUpdate'`, with Workbox `skipWaiting` and `clientsClaim`
-  and `cleanupOutdatedCaches: true`.
-- On a new deploy, the next visit installs the new worker, which activates
-  at once; old precaches are deleted. A small notice "Le musée a été mis à
-  jour" appears once (no forced reload in the middle of a page).
-- Precache entries are revisioned by hash, so HTML and assets always come
-  from the same build.
-- Do not deploy during the jury demo.
+- `registerType: 'prompt'`, no unconditional `skipWaiting`;
+  `cleanupOutdatedCaches: true`.
+- When a new version is waiting (`needRefresh`), a toast says « Une nouvelle
+  version du musée est disponible » / "A new version of the museum is
+  available" with « Recharger » / "Reload", which calls
+  `updateServiceWorker(true)`.
+- A fresh visit (no worker yet) always gets the current build. Precache
+  entries are revisioned by hash, so HTML and assets come from the same
+  build.
+- Never deploy during the jury demo.
+
+### Offline readiness
+
+A small indicator in the banner area:
+
+| State | FR | EN |
+| ----- | -- | -- |
+| registering / caching | « Préparation du mode hors ligne… » | "Preparing offline mode…" |
+| `offlineReady` (worker active, precache complete) | « Prêt pour le hors-ligne » | "Ready for offline" |
+| not supported (no service worker) | « Mode hors ligne indisponible sur ce navigateur » | "Offline mode is not available in this browser" |
+
+It tells the jury when they can cut the network.
 
 ### Manifest
 
 `name: "Le Musée des Mémoires du Futur"`, `short_name: "Mémoires du Futur"`,
 `lang: "fr"`, `start_url: "/"`, `display: "standalone"`,
-`background_color: "#10100f"`, `theme_color: "#10100f"`, icons 192 and 512
-PNG plus a maskable 512, generated from the museum's SVG mark with
-`@vite-pwa/assets-generator` (or exported by hand). The icons are only needed
-for install; offline works without them.
+`background_color: "#10100f"`, `theme_color: "#10100f"`, one icon
+`/icon.svg` (`sizes: "any"`, `type: "image/svg+xml"`). Installability is not a
+goal.
 
-### How to test it for real
+### How to test for real
 
 `vite preview` has no API, so test with the real server:
 
-1. `npm run build && npm start`, then open `http://localhost:3000` in Chrome
-   (a service worker is allowed on localhost without https).
-2. DevTools → Application → Service workers: `sw.js` is "activated and
-   running". Application → Cache storage: the precache and `musee-api`
-   exist.
-3. Visit the home page, `/salles`, one room, two exhibits, `/traversee`.
-4. Network → "Offline". Reload each visited page, open an exhibit from the
-   room page, play the quiz. Banner: "Hors ligne".
-5. Network → "Slow 3G": banner "Connexion lente" within 15 s.
+1. `npm run build && npm start`, open `http://localhost:3000` in Chrome (a
+   service worker is allowed on localhost without https).
+2. Wait for « Prêt pour le hors-ligne ». DevTools → Application → Service
+   workers: `sw.js` "activated and running"; Cache storage: the precache.
+3. DevTools → Network → "Offline". Open and reload `/`, `/salles`, every room,
+   several exhibits never visited before, `/ephemere`, `/traversee`, the
+   quiz. Console: no failed asset.
+4. "Slow 3G": banner « Connexion lente » after 2 probes.
+5. Back online, deploy a change, reload: the « nouvelle version » toast.
 6. Repeat on the deployed https URL, then on a phone in airplane mode.
-7. Unregister the worker (Application → Service workers → Unregister) and
-   clear storage between runs when needed.
-
-This checklist **is** the 01:00 go/no-go.
+7. Between runs: Application → Service workers → Unregister, and Clear site
+   data.
 
 ## Network banner
 
-`useNetworkStatus()` returns `'online' | 'slow' | 'offline'` plus a
-`simulated` flag.
+`useNetworkStatus()` returns `'online' | 'slow' | 'offline'` and a `simulated`
+flag.
 
-- `offline`: `navigator.onLine === false`, or the probe fails or takes over
-  5 s.
-- `slow`: the probe answers but takes over **1.2 s**, or
-  `navigator.connection.effectiveType` is `2g`/`slow-2g` where available.
-- `online`: otherwise.
-- Probe: `GET /health` with `cache: 'no-store'` and a 5 s `AbortSignal`, on
-  load, on `online`/`offline` events, and every 15 s (every 5 s while not
-  online).
+- Probe: `GET /health` with `cache: 'no-store'` and an **8 s** timeout.
+  - answer in ≤ 1.2 s → online; answer in > 1.2 s → slow; failure or
+    timeout → offline.
+- **Hysteresis**: the state changes only after **2 consecutive identical**
+  results. When a result differs from the current state, the next probe runs
+  after 3 s to confirm.
+- Probes run on load, every 15 s, on `online` / `offline` events, and on
+  `visibilitychange` (when the page becomes visible).
+- `navigator.onLine === false` triggers a probe at once (it is a hint, not
+  the truth).
 - The demo panel can force `slow` or `offline`; the banner then adds
-  "(simulation)".
+  « (simulation) ».
 
 The banner is a slim bar under the header on every page (inside `Layout`),
-with an icon **and** text, never colour alone. It uses `role="status"` /
-`aria-live="polite"`; the change to offline is announced once, not repeated.
+with an icon **and** text, `role="status"` / `aria-live="polite"`. When
+online it collapses to a small pill and expands when the state changes.
 
 | State | FR | EN |
 | ----- | -- | -- |
-| online | « Connecté · Le musée est à jour. » | "Online · The museum is up to date." |
-| slow | « Connexion lente · Le musée utilise les souvenirs déjà enregistrés. » | "Slow connection · The museum is using the memories it has saved." |
-| offline | « Hors ligne · Continuez la visite : les salles déjà vues et le quiz restent disponibles. » | "Offline · Keep visiting: the rooms you have seen and the quiz still work." |
+| online | « Connecté · Le serveur est accessible » | "Online · The server is reachable" |
+| slow | « Connexion lente » | "Slow connection" |
+| offline | « Hors ligne : le musée reste ouvert » | "Offline: the museum stays open" |
 | simulated | adds « (simulation) » | adds "(simulation)" |
-| updated | « Le musée a été mis à jour. » | "The museum has been updated." |
 
-When online, the bar is collapsed to a small pill; it expands when the state
-changes.
+### Server features offline
+
+- **Vérificateur POST** (Houssem's page, `apps/web/src/verificateur/`): a real
+  `fetch` is always attempted (never refused because `navigator.onLine` is
+  false), with a 10 s timeout. On failure: « La vérification a besoin du
+  réseau. Réessayez quand la connexion revient. » + « Réessayer », and the
+  loading state is cleared. This is a small change in Houssem's file, done by
+  Houssem (Phase 1).
+- **Registre page**: on failure, « Le registre a besoin du réseau. » (no cached
+  copy).
+
+## Ambiences
+
+`data-ambiance` on `<html>`: `musee` (default), `jour` (crossing before the
+tunnel), `tunnel`.
+
+| Ambience | When | Look |
+| -------- | ---- | ---- |
+| `musee` | Default; after sortie; after stop/reset | Today's museum (dark marble, gold) |
+| `jour` | From « Lancer la traversée » until the tunnel event | Light "daylight / sea": background `#f4efe6`, surface `#ffffff`, text `#1d1b18`, muted `#4d463d`, links/accent sea blue `#0b5c78`, borders `#c9bba3`; status badges darkened (documented `#1e6b3a`, projected `#0b5c78`, fictional `#6d3a8a`, unverified `#8a4a12`); fading future exhibits keep their opacity effect |
+| `tunnel` | From the tunnel event until sortie | Clearly dark: background `#050505`, surfaces `#121110`, borders `#3a3226`, text `#efe8d8`, gold `#e8c486`; halos and glows hidden; a fixed radial **vignette** overlay (`pointer-events: none`, layered behind the content column so it never darkens body text); a 3 px amber "tunnel lamp" strip at the top of the viewport; a « 🌑 Mode tunnel » / "🌑 Tunnel mode" indicator next to the banner |
+
+Every pair of text and background colours above is checked to WCAG AA
+(4.5:1 for body text) with a contrast checker before Gate B. The colours are a
+starting point; Nour may adjust them as long as they stay AA.
 
 ## Event engine
 
-### States
+### State
 
 ```
-idle ─(Lancer)─► running ─► … each event at its time … ─► finished
-                    │                                       │
-                    └──────────(Arrêter)──────────► idle ◄──┘ (Recommencer)
+TraverseeState = {
+  status: 'idle' | 'running' | 'finished';
+  startedAt: number | null;      // Date.now() at start (wall clock)
+  fired: { id: EventId; at: number }[];   // ids + timestamps only
+  ambience: 'musee' | 'jour' | 'tunnel';
+  lang: 'fr' | 'en';             // pushed to the LanguageProvider
+  shakingUntil: number | null;
+  pauseOpen: boolean;
+}
 ```
 
-`TraverseeState = { status: 'idle' | 'running' | 'finished'; speed: 'demo' |
-'real'; startedAt: number | null; elapsedMs: number; fired: EventId[];
-log: LogEntry[]; effects: { shaking: boolean; tunnel: boolean; lang:
-'fr' | 'en' } }`.
+A pure reducer `traverseeReducer(state, action)` with `start(now)`,
+`tick(now)`, `trigger(eventId, now)` (demo panel), `closePause()`, `stop()`,
+`reset()`.
 
-A pure reducer `traverseeReducer(state, action)` with actions `start(speed,
-now)`, `tick(now)`, `trigger(eventId, now)` (demo panel), `stop()`,
-`reset()`. `tick` fires every event whose time has passed and is not in
-`fired`, in order, so a sleeping tab catches up correctly. A 1 s interval in
-the provider dispatches `tick`.
+- `tick` fires, in order, every event whose time has passed and is not yet in
+  `fired`, so a reload or a sleeping tab catches up. The provider dispatches
+  `tick` every second and on `visibilitychange`.
+- `stop()` and `reset()` restore French, the `musee` ambience and remove every
+  effect (shake, pause dialog, tunnel indicator).
+- The log renders `fired` in the **current** language from the message
+  tables below (no stored text).
+- Resume after reload (optional): the state is saved to `sessionStorage` in a
+  try/catch, with an in-memory fallback when storage fails.
 
-### Timeline
+### Timeline (3-minute crossing)
 
-| Event | Real time | Demo time (≈ ×0.086) | Effect | Ends |
-| ----- | --------- | -------------------- | ------ | ---- |
-| départ | 0:00 | 0 s | Log only | — |
-| 🌊 remous | 4:00 | 21 s | Screen shakes 0.6 s, 3 times | after 2 s |
-| 🌑 tunnel | 8:00 | 41 s | Tunnel ambiance (nuit totale) | at sortie |
-| 🎲 pause en famille | 14:00 | 72 s | Dialog: "Jouer au quiz" | when closed |
-| 🇬🇧 contrôle britannique | 22:00 | 113 s | UI switches to English | at retour |
-| 🇫🇷 retour côté français | 30:00 | 154 s | UI back to French | — |
-| sortie | 35:00 | 180 s | Ambiance normal, summary | — |
+| Event | At | Effect | Until |
+| ----- | -- | ------ | ----- |
+| départ | 0 s | Ambience `jour`, log | — |
+| 🌊 remous | 21 s | Screen shakes (0.6 s × 3) | 2 s |
+| 🌑 tunnel | 41 s | Ambience `tunnel` + indicator | sortie |
+| 🎲 pause en famille | 72 s | Dialog with a button to the quiz | closed by the user |
+| 🇬🇧 contrôle britannique | 113 s | UI in English | retour |
+| 🇫🇷 retour côté français | 154 s | UI back in French | — |
+| sortie | 180 s | Ambience `musee`, summary, status `finished` | — |
 
-Demo mode = 35 minutes compressed into 3 minutes (2,100 s → 180 s). The quiz
-pause does **not** stop the clock; the quiz stays open across later events
-(its language switches with the UI).
+These are the 35 real minutes scaled to 180 s (4, 8, 14, 22, 30 and 35 min).
 
-### Messages (shown as a toast + added to the log)
+### Messages (toast + log)
 
 | Event | FR | EN |
 | ----- | -- | -- |
 | départ | « La traversée commence : 35 minutes sous la Manche… et vingt ans de souvenirs. » | "The crossing begins: 35 minutes under the Channel… and twenty years of memories." |
 | remous | « 🌊 Remous ! Accrochez-vous : les souvenirs tanguent. » | "🌊 Rough water! Hold on: the memories are rocking." |
 | tunnel | « 🌑 Entrée dans le tunnel. Les lumières baissent. Si le réseau disparaît, le musée continue. » | "🌑 Into the tunnel. The lights go down. If the network goes, the museum keeps going." |
-| pause | « 🎲 Pause en famille ! Combien de souvenirs du futur avez-vous retenus ? » + button « Jouer au quiz » | "🎲 Family break! How many memories of the future do you remember?" + "Play the quiz" |
+| pause | « 🎲 Pause en famille ! Combien de souvenirs du futur avez-vous retenus ? » + « Jouer au quiz » | "🎲 Family break! How many memories of the future do you remember?" + "Play the quiz" |
 | contrôle britannique | « 🇬🇧 British border control. Le musée passe en anglais. » | "🇬🇧 British border control. The museum now speaks English." |
 | retour | « 🇫🇷 Retour côté français. Le musée reparle français. » | "🇫🇷 Back on the French side. The museum speaks French again." |
 | sortie | « Sortie du tunnel. Vous revenez en 2026 : à vous de construire la suite. » | "Out of the tunnel. You are back in 2026: the rest is yours to build." |
 
-The emoji are decoration: every message also says the event in words.
+The emoji are decoration: every message also names the event in words.
 
 ### Effects
 
-- **Shake**: a CSS animation on `<main>` (translate ±6 px, 0.6 s, 3 times).
-  Under `prefers-reduced-motion: reduce`: no movement; a 2 px amber outline
-  pulses twice and the message says « Remous » anyway.
-- **Tunnel**: `data-ambiance="tunnel"` on `<html>` overrides the CSS
-  variables: background `#050505`, surfaces `#121110`, lines `#3a3226`,
-  decorative halos off, text kept at `#efe8d8` and amber `#e8c486`, so
-  contrast stays AA (checked with a contrast tool on body text, muted text,
-  badges and the banner). Optional passing-light stripe at the top, off under
-  reduced motion. Because the museum is already dark, "nuit totale" must look
-  clearly different (question 1).
-- **Language**: `setLang('en' | 'fr')` on the language context; `<html
-  lang>` updates.
-- **Progress**: a compact "Traversée · 41 % · Tunnel" bar under the network
-  banner on every page while running; the full progress bar and log are on
-  `/traversee`.
+- **Shake**: CSS animation on `<main>` (translate ±6 px, 0.6 s, 3 times).
+  Under `prefers-reduced-motion: reduce`: no movement; a 2 px outline pulses
+  twice and the message still says « Remous ».
+- **Language**: the reducer's `lang` is pushed to the `LanguageProvider`.
+- **Pause**: a `<dialog>` with the message and one link-button to
+  `/traversee/quiz`. The quiz is never duplicated inside the dialog.
 
 The provider lives in `Layout`, so effects apply on every museum page and
-survive navigation. The state is kept in `sessionStorage` (try/catch) so a
-reload during the demo resumes at the right time.
+survive navigation.
 
 ## Pages and routes (apps/web)
 
 | Route | Content |
 | ----- | ------- |
-| `/traversee` | Intro, "Lancer la traversée" (démo 3 min / réel 35 min), progress bar, event log, link to the quiz, demo panel (collapsed by default) |
+| `/traversee` | Intro, « Lancer la traversée » (3 min), progress bar, event log, link to the quiz, demo panel (collapsed) |
 | `/traversee/quiz` | The family quiz |
 
-Plus a "La Traversée" link in the main navigation, and a short banner on the
-home page. Browsers reach these routes through the SPA fallback (already on
-`main`). `curl` gets the text 404 from the curl routes for these paths, which
-is fine: La Traversée is a browser experience.
+Plus « La Traversée » in the main navigation and a short banner on the home
+page. Browsers reach these routes through the SPA fallback (already on
+`main`). `curl` gets the curl text 404 for these paths, which is fine: La
+Traversée is a browser experience.
 
-## i18n
+## i18n (English scope)
 
-- `apps/web/src/i18n/en.ts` with **exactly the same keys** as `fr.ts`,
-  typed `export const en: Messages = { … }` where `type Messages = typeof fr`.
-  Functions (counts, dates) are translated too; `formatDate` uses `en-GB`.
-- `LanguageProvider` + `useT()` (returns `fr` or `en`) + `useLang()`.
-  Components that import `fr` directly switch to `useT()`. Default French;
-  the choice is kept in `localStorage` (try/catch).
-- Exhibit content: `exhibit.title[lang]`, `exhibit.text[lang]` (both already
-  exist in the data). Sources and witness transcripts stay as written.
-- A FR / EN toggle in the header (buttons with `aria-pressed`), so the site is
-  bilingual even outside the crossing.
-- The Vérificateur pages stay French (they analyse French text); in English
-  they show "This tool analyses French text." at the top.
-- New strings for La Traversée, the banner and the quiz go in both files.
+- **Everything in the interface switches**: navigation, headings, buttons,
+  messages, the banner, the readiness indicator, the crossing, the quiz, and
+  the Vérificateur page chrome (labels, buttons, headings).
+- **Stays in its original language**, marked with a `lang` attribute
+  (`lang="fr"` or `lang="en"`): text pasted by users, quotations, witness
+  transcripts, source titles, and the Vérificateur's analysed text and rule
+  reasons (the rules read French).
+- Exhibits: `exhibit.title[lang]`, `exhibit.text[lang]`.
+- `apps/web/src/i18n/en.ts` with exactly the same keys as `fr.ts`
+  (`type Messages = typeof fr; export const en: Messages = …`); `formatDate`
+  uses `en-GB`.
+- `LanguageProvider` (required) + `useT()` + `useLang()`; it sets
+  `<html lang>`. Every component that imports `fr` directly switches to
+  `useT()`. Default French; the choice can be kept in `localStorage`
+  (try/catch).
+- The Vérificateur chrome: Houssem first moves `apps/web/src/verificateur/
+  strings.ts` into `fr.ts` (already planned after the museum merge); Nour then
+  adds the English keys.
+- The FR / EN toggle in the header is **optional** (cuttable); the events
+  switch the language anyway.
+- English strings are drafted by Nour's agent and **reviewed by the non-dev
+  teammates** (wording, tone, family-friendliness).
 
 ## Family quiz
 
 - **Generator**: `generateQuiz(exhibits, rooms, lang, seed): Question[]`, a
-  pure function. Question types, each built from the data:
-  1. Year: « En quelle année… {titre} ? » → the right year + 3 other years from
-     other exhibits (or ±4/±8 when there are too few).
-  2. Room: « Dans quelle salle se trouve « {titre} » ? » → 4 room names.
-  3. Time: « Ce souvenir est-il du passé ou du futur ? » → Passé (≤ 2026) /
-     Futur (> 2026).
-  4. Chain: « Quelle œuvre vient juste avant « {titre} » dans le fil du
-     temps ? » → the `previous` exhibit + 3 others (only for exhibits with a
-     `previous`).
-  5. Status: « Ce souvenir est-il documenté ? » → Documenté / Projeté /
-     Fiction / Non vérifié.
-- It builds every possible question, shuffles them with a seeded random
-  generator, and keeps 10 with no exhibit used more than twice. With the
-  current 9 exhibits there are about 35 candidates. If the data ever gives
-  fewer than 10, it repeats types, never fails.
-- **Play**: one question at a time, big buttons (4 choices or 2), immediate
-  feedback « Bravo ! » / « Presque : c'était {réponse} » with one sentence
-  from the exhibit text, then "Question suivante". No timer.
-- **Badge** at the end:
-  - 0–4: « Apprenti·e du temps » / "Time apprentice"
-  - 5–7: « Gardien·ne des souvenirs » / "Keeper of memories"
-  - 8–10: « Mémoire du futur » / "Memory of the future"
+  pure function. Three question types tonight:
+  1. **Year**: « En quelle année situe-t-on « {titre} » ? » → the right year +
+     3 distinct other years taken from other exhibits (if there are not
+     enough, ±4 / ±8 years, never a duplicate).
+  2. **Room**: « Dans quelle salle se trouve « {titre} » ? » → the right room
+     + 3 other rooms (fewer choices if the museum has fewer rooms).
+  3. **Past or future**: « « {titre} » : déjà arrivé ou souvenir du futur ? »
+     → « Jusqu'à 2026 : déjà arrivé » / « Après 2026 : souvenir du futur ».
+- **Eligible exhibit**: has a title in the current language, a year and a room.
+- **Size rule**: with at least 5 eligible exhibits, exactly 10 questions,
+  each exhibit used at most twice. With fewer, a shorter quiz of 2 × (number
+  of eligible exhibits) questions. With none, the quiz page says the museum
+  is empty.
+- Build every candidate question, shuffle with a seeded generator, then pick
+  under the size rule. Choices are shuffled; exactly one is correct.
+- **Play**: one question at a time, big buttons, immediate feedback « Bravo ! »
+  / « Presque : c'était {réponse}. », one sentence from the exhibit text, then
+  « Question suivante ». No timer. The quiz follows the current language;
+  if the language switches mid-quiz, the current question re-renders in the
+  new language. Leaving the quiz does not reset the crossing.
+- **Badge** (scaled to the quiz length):
+  - under 50 %: « Apprenti·e du temps » / "Time apprentice"
+  - 50–79 %: « Gardien·ne des souvenirs » / "Keeper of memories"
+  - 80 % and more: « Mémoire du futur » / "Memory of the future"
 - Best score in `localStorage` key `traversee.bestScore` (try/catch; private
-  mode simply shows no best score). "Rejouer" uses a new seed.
-- Fully offline: it reads the same data the museum uses (bundled today,
-  runtime-cached later).
+  mode shows no best score). « Rejouer » uses a new seed.
+- Fully offline (bundled data).
+- Question wording is drafted by Nour's agent and **reviewed by the non-dev
+  teammates**.
 
 ## Demo panel
 
-On `/traversee`, a `<details>` « Panneau démo (jury) » with buttons:
+On `/traversee`, a `<details>` « Panneau démo (jury) » with:
 
-- one per event (remous, tunnel, pause, contrôle britannique, retour,
+- one button per event (remous, tunnel, pause, contrôle britannique, retour,
   sortie), each calls `trigger(eventId)`;
 - « Simuler : connexion lente », « Simuler : hors ligne », « Réseau réel »
   (simulation only changes the banner and adds "(simulation)"; the panel says
@@ -326,104 +408,176 @@ On `/traversee`, a `<details>` « Panneau démo (jury) » with buttons:
 
 ## Accessibility
 
-- `prefers-reduced-motion`: no shake, no passing light; outline pulse instead.
-- Keyboard: every control is a real button; the pause dialog is a `<dialog>`
-  with focus moved inside and returned on close, `Escape` closes it.
+- `prefers-reduced-motion`: no shake (outline pulse instead), no animated
+  vignette.
+- Keyboard: every control is a real button or link; the pause dialog moves
+  focus inside, returns it on close, and closes with `Escape`.
 - Toasts and banner: `role="status"`, polite; they never steal focus.
-- Tunnel mode contrast checked to AA; no flashing (nothing faster than
-  3 times per second).
-- `<html lang>` follows the language; the language toggle has text labels.
+- AA contrast in `musee`, `jour` and `tunnel`; nothing flashes more than
+  3 times per second.
+- `<html lang>` follows the language; untranslated content has its own `lang`.
 
 ## Tests (Vitest, pure logic, `apps/web/src/traversee/*.test.ts`)
 
-1. **Schedule**: demo and real timelines have the 6 events in order, sortie at
-   180 s / 2,100 s.
-2. **Reducer**: `tick` fires events in order exactly once, catches up after a
-   long gap, `trigger` fires one event, `stop` and `reset` work, effects
-   (`shaking`, `tunnel`, `lang`) match each event.
-3. **Network classifier**: probe time → state (1,199 ms online, 1,201 ms slow,
-   timeout offline); simulation overrides.
-4. **Quiz**: 10 questions for the current data and for random subsets; each
-   has exactly one correct answer among unique choices; deterministic for a
-   seed; both languages render; no exhibit used more than twice.
-5. **i18n parity**: `en` has every key of `fr` and nothing else (deep keys,
-   runtime test on top of the type).
-6. **Storage**: best score read/write survive a throwing `localStorage`.
+1. **Schedule**: 6 events in order, sortie at 180 s.
+2. **Reducer**: `tick` fires events in order exactly once; a long gap (reload,
+   sleeping tab) catches up; `trigger` fires one event; `stop` and `reset`
+   restore French, `musee` and no effects; the log keeps ids + timestamps
+   only.
+3. **Network classifier and hysteresis**: 1,200 ms online, 1,201 ms slow,
+   failure or 8 s timeout offline; one differing result does not change the
+   state, two do; simulation overrides.
+4. **Quiz**: with the current data, 10 questions, each exhibit at most twice;
+   with 3 eligible exhibits, 6 questions; with 0, none; each question has
+   unique choices and exactly one correct answer; deterministic for a seed;
+   renders in both languages.
+5. **i18n parity**: `en` has every key of `fr` and nothing else (runtime deep
+   key check on top of the type).
+6. **Storage**: best score and the optional session resume survive a
+   throwing `localStorage` / `sessionStorage`.
 
-Manual: the offline checklist above, the 3-minute demo run, and a keyboard
-only run.
+## Manual test script (for the non-dev teammates)
 
-## Reference: Hedil's prototype "Compagnon Shuttle"
+Use Chrome on a laptop, on the deployed URL Houssem gives you. Tick each line.
 
-The files (`app.js`, `sw.js`, `style.css`) are not on Houssem's machine, so
-this spec could not read them. When Nour gets them, port only:
+1. Open the site. Wait for « Prêt pour le hors-ligne ».
+2. Open « La Traversée », press « Lancer la traversée ». The page turns
+   light (« jour »). The log shows « La traversée commence ».
+3. At about 20 s: the screen shakes and « Remous » appears.
+4. At about 40 s: the page turns dark, « 🌑 Mode tunnel » appears, there is an
+   amber line at the top. All text is still easy to read.
+5. Now cut the network (DevTools → Network → Offline, or airplane mode on a
+   phone). The banner says « Hors ligne : le musée reste ouvert » within
+   about 20 s.
+6. Still offline: open « Plan du musée », a room, an exhibit you have never
+   opened, then come back to « La Traversée ». Everything opens.
+7. At about 70 s: the « Pause en famille » dialog appears. Press « Jouer au
+   quiz ». Answer the questions. Check the wording: is every question clear
+   for a child of 10? Note anything odd.
+8. At about 110 s: the whole interface is in English, including the quiz.
+   Check the English: note any mistake or anything still in French that
+   should not be.
+9. At about 150 s: back in French.
+10. At 3 minutes: « Sortie du tunnel », the museum's usual look returns.
+11. Turn the network back on. The banner says « Connecté » within about 30 s.
+12. Open the « Panneau démo », try every button once.
+13. With the keyboard only (Tab, Enter, Escape), start a crossing and answer
+    one quiz question.
 
-- the event engine (timings, order, messages) → `traverseeReducer` +
-  provider;
-- the network banner logic (probe and thresholds) → `useNetworkStatus`;
-- the quiz engine (question flow, scoring) → the quiz page, with questions
-  from `generateQuiz`;
-- the demo panel → `DemoPanel`.
+Report each problem with the step number and a screenshot.
 
-Do **not** port her hand-written `sw.js` (Workbox replaces it), nor the
-tickets, checklist and notes features.
+## Gates
 
-## Tasks for Nour (on `feat/getlink`)
+**Gate A · 01:00 · on the deployed URL** (Houssem runs it). All must pass:
 
-1. **Offline, the go/no-go item** (35 min): `vite-plugin-pwa`, Workbox config
-   as above, manifest and icons, update notice, Vérificateur offline message.
-   *Done when* the offline checklist passes on localhost **and** on the
-   deployed URL (Houssem deploys a preview), including a phone in airplane
-   mode. Decide go/no-go at 01:00.
-2. **Network banner** (20 min): `useNetworkStatus`, banner in `Layout`,
-   messages FR/EN. *Done when* test 3 passes and the 3 states show for real
-   (DevTools offline and Slow 3G).
-3. **i18n** (30 min): `en.ts`, `LanguageProvider`, `useT`, header toggle,
-   exhibit content by language. *Done when* test 5 passes and every museum
-   page reads correctly in English.
-4. **Event engine and /traversee** (30 min): reducer, provider in `Layout`,
-   effects (shake, tunnel, language, pause dialog), toasts, progress, log,
-   `sessionStorage`. *Done when* tests 1–2 pass and a 3-minute run shows all 6
-   events.
-5. **Family quiz** (25 min): `generateQuiz`, quiz page, badge, best score.
-   *Done when* tests 4 and 6 pass and a full game works offline.
-6. **Demo panel** (10 min). *Done when* every event and both simulations can
-   be triggered by keyboard.
-7. **Accessibility pass** (10 min): reduced motion, dialog focus, tunnel
-   contrast check. *Done when* a keyboard-only run with reduced motion on
-   completes the crossing and the quiz.
-8. **Deploy check** (15 min): full demo on the deployed URL (online, then
-   offline), `docs/STATUS.md` updated, PR opened (Houssem merges). *Done when*
-   the 3-minute demo works on the deployed URL with the network cut halfway.
+- the service worker is installed and active; « Prêt pour le hors-ligne »
+  shows;
+- offline, the app shell and every existing museum route open and reload;
+- museum data available offline (an exhibit never visited opens);
+- the banner and offline detection work (real network cut);
+- the Vérificateur fails gracefully offline (retry message, no spinner);
+- no missing asset in the console.
 
-Total ≈ 2 h 55, over the 2 h budget; the cut list covers the gap.
+If Gate A fails, Getlink is dropped and `feat/getlink` is not merged.
 
-## Cut list (cut in this order)
+**Gate B · before merging `feat/getlink`** (Houssem runs it, with the manual
+script):
 
-1. Install icons and the polished manifest (offline works without them).
-2. The real-time (35 min) mode: keep only the 3-minute demo.
-3. The compact progress bar on every page (keep it on `/traversee`).
-4. The passing-light stripe in the tunnel.
-5. Quiz types 4 (chain) and 5 (status): keep year, room and past/future.
-6. The FR/EN toggle in the header (events still switch the language).
-7. `sessionStorage` resume after a reload.
+- `/traversee` and the quiz work offline;
+- all 6 events work, from the timeline and from the demo panel;
+- the language switches and comes back;
+- a 3-minute crossing completes with the network cut halfway.
 
-Never cut: real offline mode (or drop Getlink at 01:00), the network banner,
-the 5 crossing events with their effects and messages, the 10-question
-offline quiz, the demo panel, reduced motion.
+## Roles
+
+- **Nour** implements, with a small commit after each working feature.
+- **Houssem** deploys previews, runs the real offline tests and Gates A and B,
+  and makes the Vérificateur page changes (offline POST handling, moving its
+  strings into `fr.ts`).
+- **Non-dev teammates** review the English strings and the quiz wording, and
+  run the manual test script.
+- Nour does **not** own curl (Hedil does) and does not switch the web to the
+  API tonight.
+
+## Tasks (ordered by phase)
+
+**Phase 1 · offline foundation (Gate A)**
+
+1. **PWA foundation** (Nour, 45 min): `vite-plugin-pwa`, Workbox config
+   (precache patterns, runtime cache, network-only rules, navigation
+   fallback), manifest + `icon.svg`, `prompt` updates with the « nouvelle
+   version » toast, readiness indicator. *Done when* the "How to test for
+   real" steps 1–3 pass on localhost and the precache list in `dist/sw.js`
+   covers every asset.
+2. **Network banner** (Nour, 30 min): `useNetworkStatus` with hysteresis and
+   `visibilitychange`, banner in `Layout`. *Done when* test 3 passes and the
+   3 states show for real (Offline, Slow 3G).
+3. **Vérificateur offline handling** (Houssem, 15 min, his file). *Done when*
+   an offline submit shows the retry message and clears the loading state.
+4. **Gate A** (Houssem, 15 min) on the deployed URL at 01:00.
+
+**Phase 2 · crossing and language**
+
+5. **LanguageProvider and English** (Nour, 70 min): `en.ts`, provider,
+   `useT` in every component, exhibit content by language, `lang` attributes,
+   Vérificateur chrome (after Houssem's strings move). Non-devs review the
+   English. *Done when* test 5 passes and every page reads correctly in
+   English.
+6. **Event engine and `/traversee`** (Nour, 50 min): reducer, provider in
+   `Layout`, `jour` and `tunnel` ambiences with the vignette, lamp strip and
+   indicator, shake, pause dialog, toasts, progress bar and log. *Done when*
+   tests 1–2 pass and a 3-minute run shows all 6 events.
+
+**Phase 3 · quiz**
+
+7. **Family quiz** (Nour, 30 min): `generateQuiz` (3 types), quiz page,
+   badge, best score. Non-devs review the wording. *Done when* tests 4 and 6
+   pass and a full game works offline.
+
+**Phase 4 · demo, accessibility, Gate B**
+
+8. **Demo panel, accessibility, Gate B** (Nour 30 min + Houssem 20 min):
+   demo panel, reduced motion, dialog focus, AA checks in the 3 ambiences,
+   then Gate B with the manual script on the deployed URL. *Done when* Gate B
+   passes; Nour opens the PR, Houssem merges.
+
+**Estimate**: Nour ≈ 4 h 15 (45 + 30 + 70 + 50 + 30 + 30); Houssem ≈ 50 min.
+This is about twice the 2 h budget. To pass Gate A at 01:00, Phase 1 must
+start by about 23:30. Phase 2 and later fit only with the cut list below, or
+with more time after 01:00.
+
+## Cut list (cut in this order, after the pre-cut above)
+
+1. The FR / EN toggle in the header (events still switch the language).
+2. The `sessionStorage` resume after a reload.
+3. English for the Vérificateur page chrome (it stays French with its `lang`).
+4. The `jour` ambience: the crossing starts in the `musee` ambience; the
+   tunnel stays clearly dark with the vignette, lamp strip and indicator.
+5. The toasts: events show only in the log and the tunnel indicator, with an
+   `aria-live` region.
+6. Quiz type "room" (keep year and past/future).
+
+With all of these cut, Nour's estimate is about 3 h 20.
+
+Never cut: Gate A items, the network banner with hysteresis, the
+LanguageProvider with the English museum interface, the 6 events with their
+effects and messages, the offline quiz, the demo panel, reduced motion.
 
 ## Risks
 
-- **Offline not reliable by 01:00** → Getlink dropped; nothing half-working
-  is merged.
-- **The museum is already dark**, so the tunnel effect may look weak
-  (question 1).
-- **i18n touches many of Nour's files** (every component that imports `fr`):
-  about 12 files; it is the biggest time risk after offline.
+- **Time**: about 4 h of Nour's work against a 2 h budget. If Phase 1 slips
+  past 01:00, Getlink is dropped.
+- **i18n touches many of Nour's files** (every component that imports `fr`);
+  it is the largest task.
 - **Stale service worker during the demo**: never deploy during the demo; use
-  a fresh browser profile for the jury run.
-- **Museum data moves to the API** (Hedil's `/api/*` work): if the web
-  switches to fetching before the demo, the runtime cache must be in place
-  first, or offline breaks for pages not yet visited.
-- **Team load**: Nour also owns the museum UI merge, the switch to `/api`,
-  the tour parity test and possibly the curl renderers (question 3).
+  a fresh browser profile for the jury run; the « Recharger » toast handles
+  normal updates.
+- **Future API switch**: if the web ever fetches exhibits one by one, offline
+  breaks for unvisited pages; the "future rule" above prevents it.
+- **Vignette over text**: it must stay behind the content column, or body
+  text loses contrast.
+- **Hedil's prototype "Compagnon Shuttle"** (`app.js`, `sw.js`, `style.css`)
+  is not on Houssem's machine. When Nour gets it, port only the event engine
+  (timings, messages), the network-probe logic and the demo panel ideas; do
+  not port her hand-written `sw.js` (Workbox replaces it), nor the tickets,
+  checklist and notes features.
