@@ -3,8 +3,13 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Analysis, DemoExample, MethodInfo } from '@app/shared';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type {
+  Analysis,
+  DemoExample,
+  MethodInfo,
+  RegistreEntry,
+} from '@app/shared';
 import { createApp } from '../app.js';
 import { DEMOS } from './demos.js';
 import { registerVerificateurRoutes, type VerificateurOptions } from './routes.js';
@@ -295,6 +300,127 @@ describe('POST /verifier (curl)', () => {
       expect(res.headers.get('content-type')).toMatch(/^text\/html/);
       expect(await res.text()).toContain('<div id="root">');
     }
+  });
+});
+
+const REGISTRE_TEXT =
+  'Le 9 janvier 2007, Steve Jobs a présenté le premier iPhone lors de la ' +
+  'Macworld à San Francisco, devant un public nombreux.';
+
+function adminReset(base: string, token: string | null): Promise<Response> {
+  return fetch(`${base}/api/registre`, {
+    method: 'DELETE',
+    ...(token === null ? {} : { headers: { Authorization: token } }),
+  });
+}
+
+async function registreOf(base: string): Promise<RegistreEntry[]> {
+  return (await (await fetch(`${base}/api/registre`)).json()) as RegistreEntry[];
+}
+
+describe('registre', () => {
+  let running: Running;
+
+  beforeAll(async () => {
+    running = await start({
+      rateLimit: { limit: 100 },
+      adminToken: 'jeton-test',
+    });
+  });
+
+  afterAll(async () => {
+    await running.close();
+  });
+
+  beforeEach(async () => {
+    expect((await adminReset(running.base, 'Bearer jeton-test')).status).toBe(
+      204,
+    );
+  });
+
+  it('stores a web analysis as a pending excerpt only', async () => {
+    expect((await post(running.base, { texte: REGISTRE_TEXT })).status).toBe(
+      200,
+    );
+    const entries = await registreOf(running.base);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]?.state).toBe('pending');
+    expect(entries[0]?.channel).toBe('web');
+    expect(entries[0]?.count).toBe(1);
+    expect(entries[0]?.excerpt).toContain('Steve Jobs');
+    expect(entries[0]?.excerpt.length).toBeLessThanOrEqual(120);
+    expect(JSON.stringify(entries)).not.toContain(REGISTRE_TEXT);
+  });
+
+  it('never stores a demo example', async () => {
+    expect((await post(running.base, { exemple: 'fiable' })).status).toBe(200);
+    expect(await registreOf(running.base)).toEqual([]);
+  });
+
+  it('counts the same text once', async () => {
+    expect((await post(running.base, { texte: REGISTRE_TEXT })).status).toBe(
+      200,
+    );
+    expect(
+      (await post(running.base, { texte: REGISTRE_TEXT.toUpperCase() })).status,
+    ).toBe(200);
+    const entries = await registreOf(running.base);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]?.count).toBe(2);
+  });
+
+  it('stores a curl analysis with its channel', async () => {
+    expect(
+      (await curlPost(running.base, { texte: REGISTRE_TEXT })).status,
+    ).toBe(200);
+    const entries = await registreOf(running.base);
+    expect(entries[0]?.channel).toBe('curl');
+  });
+
+  it('lists the registre in plain text, 80 columns', async () => {
+    await post(running.base, { texte: REGISTRE_TEXT });
+    const res = await fetch(`${running.base}/registre`, {
+      headers: { Accept: '*/*' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    const text = await res.text();
+    expect(text).toContain('Registre temporaire (non conservé au redémarrage)');
+    expect(text).toContain('aucun lien vers /expo');
+    expect(text).toContain('«');
+    expect(text).not.toContain(REGISTRE_TEXT);
+    expect(maxLine(text)).toBeLessThanOrEqual(80);
+  });
+
+  it('gives the app to browsers', async () => {
+    const res = await fetch(`${running.base}/registre`, {
+      headers: { Accept: 'text/html,application/xhtml+xml' },
+    });
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain('<div id="root">');
+  });
+
+  it('refuses a wrong or missing admin token', async () => {
+    expect((await adminReset(running.base, 'Bearer mauvais')).status).toBe(401);
+    expect((await adminReset(running.base, null)).status).toBe(401);
+  });
+});
+
+describe('registre without ADMIN_TOKEN', () => {
+  let running: Running;
+
+  beforeAll(async () => {
+    running = await start({ adminToken: '' });
+  });
+
+  afterAll(async () => {
+    await running.close();
+  });
+
+  it('does not exist (404) without the token', async () => {
+    expect((await adminReset(running.base, 'Bearer jeton-test')).status).toBe(
+      404,
+    );
   });
 });
 

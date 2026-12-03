@@ -30,6 +30,27 @@ export const strings = {
   tooMany: 'Trop de vérifications : réessayez dans une minute.',
   unavailable: 'Le serveur ne répond pas pour l\'instant. Réessayez.',
   loading: 'Chargement…',
+  registre: {
+    navTitle: 'Registre',
+    intro:
+      'Chaque analyse non-démonstration est en attente, sous forme ' +
+      "d'extrait : jamais le texte complet.",
+    temporary: 'Registre temporaire (non conservé au redémarrage).',
+    separate: 'Séparé des œuvres du musée : aucun lien vers /expo.',
+    empty: "Aucune analyse enregistrée pour l'instant.",
+    pending: 'En attente',
+    channel: { web: 'web', curl: 'curl' },
+    times: (count: number) => (count > 1 ? `${count} fois` : '1 fois'),
+    date: (iso: string) => {
+      const date = new Date(iso);
+      return Number.isNaN(date.getTime()) ? iso : date.toLocaleString('fr-FR');
+    },
+    rules: 'Règles',
+    resetHint:
+      'Effacement administrateur : DELETE /api/registre avec ADMIN_TOKEN.',
+    loadError: "Le registre ne répond pas pour l'instant.",
+    loading: 'Chargement du registre…',
+  },
   warningSentence:
     'Un niveau de preuve faible ne veut pas dire faux : cela veut dire que ' +
     'le texte ne donne pas de quoi le vérifier.',

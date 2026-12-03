@@ -5,13 +5,21 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import express, { type Express, type Request, type Response } from 'express';
 import { z } from 'zod';
-import type { Analysis, DemoExample, Mode, MethodInfo, Verdict } from '@app/shared';
+import type {
+  Analysis,
+  DemoExample,
+  Mode,
+  MethodInfo,
+  RegistreEntry,
+  Verdict,
+} from '@app/shared';
 import { defaultWebDist } from '../app.js';
 import { wrap } from '../render-text.js';
 import { DEMOS, getDemo } from './demos.js';
 import { extract, fold } from './extract.js';
 import { getMethodInfo } from './method.js';
-import { renderMethodText, renderVerdictText } from './explain.js';
+import { renderMethodText, renderRegistreText, renderVerdictText } from './explain.js';
+import { createClaim, MemoryClaimStore, type ClaimStore } from './registre.js';
 import { evaluate } from './rules.js';
 import { createRateLimiter } from './rate-limit.js';
 import { HIGH_LEVEL_SENTENCE, WARNING_SENTENCE } from './wording.js';
@@ -23,6 +31,10 @@ export interface VerificateurOptions {
   now?: () => Date;
   /** Requests per window; tests may lower it (default 10 per minute). */
   rateLimit?: { limit?: number; windowMs?: number };
+  /** Registre; a new in-memory one is created when omitted. */
+  store?: ClaimStore;
+  /** Admin token for DELETE /api/registre; defaults to ADMIN_TOKEN. */
+  adminToken?: string;
 }
 
 export const MIN_CHARS = 20;
@@ -111,6 +123,10 @@ export function registerVerificateurRoutes(
     limit: options.rateLimit?.limit ?? 10,
     windowMs: options.rateLimit?.windowMs ?? 60_000,
   });
+  // The registre is an extension: in memory until PgClaimStore, so /registre
+  // says it is temporary. An empty token means no admin reset at all.
+  const store = options.store ?? new MemoryClaimStore();
+  const adminToken = options.adminToken ?? process.env.ADMIN_TOKEN ?? '';
 
   /** Browsers get the app; everything else gets plain text. */
   const sendApp = (req: Request, res: Response): boolean => {
@@ -141,7 +157,21 @@ export function registerVerificateurRoutes(
       return;
     }
     const mode: Mode | undefined = parsed.data.mode;
-    res.json(buildAnalysis(evaluate(extract(text), [], mode), now()));
+    const verdict = evaluate(extract(text), [], mode);
+    const analysis = buildAnalysis(verdict, now());
+    // Demo examples are never stored; the registre keeps excerpts only.
+    if (parsed.data.exemple === undefined) {
+      store.add(
+        createClaim({
+          id: analysis.id,
+          at: new Date(analysis.createdAt),
+          text,
+          verdict,
+          channel: 'web',
+        }),
+      );
+    }
+    res.json(analysis);
   };
 
   app.post('/api/verifier', express.json({ limit: '64kb' }), analyse);
@@ -154,6 +184,26 @@ export function registerVerificateurRoutes(
   app.get('/api/methode', (_req, res) => {
     const method: MethodInfo = getMethodInfo();
     res.json(method);
+  });
+
+  app.get('/api/registre', (_req, res) => {
+    const entries: RegistreEntry[] = store.list(50);
+    res.json(entries);
+  });
+
+  // The admin reset, to clean the registre before the jury. No ADMIN_TOKEN
+  // means the route does not exist (404), so /methode never promises it.
+  app.delete('/api/registre', (req, res) => {
+    if (adminToken === '') {
+      res.status(404).json({ error: 'Not found' });
+      return;
+    }
+    if (req.get('authorization') !== `Bearer ${adminToken}`) {
+      res.status(401).json({ error: 'Jeton administrateur invalide.' });
+      return;
+    }
+    store.reset();
+    res.status(204).end();
   });
 
   // curl-moi ça: the same verdict as the JSON route, rules only (0 AI call).
@@ -186,7 +236,17 @@ export function registerVerificateurRoutes(
       send(400, usage);
       return;
     }
-    send(200, renderVerdictText(evaluate(extract(trimmed), [], mode)));
+    const verdict = evaluate(extract(trimmed), [], mode);
+    store.add(
+      createClaim({
+        id: randomUUID(),
+        at: now(),
+        text: trimmed,
+        verdict,
+        channel: 'curl',
+      }),
+    );
+    send(200, renderVerdictText(verdict));
   };
 
   app.post(
@@ -204,5 +264,10 @@ export function registerVerificateurRoutes(
   app.get('/methode', (req, res) => {
     if (sendApp(req, res)) return;
     res.type('text/plain; charset=utf-8').send(renderMethodText(getMethodInfo()));
+  });
+
+  app.get('/registre', (req, res) => {
+    if (sendApp(req, res)) return;
+    res.type('text/plain; charset=utf-8').send(renderRegistreText(store.list(50)));
   });
 }
