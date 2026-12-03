@@ -1,27 +1,15 @@
-// /registre: the pending analyses, excerpt only, in memory for now. A new
-// file: Nour's files are never edited. The route line is added after her
-// merge, so the page is not reachable until then (the app already answers
-// /registre with index.html through the SPA fallback).
+// /registre: the pending analyses, excerpt only, in memory for now. Separate
+// from the museum works: no link to /expo, and demos are never stored.
 import { useEffect, useState } from 'react';
 import type { RegistreEntry } from '@app/shared';
-import { levelLabels, modeLabels, statusLabels, strings } from './strings';
+import { useDocumentTitle } from '../components/useDocumentTitle';
+import { fr } from '../i18n/fr';
 
-const page = {
-  fontFamily: 'system-ui, sans-serif',
-  maxWidth: 720,
-  margin: '2rem auto',
-  padding: '0 1rem',
-  lineHeight: 1.5,
-};
-const panel = {
-  border: '1px solid currentColor',
-  borderRadius: 8,
-  padding: '0.75rem 1rem',
-  marginTop: '1rem',
-};
-const muted = { opacity: 0.8 };
+const strings = fr.verificateur;
+const page = strings.registre;
 
 export function RegistrePage() {
+  useDocumentTitle(page.navTitle);
   const [entries, setEntries] = useState<RegistreEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,7 +24,7 @@ export function RegistrePage() {
         if (live) setEntries(list);
       })
       .catch(() => {
-        if (live) setError(strings.registre.loadError);
+        if (live) setError(page.loadError);
       });
     return () => {
       live = false;
@@ -44,36 +32,35 @@ export function RegistrePage() {
   }, []);
 
   return (
-    <main style={page}>
-      <h1>{strings.registre.navTitle}</h1>
-      <p>{strings.registre.intro}</p>
-      <p style={panel} role="status">
-        {strings.registre.temporary}
-      </p>
-      <p>{strings.registre.separate}</p>
+    <section className="section">
+      <h1 className="page-title">{page.navTitle}</h1>
+      <p className="section__intro">{page.intro}</p>
+      <p className="notice">{page.temporary}</p>
+      <p>{page.separate}</p>
 
       <div aria-live="polite">
-        {error ? <p role="alert">{error}</p> : null}
-        {!error && entries === null ? <p>{strings.registre.loading}</p> : null}
-        {entries !== null && entries.length === 0 ? (
-          <p>{strings.registre.empty}</p>
+        {error ? (
+          <p role="alert" className="notice">
+            {error}
+          </p>
         ) : null}
+        {!error && entries === null ? <p>{page.loading}</p> : null}
+        {entries !== null && entries.length === 0 ? <p>{page.empty}</p> : null}
         {entries !== null && entries.length > 0 ? (
-          <ul>
+          <ul className="exhibit-grid">
             {entries.map((entry) => (
-              <li key={entry.id} style={panel}>
-                <p style={{ marginTop: 0 }}>« {entry.excerpt} »</p>
-                <p style={muted}>
-                  {strings.registre.date(entry.createdAt)} ·{' '}
-                  {modeLabels[entry.mode]} · {levelLabels[entry.level]} ·{' '}
-                  {statusLabels[entry.status]} ·{' '}
-                  {strings.registre.channel[entry.channel]} ·{' '}
-                  {strings.registre.times(entry.count)}
+              <li key={entry.id} className="panel">
+                <p className="panel__lead">« {entry.excerpt} »</p>
+                <p>
+                  {page.date(entry.createdAt)} · {strings.modeLabels[entry.mode]}{' '}
+                  · {strings.levelLabels[entry.level]} ·{' '}
+                  {page.statusLabels[entry.status]} ·{' '}
+                  {page.channel[entry.channel]} · {page.times(entry.count)}
                 </p>
-                <p style={{ marginBottom: 0 }}>{strings.registre.pending}</p>
+                <p>{page.pending}</p>
                 {entry.ruleIds.length > 0 ? (
-                  <p style={{ marginBottom: 0 }}>
-                    {strings.registre.rules} : {entry.ruleIds.join(', ')}
+                  <p>
+                    {page.rules} : {entry.ruleIds.join(', ')}
                   </p>
                 ) : null}
               </li>
@@ -82,7 +69,7 @@ export function RegistrePage() {
         ) : null}
       </div>
 
-      <p style={muted}>{strings.registre.resetHint}</p>
-    </main>
+      <p className="verifier-disclaimer">{page.resetHint}</p>
+    </section>
   );
 }

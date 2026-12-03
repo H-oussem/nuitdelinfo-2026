@@ -1,33 +1,31 @@
-import { useEffect, useState } from 'react';
-import type { Content } from '@app/shared';
+import { Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { EphemeralPage } from './pages/EphemeralPage';
+import { ExhibitPage } from './pages/ExhibitPage';
+import { HomePage } from './pages/HomePage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { RoomPage } from './pages/RoomPage';
+import { RoomsPage } from './pages/RoomsPage';
+import { TourEndPage } from './pages/TourEndPage';
+import { MethodePage } from './verificateur/MethodePage';
+import { RegistrePage } from './verificateur/RegistrePage';
+import { VerifierPage } from './verificateur/VerifierPage';
 
 export function App() {
-  const [content, setContent] = useState<Content | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetch('/api/content')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<Content>;
-      })
-      .then(setContent)
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
-  }, []);
-
-  if (error) return <p role="alert">Error: {error}</p>;
-  if (!content) return <p>Loading…</p>;
-
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', maxWidth: 720, margin: '2rem auto', padding: '0 1rem' }}>
-      <h1>{content.title}</h1>
-      <p>{content.tagline}</p>
-      {content.sections.map((s) => (
-        <section key={s.id}>
-          <h2>{s.heading}</h2>
-          <p>{s.body}</p>
-        </section>
-      ))}
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route path="salles" element={<RoomsPage />} />
+        <Route path="salle/:room" element={<RoomPage />} />
+        <Route path="expo/:id" element={<ExhibitPage />} />
+        <Route path="ephemere" element={<EphemeralPage />} />
+        <Route path="visite/fin" element={<TourEndPage />} />
+        <Route path="verifier" element={<VerifierPage />} />
+        <Route path="methode" element={<MethodePage />} />
+        <Route path="registre" element={<RegistrePage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }
