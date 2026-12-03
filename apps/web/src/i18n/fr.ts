@@ -28,6 +28,7 @@ export const fr = {
   },
   home: {
     title: 'Accueil',
+    eyebrow: 'Archives de l’humanité · 2006 — 2046',
     story: [
       "En tapant quelques mots dans le prompt d'une IA obscure, nous avons été envoyés vingt ans dans le futur.",
       "Nous y avons vu les inventions, les découvertes et les innovations de 2046, puis nous sommes revenus en 2026.",
