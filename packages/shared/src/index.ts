@@ -5,6 +5,9 @@
 // Le Vérificateur ("/verifier", "/methode", curl routes).
 export * from './verificateur.js';
 
+// Data Detective ("/expo/:id/enquete").
+export * from './enquete.js';
+
 export interface Section {
   id: string;
   heading: string;

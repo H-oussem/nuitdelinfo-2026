@@ -8,6 +8,7 @@ in `AGENTS.md`). Status: todo | in progress | blocked | done.
 | Skeleton (API + web + deploy) | Houssem | main | done | Wait for the challenge subject | Deployed on Northflank |
 | Le Vérificateur (Info ou intox) | Houssem | `feat/verificateur` | in progress | Wire the 3 route lines + nav link after `feat/museum-ui` is merged, move `strings.ts` into `i18n/fr.ts` | MVP tasks 0a–6 done on the branch (135 tests, lint/typecheck/test/build green); extensions 7–12 not started; never pushed |
 | curl-moi ça + museum data | Hedil | `feat/curl` | in progress | Task 4 (Level 3) once the registre is on `main`; then deployed check (task 7) with Houssem | Museum data + `/api/rooms`, `/api/exhibits`, `/api/tour` done; curl tasks 1–3, 5, 6 done; PR open, do not merge before the registre and `PUBLIC_URL` on Northflank |
+| Data Detective (enquête sur `regard-webb`) | Hedil | `feat/data-detective` | in progress | Tasks 1–5 in the spec order; PR only after `feat/curl` is merged | Built on `feat/curl`; spec `docs/specs/data-detective.md` (locked v2, on `main`) |
 
 ## curl-moi ça: dependency check (task 1)
 
@@ -24,6 +25,7 @@ module, `AGENTS.md`, CI config), newest first.
 
 | Date | Who | Change |
 | ---- | --- | ------ |
+| 2026-12-04 | Hedil | `packages/shared/src/enquete.ts` (re-exported from `index.ts`): `EvidenceLevel`, `ScenarioId`, `DecisionChoice`, `EvidenceRow`, `EvidenceResult`, `EnqueteScenario`, `Enquete`, `EnqueteDecision`; no existing type changed. Routes to come: `GET /api/enquete/:id`, `GET /api/enquete/:id/decisions`, `POST /api/enquete/:id/decision` |
 | 2026-12-03 | Hedil | `apps/api/src/data.ts`: museum rooms, exhibits, `STATUS_LABELS`, `ORIGIN_LABELS`, `ROOM_BLURBS` (copied from `feat/museum-ui`) and `getRooms/getExhibits/getExhibit/getTour/getRoomSummaries/getEphemeral`; `apps/api/src/index.ts` registers `registerMuseumRoutes` |
 | 2026-12-03 | Hedil | `packages/shared`: added `TourEntry` (`id`, `room`, `year`) and `RoomSummary` (`Room` + `count`, `firstYear`, `lastYear`); no existing type changed. New routes: `GET /api/rooms`, `/api/exhibits`, `/api/exhibits/:id`, `/api/tour` |
 | 2026-12-03 | Houssem | `MethodInfo.thresholds` typed as `Thresholds` (was `unknown` in the spec snippet) |
