@@ -3,27 +3,18 @@
 // "Assistance IA" panel is a later task.
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import type { Analysis, DemoExample, Level, Mode } from '@app/shared';
-import { levelLabels, modeLabels, statusLabels, strings } from './strings';
+import { StatusBadge } from '../components/StatusBadge';
+import { useDocumentTitle } from '../components/useDocumentTitle';
+import { fr } from '../i18n/fr';
+import { methodePath } from '../routes';
+
+const strings = fr.verificateur;
 
 const MIN_CHARS = 20;
 const MAX_CHARS = 2000;
 const LEVEL_STEPS: Level[] = ['low', 'medium', 'high'];
-
-const page = {
-  fontFamily: 'system-ui, sans-serif',
-  maxWidth: 720,
-  margin: '2rem auto',
-  padding: '0 1rem',
-  lineHeight: 1.5,
-};
-const panel = {
-  border: '1px solid currentColor',
-  borderRadius: 8,
-  padding: '0.75rem 1rem',
-  marginTop: '1.5rem',
-};
-const row = { display: 'flex', flexWrap: 'wrap' as const, gap: '0.5rem' };
 
 interface Source {
   texte?: string;
@@ -37,8 +28,8 @@ function signed(points: number): string {
 function LevelMeter({ level }: { level: Level }) {
   const step = LEVEL_STEPS.indexOf(level);
   return (
-    <p style={{ fontWeight: 600 }}>
-      {strings.levelLabel} : {levelLabels[level]}{' '}
+    <p className="verifier-level">
+      {strings.levelLabel} : {strings.levelLabels[level]}{' '}
       <span aria-hidden="true">
         {LEVEL_STEPS.map((_, index) => (index <= step ? '●' : '○')).join(' ')}
       </span>
@@ -55,14 +46,14 @@ interface ResultProps {
 function Result({ analysis, mode, onMode }: ResultProps) {
   const detected = analysis.modeSource === 'auto';
   return (
-    <section style={panel}>
-      <h2 style={{ marginTop: 0 }}>{strings.result}</h2>
+    <section className="panel">
+      <h2 className="panel__title">{strings.result}</h2>
       <LevelMeter level={analysis.level} />
 
-      <fieldset style={{ border: 'none', padding: 0, margin: '0.75rem 0' }}>
-        <legend style={{ fontWeight: 600 }}>{strings.modeLegend}</legend>
-        <div style={row}>
-          <label>
+      <fieldset className="verifier-fieldset">
+        <legend className="verifier-legend">{strings.modeLegend}</legend>
+        <div className="verifier-row">
+          <label className="verifier-radio">
             <input
               type="radio"
               name="verificateur-mode"
@@ -72,7 +63,7 @@ function Result({ analysis, mode, onMode }: ResultProps) {
             />{' '}
             {strings.pastOption}
           </label>
-          <label>
+          <label className="verifier-radio">
             <input
               type="radio"
               name="verificateur-mode"
@@ -83,14 +74,16 @@ function Result({ analysis, mode, onMode }: ResultProps) {
             {strings.futureOption}
           </label>
         </div>
-        <p style={{ margin: '0.25rem 0 0' }}>
+        <p className="verifier-mode-note">
           {detected
-            ? `${strings.detected} : ${modeLabels[analysis.mode]}`
-            : `${strings.chosen} : ${modeLabels[analysis.mode]}`}
+            ? `${strings.detected} : ${strings.modeLabels[analysis.mode]}`
+            : `${strings.chosen} : ${strings.modeLabels[analysis.mode]}`}
         </p>
       </fieldset>
 
-      <p style={{ fontWeight: 600 }}>{statusLabels[analysis.status]}</p>
+      <p>
+        <StatusBadge status={analysis.status} />
+      </p>
       <p>{strings.sources(analysis.citedSources)}</p>
 
       <h3>{strings.rules}</h3>
@@ -120,18 +113,19 @@ function Result({ analysis, mode, onMode }: ResultProps) {
         ))}
       </ul>
 
-      <p>{analysis.explanation}</p>
+      <p className="panel__lead">{analysis.explanation}</p>
       <p>{strings.warningSentence}</p>
       <p>{strings.highLevelSentence}</p>
-      <p>{strings.disclaimer}</p>
+      <p className="verifier-disclaimer">{strings.disclaimer}</p>
       <p>
-        <a href="/methode">{strings.methodLink}</a>
+        <Link to={methodePath}>{strings.methodLink}</Link>
       </p>
     </section>
   );
 }
 
 export function VerifierPage() {
+  useDocumentTitle(strings.navTitle);
   const [text, setText] = useState('');
   const [examples, setExamples] = useState<DemoExample[]>([]);
   const [asked, setAsked] = useState<Source | null>(null);
@@ -205,37 +199,38 @@ export function VerifierPage() {
   };
 
   return (
-    <main style={page}>
-      <h1>{strings.navTitle}</h1>
-      <p>{strings.intro}</p>
+    <section className="section verifier-page">
+      <h1 className="page-title">{strings.navTitle}</h1>
+      <p className="section__intro">{strings.intro}</p>
 
-      <form onSubmit={submit}>
-        <label htmlFor="verificateur-texte" style={{ fontWeight: 600 }}>
+      <form onSubmit={submit} className="verifier-form">
+        <label htmlFor="verificateur-texte" className="verifier-label">
           {strings.label}
         </label>
         <textarea
           id="verificateur-texte"
+          className="verifier-textarea"
           value={text}
           maxLength={MAX_CHARS}
           placeholder={strings.placeholder}
           onChange={(event) => setText(event.target.value)}
           rows={6}
-          style={{ width: '100%', marginTop: '0.5rem', font: 'inherit' }}
         />
-        <p style={{ margin: '0.25rem 0' }}>
+        <p className="verifier-count">
           {text.length} / {MAX_CHARS}
         </p>
-        <button type="submit" disabled={busy}>
+        <button type="submit" className="button button--primary" disabled={busy}>
           {busy ? strings.busy : strings.submit}
         </button>
       </form>
 
-      <h2 style={{ fontSize: '1.1rem' }}>{strings.examples}</h2>
-      <div style={row}>
+      <h2 className="panel__subtitle">{strings.examples}</h2>
+      <div className="actions verifier-examples">
         {examples.map((demo) => (
           <button
             key={demo.id}
             type="button"
+            className="button button--ghost"
             disabled={busy}
             onClick={() => pick(demo)}
           >
@@ -245,11 +240,15 @@ export function VerifierPage() {
       </div>
 
       <div aria-live="polite">
-        {error ? <p role="alert">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="notice">
+            {error}
+          </p>
+        ) : null}
         {analysis ? (
           <Result analysis={analysis} mode={mode} onMode={chooseMode} />
         ) : null}
       </div>
-    </main>
+    </section>
   );
 }
