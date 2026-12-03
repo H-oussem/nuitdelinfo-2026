@@ -14,7 +14,9 @@ import type {
   Verdict,
 } from '@app/shared';
 import { defaultWebDist } from '../app.js';
+import type { LogStore } from '../logger.js';
 import { wrap } from '../render-text.js';
+import { askAi, cachedAi, configuredModel, type AiOptions } from './ai.js';
 import { DEMOS, getDemo } from './demos.js';
 import { extract, fold } from './extract.js';
 import { getMethodInfo } from './method.js';
@@ -35,6 +37,10 @@ export interface VerificateurOptions {
   store?: ClaimStore;
   /** Admin token for DELETE /api/registre; defaults to ADMIN_TOKEN. */
   adminToken?: string;
+  /** Errors go here (/api/logs); omitted in the tests that do not need it. */
+  logs?: LogStore;
+  /** AI client, injectable so tests never reach the network. */
+  ai?: AiOptions;
 }
 
 export const MIN_CHARS = 20;
@@ -184,6 +190,17 @@ export function registerVerificateurRoutes(
   // says it is temporary. An empty token means no admin reset at all.
   const store = options.store ?? new MemoryClaimStore();
   const adminToken = options.adminToken ?? process.env.ADMIN_TOKEN ?? '';
+  // The AI options carry the log: a failure is recorded for /api/logs.
+  const aiOptions = (): AiOptions => ({
+    ...options.ai,
+    onError: (message) => {
+      options.logs?.add({
+        timestamp: now().toISOString(),
+        route: 'POST /api/verifier (IA)',
+        message,
+      });
+    },
+  });
 
   /** Browsers get the app; everything else gets plain text. */
   const sendApp = (req: Request, res: Response): boolean => {
@@ -193,7 +210,7 @@ export function registerVerificateurRoutes(
     return true;
   };
 
-  const analyse = (req: Request, res: Response): void => {
+  const analyse = async (req: Request, res: Response): Promise<void> => {
     const key = req.ip ?? 'unknown';
     if (!limiter.take(key)) {
       res
@@ -216,6 +233,12 @@ export function registerVerificateurRoutes(
     const mode: Mode | undefined = parsed.data.mode;
     const verdict = evaluate(extract(text), [], mode);
     const analysis = buildAnalysis(verdict, now());
+    // Separate "Assistance IA": 1 call on web, 0 for demos (cache), never on
+    // curl. A failure leaves the verdict exactly as the rules computed it.
+    analysis.ai =
+      parsed.data.exemple === undefined
+        ? await askAi(text, aiOptions())
+        : cachedAi(parsed.data.exemple, aiOptions());
     // Demo examples are never stored; the registre keeps excerpts only.
     if (parsed.data.exemple === undefined) {
       store.add(
@@ -239,7 +262,7 @@ export function registerVerificateurRoutes(
   });
 
   app.get('/api/methode', (_req, res) => {
-    const method: MethodInfo = getMethodInfo();
+    const method: MethodInfo = getMethodInfo(configuredModel(options.ai));
     res.json(method);
   });
 
@@ -318,7 +341,9 @@ export function registerVerificateurRoutes(
 
   app.get('/methode', (req, res) => {
     if (sendApp(req, res)) return;
-    res.type('text/plain; charset=utf-8').send(renderMethodText(getMethodInfo()));
+    res
+      .type('text/plain; charset=utf-8')
+      .send(renderMethodText(getMethodInfo(configuredModel(options.ai))));
   });
 
   app.get('/registre', (req, res) => {

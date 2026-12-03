@@ -1,4 +1,5 @@
 import type {
+  AiClaim,
   AnalysisStatus,
   Level,
   Mode,
@@ -219,6 +220,21 @@ export const fr = {
         unverified: 'Non vérifié',
         projected: 'Projeté',
       } satisfies Record<AnalysisStatus, string>,
+    },
+    ai: {
+      title: 'Assistance IA',
+      label: "Proposé par l'IA, n'influence pas le résultat",
+      off: "L'assistance IA n'est pas configurée : analyse par règles seules.",
+      cached: "Proposé par l'IA (exemple, mis en cache).",
+      unavailable: 'IA indisponible : analyse par règles uniquement',
+      busy: "L'IA réfléchit…",
+      none: "Aucune affirmation proposée pour l'instant.",
+      toCheck: 'À vérifier',
+      kind: {
+        fact: 'fait',
+        forecast: 'prévision',
+        opinion: 'opinion',
+      } satisfies Record<AiClaim['kind'], string>,
     },
   },
   status: {

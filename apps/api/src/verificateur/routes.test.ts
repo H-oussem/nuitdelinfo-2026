@@ -11,6 +11,7 @@ import type {
   RegistreEntry,
 } from '@app/shared';
 import { createApp } from '../app.js';
+import { LogStore } from '../logger.js';
 import { DEMOS } from './demos.js';
 import { MemoryClaimStore } from './registre.js';
 import { registerVerificateurRoutes, type VerificateurOptions } from './routes.js';
@@ -27,11 +28,20 @@ interface Running {
   close: () => Promise<void>;
 }
 
-async function start(options: VerificateurOptions = {}): Promise<Running> {
+async function start(
+  options: VerificateurOptions = {},
+  logs?: LogStore,
+): Promise<Running> {
   const app = createApp({
     webDist,
-    routes: (instance) =>
-      registerVerificateurRoutes(instance, { webDist, ...options }),
+    ...(logs === undefined ? {} : { logs }),
+    // The routes get the app's log store, so an AI failure reaches /api/logs.
+    routes: (instance, appLogs) =>
+      registerVerificateurRoutes(instance, {
+        webDist,
+        ...options,
+        logs: appLogs,
+      }),
   });
   const server: Server = await new Promise((resolve) => {
     const listening = app.listen(0, () => resolve(listening));
@@ -500,6 +510,149 @@ describe('POST /verifier (curl encoding)', () => {
     });
     expect(res.status).toBe(200);
     expect(excerpt()).toBe(ACCENT_TEXT);
+  });
+});
+
+describe('AI assistance', () => {
+  const AI_TEXT = 'En 2041, on a 100 % raison, preuve nette.';
+  const AI_CLAIMS = [
+    {
+      text: 'En 2041, on a raison.',
+      kind: 'forecast',
+      toCheck: ['Quelle source pour cette date ?'],
+    },
+  ];
+  interface Calls {
+    count: number;
+  }
+  function aiFetch(calls: Calls, fail = false): typeof fetch {
+    const impl = async (): Promise<Response> => {
+      calls.count += 1;
+      if (fail) throw new Error('réseau coupé');
+      return Response.json({
+        choices: [
+          { message: { content: JSON.stringify({ claims: AI_CLAIMS }) } },
+        ],
+      });
+    };
+    return impl as typeof fetch;
+  }
+  const verdictOf = (analysis: Analysis) => ({
+    mode: analysis.mode,
+    modeSource: analysis.modeSource,
+    score: analysis.score,
+    level: analysis.level,
+    status: analysis.status,
+    citedSources: analysis.citedSources,
+    hits: analysis.hits,
+    toHelp: analysis.toHelp,
+    notChecked: analysis.notChecked,
+    explanation: analysis.explanation,
+  });
+
+  it('gives the same verdict with AI ok, failing and off', async () => {
+    const off = await start({
+      rateLimit: { limit: 100 },
+      ai: { apiKey: '', model: '' },
+    });
+    const okCalls: Calls = { count: 0 };
+    const ok = await start({
+      rateLimit: { limit: 100 },
+      ai: { apiKey: 'clé', model: 'modèle', fetch: aiFetch(okCalls) },
+    });
+    const failCalls: Calls = { count: 0 };
+    const fail = await start({
+      rateLimit: { limit: 100 },
+      ai: { apiKey: 'clé', model: 'modèle', fetch: aiFetch(failCalls, true) },
+    });
+    try {
+      const offAnalysis = (await (
+        await post(off.base, { texte: AI_TEXT })
+      ).json()) as Analysis;
+      const okAnalysis = (await (
+        await post(ok.base, { texte: AI_TEXT })
+      ).json()) as Analysis;
+      const failAnalysis = (await (
+        await post(fail.base, { texte: AI_TEXT })
+      ).json()) as Analysis;
+
+      expect(offAnalysis.ai).toEqual({ state: 'off', claims: [] });
+      expect(okAnalysis.ai.state).toBe('ok');
+      expect(okAnalysis.ai.claims).toHaveLength(1);
+      expect(failAnalysis.ai).toEqual({ state: 'unavailable', claims: [] });
+      expect(verdictOf(okAnalysis)).toEqual(verdictOf(offAnalysis));
+      expect(verdictOf(failAnalysis)).toEqual(verdictOf(offAnalysis));
+      expect(okCalls.count).toBe(1);
+      expect(failCalls.count).toBe(1);
+    } finally {
+      await Promise.all([off.close(), ok.close(), fail.close()]);
+    }
+  });
+
+  it('never calls the AI on curl or for a demo example', async () => {
+    const calls: Calls = { count: 0 };
+    const running = await start({
+      rateLimit: { limit: 100 },
+      ai: { apiKey: 'clé', model: 'modèle', fetch: aiFetch(calls) },
+    });
+    try {
+      expect((await curlPost(running.base, { texte: AI_TEXT })).status).toBe(
+        200,
+      );
+      const demo = (await (
+        await post(running.base, { exemple: 'fiable' })
+      ).json()) as Analysis;
+      expect(calls.count).toBe(0);
+      // The committed cache arrives at task 10: never a live call here.
+      expect(demo.ai.state).not.toBe('ok');
+      expect(demo.ai.state).not.toBe('unavailable');
+    } finally {
+      await running.close();
+    }
+  });
+
+  it('logs an AI failure to /api/logs', async () => {
+    const logs = new LogStore();
+    const running = await start(
+      {
+        rateLimit: { limit: 100 },
+        ai: { apiKey: 'clé', model: 'modèle', fetch: aiFetch({ count: 0 }, true) },
+      },
+      logs,
+    );
+    try {
+      expect((await post(running.base, { texte: AI_TEXT })).status).toBe(200);
+      const entries = (await (
+        await fetch(`${running.base}/api/logs`)
+      ).json()) as { route: string; message: string }[];
+      expect(
+        entries.some(
+          (entry) =>
+            entry.route === 'POST /api/verifier (IA)' &&
+            entry.message === 'réseau coupé',
+        ),
+      ).toBe(true);
+    } finally {
+      await running.close();
+    }
+  });
+
+  it('shows the model on /api/methode, and none without a key', async () => {
+    const on = await start({ ai: { apiKey: 'clé', model: 'modèle-json' } });
+    const off = await start({ ai: { apiKey: '', model: '' } });
+    try {
+      const onMethod = (await (
+        await fetch(`${on.base}/api/methode`)
+      ).json()) as MethodInfo;
+      const offMethod = (await (
+        await fetch(`${off.base}/api/methode`)
+      ).json()) as MethodInfo;
+      expect(onMethod.model).toBe('modèle-json');
+      expect(onMethod.aiCallsPerAnalysis).toEqual({ web: 1, curl: 0 });
+      expect(offMethod.model).toBeNull();
+    } finally {
+      await Promise.all([on.close(), off.close()]);
+    }
   });
 });
 
