@@ -26,6 +26,7 @@ module, `AGENTS.md`, CI config), newest first.
 
 | Date | Who | Change |
 | ---- | --- | ------ |
+| 2026-12-04 | Hedil | New optional env var `ADMIN_TOKEN` (in `.env.example`): enables `DELETE /api/enquete/decisions` (header `Authorization: Bearer <token>`, 204 and the journal emptied; 401 wrong token; 404 when unset; 10 attempts a minute per IP). Not needed for the demo |
 | 2026-12-04 | Hedil | `apps/api/src/curl/**`: new text screen `GET /expo/:id/enquete` (`renderEnquete`, only for exhibits with an enquête, else the usual text 404); `/expo/regard-webb` and `/aide` gain the command `curl -s {site}/expo/regard-webb/enquete`. `registerEnqueteRoutes` shares its store through `app.locals.enqueteStore` |
 | 2026-12-04 | Hedil | `apps/api/src/curl/**`: `/aide` gains a « DATA DETECTIVE » section (`renderAide` takes an optional 4th argument) with the address `/expo/regard-webb/enquete`. No existing command changed |
 | 2026-12-04 | Hedil | `apps/api/src/index.ts`: one line, `registerEnqueteRoutes(app)`. New routes (live): `GET /api/enquete/:id`, `GET /api/enquete/:id/decisions`, `POST /api/enquete/:id/decision` (10 per minute per IP; decisions kept in memory, 500 at most) |

@@ -1,5 +1,6 @@
 // Data Detective routes: the enquête of an exhibit, and the decisions taken on
 // its scenarios (a public journal, in memory).
+import { createHash, timingSafeEqual } from 'node:crypto';
 import express, {
   type ErrorRequestHandler,
   type Express,
@@ -17,6 +18,11 @@ import { type DecisionStore, MemoryDecisionStore } from './store.js';
 export interface EnqueteOptions {
   store?: DecisionStore;
   limiter?: Limiter;
+  /**
+   * Secret of `DELETE /api/enquete/decisions`. Left out, it is read from the
+   * ADMIN_TOKEN environment variable; empty or unset, the route answers 404.
+   */
+  adminToken?: string | undefined;
   /** Clock and id generator of the default store (tests pass fixed ones). */
   now?: () => Date;
   newId?: () => string;
@@ -46,6 +52,25 @@ export function registerEnqueteRoutes(app: Express, options: EnqueteOptions = {}
     return exhibit ? buildEnquete(exhibit) : null;
   };
   const notFound = (res: Response): void => error(res, 404, 'Aucune enquête pour cette œuvre.');
+
+  // Admin reset: empties the journal. Off (404) unless a token is configured.
+  const adminToken = ('adminToken' in options ? options.adminToken : process.env.ADMIN_TOKEN) ?? '';
+  const attempts = createLimiter({ limit: 10, windowMs: 60_000 });
+  const digest = (text: string): Buffer => createHash('sha256').update(text).digest();
+  app.delete('/api/enquete/decisions', (req, res) => {
+    if (adminToken === '') return error(res, 404, 'Introuvable.');
+    if (!attempts.take(req.ip ?? 'unknown')) {
+      return error(res, 429, 'Trop de tentatives : réessayez dans une minute.');
+    }
+    const sent = /^Bearer (.+)$/.exec(req.get('authorization') ?? '')?.[1] ?? '';
+    // Compared as fixed-size digests, so the length of the token never leaks.
+    if (!timingSafeEqual(digest(sent), digest(adminToken))) {
+      res.set('WWW-Authenticate', 'Bearer');
+      return error(res, 401, 'Jeton administrateur manquant ou incorrect.');
+    }
+    store.reset();
+    res.status(204).end();
+  });
 
   app.get('/api/enquete/:id', (req, res) => {
     const enquete = enqueteOf(req.params.id);
