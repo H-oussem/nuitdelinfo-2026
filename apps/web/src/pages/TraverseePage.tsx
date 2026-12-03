@@ -3,7 +3,18 @@ import { useDocumentTitle } from '../components/useDocumentTitle';
 import { useT } from '../i18n/LanguageContext';
 import { quizPath } from '../routes';
 import { CROSSING_DURATION_MS } from '../traversee/engine';
+import type { EventId } from '../traversee/engine';
 import { useTraversee } from '../traversee/TraverseeContext';
+
+const DEMO_EVENT_IDS: readonly EventId[] = [
+  'depart',
+  'remous',
+  'tunnel',
+  'pause',
+  'controle',
+  'retour',
+  'sortie',
+];
 
 function formatElapsed(ms: number): string {
   const clamped = Math.max(0, Math.min(CROSSING_DURATION_MS, ms));
@@ -16,7 +27,16 @@ function formatElapsed(ms: number): string {
 export function TraverseePage() {
   const t = useT();
   useDocumentTitle(t.traversee.title);
-  const { state, now, start, stop, reset } = useTraversee();
+  const {
+    state,
+    now,
+    start,
+    stop,
+    reset,
+    trigger,
+    networkSimulation,
+    setNetworkSimulation,
+  } = useTraversee();
 
   const elapsedMs =
     state.status === 'finished'
@@ -48,6 +68,56 @@ export function TraverseePage() {
           {t.traversee.quizLink}
         </Link>
       </div>
+
+      <details className="panel traversee-demo">
+        <summary>{t.traversee.demo.title}</summary>
+        <p className="panel__lead">{t.traversee.demo.help}</p>
+        <div className="traversee-demo__events">
+          {DEMO_EVENT_IDS.map((eventId) => (
+            <button
+              key={eventId}
+              type="button"
+              className="button button--ghost"
+              onClick={() => trigger(eventId)}
+            >
+              {t.traversee.demo.events[eventId]}
+            </button>
+          ))}
+        </div>
+        <div className="actions traversee-demo__network">
+          <button
+            type="button"
+            className="button button--ghost"
+            aria-pressed={networkSimulation === 'slow'}
+            onClick={() => setNetworkSimulation('slow')}
+          >
+            {t.traversee.demo.slow}
+          </button>
+          <button
+            type="button"
+            className="button button--ghost"
+            aria-pressed={networkSimulation === 'offline'}
+            onClick={() => setNetworkSimulation('offline')}
+          >
+            {t.traversee.demo.offline}
+          </button>
+          <button
+            type="button"
+            className="button button--ghost"
+            aria-pressed={networkSimulation === null}
+            onClick={() => setNetworkSimulation(null)}
+          >
+            {t.traversee.demo.real}
+          </button>
+          <button
+            type="button"
+            className="button button--ghost"
+            onClick={reset}
+          >
+            {t.traversee.demo.reset}
+          </button>
+        </div>
+      </details>
 
       <div className="panel">
         <div className="traversee-progress__header">

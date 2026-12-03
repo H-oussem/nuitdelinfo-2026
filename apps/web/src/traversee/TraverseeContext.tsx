@@ -17,16 +17,19 @@ import {
   traverseeReducer,
 } from './engine';
 import type { EventId, TraverseeState } from './engine';
+import type { NetworkSimulation } from './network';
 
 interface TraverseeContextValue {
   state: TraverseeState;
   now: number;
   isShaking: boolean;
+  networkSimulation: NetworkSimulation;
   start: () => void;
   stop: () => void;
   reset: () => void;
   trigger: (eventId: EventId) => void;
   closePause: () => void;
+  setNetworkSimulation: (simulation: NetworkSimulation) => void;
 }
 
 const TraverseeContext = createContext<TraverseeContextValue | null>(null);
@@ -34,7 +37,9 @@ const TraverseeContext = createContext<TraverseeContextValue | null>(null);
 export function TraverseeProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(traverseeReducer, INITIAL_TRAVERSEE_STATE);
   const [now, setNow] = useState(() => Date.now());
+  const [networkSimulation, setNetworkSimulation] = useState<NetworkSimulation>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -78,6 +83,7 @@ export function TraverseeProvider({ children }: { children: ReactNode }) {
       } else {
         dialog.setAttribute('open', '');
       }
+      closeButtonRef.current?.focus();
     } else if (!state.pauseOpen && dialog.open) {
       if (typeof dialog.close === 'function') {
         dialog.close();
@@ -101,6 +107,7 @@ export function TraverseeProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => {
     dispatch({ type: 'reset' });
+    setNetworkSimulation(null);
   }, []);
 
   const trigger = useCallback((eventId: EventId) => {
@@ -119,7 +126,18 @@ export function TraverseeProvider({ children }: { children: ReactNode }) {
 
   return (
     <TraverseeContext.Provider
-      value={{ state, now, isShaking, start, stop, reset, trigger, closePause }}
+      value={{
+        state,
+        now,
+        isShaking,
+        networkSimulation,
+        start,
+        stop,
+        reset,
+        trigger,
+        closePause,
+        setNetworkSimulation,
+      }}
     >
       {state.ambience === 'tunnel' ? (
         <>
@@ -144,6 +162,12 @@ export function TraverseeProvider({ children }: { children: ReactNode }) {
           event.preventDefault();
           closePause();
         }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            closePause();
+          }
+        }}
       >
         <h2 id="pause-dialog-title" className="panel__title">
           {t.traversee.pauseTitle}
@@ -158,6 +182,7 @@ export function TraverseeProvider({ children }: { children: ReactNode }) {
             {t.traversee.quizLink}
           </Link>
           <button
+            ref={closeButtonRef}
             type="button"
             className="button button--ghost"
             onClick={closePause}

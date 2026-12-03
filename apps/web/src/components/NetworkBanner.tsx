@@ -11,8 +11,8 @@ const STATE_ICONS = {
 } as const;
 
 export function NetworkBanner() {
-  const { state, simulated } = useNetworkStatus();
-  const { state: traverseeState } = useTraversee();
+  const { state: traverseeState, networkSimulation } = useTraversee();
+  const { state, simulated } = useNetworkStatus(networkSimulation);
   const t = useT();
   const swSupported = typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
   const [swActive, setSwActive] = useState(

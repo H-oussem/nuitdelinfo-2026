@@ -1355,7 +1355,7 @@ html[data-ambiance='jour'] {
   --ink: #f4efe6;
   --surface: #ffffff;
   --surface-2: #ede5d8;
-  --line: #c9bba3;
+  --line: #81725f;
   --text: #1d1b18;
   --muted: #4d463d;
   --amber: #0b5c78;
@@ -1387,7 +1387,7 @@ html[data-ambiance='tunnel'] {
   --ink: #050505;
   --surface: #121110;
   --surface-2: #1c1916;
-  --line: #3a3226;
+  --line: #756346;
   --text: #efe8d8;
   --amber: #e8c486;
 }
@@ -1467,7 +1467,7 @@ html[data-ambiance='tunnel'] .hero__dust {
 
 @media (prefers-reduced-motion: reduce) {
   .site-main.is-shaking {
-    animation: traversee-pulse 0.8s ease-in-out 2;
+    animation: traversee-pulse 0.8s ease-in-out 2 !important;
   }
 }
 
@@ -1519,6 +1519,31 @@ html[data-ambiance='tunnel'] .hero__dust {
   width: 100%;
   height: 0.75rem;
   accent-color: var(--amber);
+}
+
+.traversee-demo > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.traversee-demo[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+.traversee-demo__events {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+}
+
+.traversee-demo__events .button {
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+}
+
+.traversee-demo__network {
+  margin-top: 0.75rem;
 }
 
 .traversee-log {

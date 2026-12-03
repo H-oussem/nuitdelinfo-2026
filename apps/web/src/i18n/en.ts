@@ -72,6 +72,24 @@ export const en: Messages = {
       sortie:
         'Out of the tunnel. You are back in 2026: the rest is yours to build.',
     },
+    demo: {
+      title: 'Demo',
+      events: {
+        depart: 'Simulate departure',
+        remous: 'Simulate rough water',
+        tunnel: 'Simulate entering the tunnel',
+        pause: 'Simulate the family break',
+        controle: 'Simulate British border control',
+        retour: 'Simulate the return to France',
+        sortie: 'Simulate leaving the tunnel',
+      },
+      slow: 'Simulate a slow connection (simulation)',
+      offline: 'Simulate offline mode (simulation)',
+      real: 'Real network',
+      reset: 'Reset the crossing',
+      help:
+        'Network simulation changes only the banner. To test real offline mode: use airplane mode or DevTools → Offline.',
+    },
   },
   quiz: {
     title: 'Quiz en famille', // TODO-EN

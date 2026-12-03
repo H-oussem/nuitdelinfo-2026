@@ -1,5 +1,5 @@
 import type { Level, Mode, Origin, RoomId, Status } from '@app/shared';
-import type { Lang } from '../traversee/engine';
+import type { EventId, Lang } from '../traversee/engine';
 
 // All UI text lives here (French). English will be added later.
 
@@ -71,6 +71,24 @@ export const fr = {
       retour: '🇫🇷 Retour côté français. Le musée reparle français.',
       sortie:
         'Sortie du tunnel. Vous revenez en 2026 : à vous de construire la suite.',
+    },
+    demo: {
+      title: 'Démo',
+      events: {
+        depart: 'Simuler le départ',
+        remous: 'Simuler les remous',
+        tunnel: 'Simuler l’entrée dans le tunnel',
+        pause: 'Simuler la pause en famille',
+        controle: 'Simuler le contrôle britannique',
+        retour: 'Simuler le retour côté français',
+        sortie: 'Simuler la sortie du tunnel',
+      } satisfies Record<EventId, string>,
+      slow: 'Simuler une connexion lente (simulation)',
+      offline: 'Simuler le mode hors ligne (simulation)',
+      real: 'Réseau réel',
+      reset: 'Réinitialiser la traversée',
+      help:
+        'La simulation ne change que la bannière réseau. Pour tester le vrai mode hors ligne : mode avion ou DevTools → Offline.',
     },
   },
   quiz: {
