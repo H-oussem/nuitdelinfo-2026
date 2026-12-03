@@ -1,7 +1,21 @@
 # Spec: curl-moi ça · le musée dans un terminal
 
-Owner: Houssem · Branch: `feat/verificateur` (spec only; build on
-`feat/curl` after the Vérificateur MVP) · Status: draft, build not started
+Owner: Houssem · Branch: `feat/curl`, created from `main` **after** the
+Vérificateur MVP and the in-memory registre are merged · Status: locked (v2,
+2026-12-03), build not started
+
+## Hard dependency: the registre (Level 3, 6 pts)
+
+Level 3 depends on these Vérificateur items. They are **never cut**:
+
+- `MemoryClaimStore`
+- `POST /verifier` (curl) storing a pending claim
+- `GET /registre` as text
+- `GET /api/registre`
+- a minimal browser `/registre` page
+
+Postgres stays optional. The demo runs on a single instance, so the in-memory
+store is enough.
 
 ## Goal
 
@@ -12,35 +26,37 @@ tour, and one action that changes state (Le Vérificateur) whose effect shows up
 in the terminal and in the browser. Same application, same URL, same data as
 the web site: only the rendering changes.
 
-`{site}` in this file means the production base URL. It is never written as
-`<site>` in the product, because angle brackets would look like an HTML tag.
+`{site}` in this file means the production base URL (`PUBLIC_URL`). It is never
+written as `<site>` in the product, because angle brackets look like an HTML
+tag.
 
 ## Acceptance criteria (mapped to the challenge levels)
 
 **Level 1 · Accueil (eliminatory)**
 
 - [ ] `curl -sL --max-time 10 https://{site}` returns `text/plain;
-      charset=utf-8` with the app name, its purpose in exactly 3 lines, and
-      the list of available commands, copy-pasteable with the real URL.
-- [ ] No HTML tag in the body (regex test), no line over 80 visible columns.
+      charset=utf-8` with the app name, its purpose in exactly 3 lines, the
+      national-subject line, and at most 5 commands (the full list is on
+      `/aide`), copy-pasteable with the real URL.
+- [ ] No HTML tag in the body (regex test), no line over 80 columns
+      (`string-width`), except the allowed exceptions below.
 - [ ] A browser at the same URL still gets the React app.
 
 **Level 2 · Parcours (6 pts)**
 
 - [ ] At least 3 screens reachable by path, each with real content:
-      `/salles`, `/salle/:room`, `/expo/:id`, plus `/visite`, `/ephemere`,
-      `/aide`.
+      `/salles`, `/salle/:room`, `/expo/:id`, plus `/visite` and `/aide`.
 - [ ] Every screen ends with a "Commandes" footer of next steps; every
-      command in every footer works (tested).
+      command, run **exactly as printed**, works (tested).
 - [ ] `/expo/:id` shows "← D'où ça vient" and "Où ça mène →" as commands, so
       the whole chain and the whole tour can be followed in the terminal.
 - [ ] Unknown paths, rooms and exhibits give a text 404 (status 404) with
-      the command list.
+      the commands.
 
 **Level 3 · Interaction (6 pts)**
 
-- [ ] `curl -s -d "texte=..." https://{site}/verifier` (or
-      `--data-urlencode`) runs Le Vérificateur and stores a pending claim.
+- [ ] `curl -s -d "texte=Le premier iPhone sort en 2007." https://{site}/verifier`
+      runs Le Vérificateur and stores a pending claim (rules only, no AI).
 - [ ] That claim then appears on `curl -s https://{site}/registre` **and**
       on `https://{site}/registre` in a browser (tested through
       `/api/registre`).
@@ -48,8 +64,9 @@ the web site: only the rendering changes.
 **Level 4 · Panache (6 pts)**
 
 - [ ] One consistent ANSI palette, box-drawing frames and tables, a large
-      ASCII museum facade (a Roman temple, matching the web's Roman-futurist
-      direction), a small ASCII "plan du musée", a progress bar on exhibits.
+      Unicode terminal-art museum facade (a Roman temple, matching the web's
+      Roman-futurist direction), a small terminal-art "plan du musée", a
+      progress bar on exhibits.
 - [ ] Future exhibits are rendered faint, with a non-colour cue too (○ marker,
       ┆ connector, "≈ souvenir du futur"), because those memories are fading.
 - [ ] Status badges are coloured **and** carry their text: `[ Documenté ]`,
@@ -60,10 +77,8 @@ the web site: only the rendering changes.
 
 **Link with the national subject (2 pts)**
 
-- [ ] The root screen and `/aide` state in one line how the terminal visit
-      serves the museum's purpose (inspire people to build the future, and
-      learn to doubt the "souvenirs" with Le Vérificateur). Exact wording
-      depends on the national subject (question 2).
+- [ ] The home screen and `/aide` show `NATIONAL_SUBJECT_LINE` (see
+      "Sources of truth").
 
 **Always**
 
@@ -71,13 +86,42 @@ the web site: only the rendering changes.
       < 300 ms server time).
 - [ ] UTF-8, NFC, no emoji, no wide characters, no tabs.
 - [ ] Every renderer is a pure function (data in, string out), unit-tested.
+- [ ] Tests are data-driven (no hard-coded ids or counts).
 - [ ] `npm run lint`, `typecheck`, `test`, `build` pass; checked on the
-      deployed URL with the real `curl` (`curl.exe` on Windows) from another
-      network.
+      deployed URL with the real curl (Windows Terminal with `curl.exe`, and
+      one Linux terminal).
+
+## Width rules
+
+- Width is measured with the `string-width` package (a runtime dependency of
+  `apps/api`, used by the ANSI kit too). It ignores ANSI codes, counts East
+  Asian wide characters as 2, and counts ambiguous characters (box drawing,
+  ●○■□) as 1.
+- Every line is ≤ 80 columns, with exactly two exceptions, both printed alone
+  on their line and never cut, so they still work when copied:
+  1. a bare source URL longer than 76 characters;
+  2. a complete `curl` command that cannot fit because of the host length.
+     With any realistic host this is the **interaction command**: the
+     shortest useful text (≥ 20 characters) plus `-d "texte=…"` and
+     `/verifier` leaves room for a host of only 29 characters. With the
+     40-character example host the line is 101 columns.
+- Every other command line must fit: the longest is the footer line
+  `  curl -s {site}/expo/interface-invisible` (10 + host + 25 characters).
+
+### Host length
+
+1. **First check the real deployed URL** (task 1). It is not written anywhere
+   in the repo yet (the README still says `YOUR-URL`).
+2. Every GET command fits if the base URL is **45 characters or less**
+   (`https://` included).
+3. If it is longer: shorten the longest exhibit ids in `data.ts` (e.g.
+   `interface-invisible` → `interface`). No custom domain tonight.
+4. `/visite` prints its commands without the `│  ` indent when the host is
+   over 42 characters (the indented form needs 13 + host + 25).
 
 ## Negotiation
 
-One helper, `wantsText(req)`, used by every route below:
+One helper, `wantsText(req)`. **Every route below calls it first.**
 
 1. `?format=texte` → text (handy to check a screen in a browser).
 2. User-Agent starts with `curl/`, `Wget/`, `HTTPie/` or `xh/` → text, even
@@ -88,38 +132,69 @@ One helper, `wantsText(req)`, used by every route below:
 Text responses: `Content-Type: text/plain; charset=utf-8`,
 `Vary: Accept, User-Agent`, `Cache-Control: no-store` on `/registre`.
 
-Colour: on by default; off with `?nocolor=1`. (The `NO_COLOR` convention is
-an environment variable on the client side, which curl does not send to the
-server, so `?nocolor=1` is the only cheap way. `/aide` says so.)
+Colour: on by default; off with `?nocolor=1`. (`NO_COLOR` is an environment
+variable on the client side, which curl never sends to the server; `/aide`
+says so.)
 
-Base URL for the commands: `PUBLIC_URL` env if set, otherwise
-`${req.protocol}://${req.get('host')}` (`trust proxy` is already on, so this
-is `https` behind Northflank).
+### Base URL for printed commands
+
+- **Production** (`NODE_ENV=production`): `PUBLIC_URL` is required and
+  validated at startup (an `https://` URL, no path, no trailing slash). If it
+  is missing or invalid, the server refuses to start with a clear error.
+  Commands are never built from the `Host` header in production. Add it to
+  `.env.example` and to the Northflank service **before** merging `feat/curl`.
+- **Dev and tests**: fallback `${req.protocol}://${req.get('host')}`.
 
 ### Route table
 
-| Path | Method | Text (curl) | HTML (browser) |
-| ---- | ------ | ----------- | -------------- |
+`registerCurlRoutes(app, deps)` is called through the `routes` hook of
+`createApp`, before the SPA fallback (task 0a of the Vérificateur spec).
+
+| Path | Method | Text (curl) | Browser |
+| ---- | ------ | ----------- | ------- |
 | `/` | GET | Home screen | React app (unchanged) |
 | `/salles` | GET | Rooms table | React (Nour's route) |
 | `/salle/:room` | GET | Room timeline; unknown room → text 404 | React |
 | `/expo/:id` | GET | Exhibit; unknown id → text 404 | React |
-| `/visite` | GET | Guided tour list | 302 → `/expo/{first tour step}` (no web route; Nour's files untouched) |
-| `/ephemere` | GET | "Les hasards heureux" | React |
-| `/aide` | GET | All commands and tips | 302 → `/` |
-| `/verifier` | GET | Usage + the 4 demo commands (Vérificateur spec) | React (Vérificateur task 6) |
+| `/visite` | GET | Guided tour list | see below |
+| `/aide` | GET | All commands and tips | see below |
+| `/ephemere` | GET | "Les hasards heureux" (optional extension) | React |
+| `/verifier` | GET | Usage + demo commands (Vérificateur spec) | React |
 | `/verifier` | POST | Verdict text (Vérificateur spec) | n/a |
-| `/registre` | GET | Pending claims list (Vérificateur spec) | React (Vérificateur task 11) |
-| `/methode` | GET | Method summary (Vérificateur spec) | React (Vérificateur task 6) |
-| any other GET | GET | Text 404, status 404 | SPA fallback (task 0a) → React 404 page |
+| `/registre` | GET | Pending claims list (Vérificateur spec) | React (minimal page) |
+| `/methode` | GET | Method summary (Vérificateur spec) | React |
+| any other GET | GET | Text 404, status 404 | SPA fallback → React 404 page |
 | `/api/*`, `/health` | any | unchanged | unchanged |
 
-The `/verifier`, `/registre` and `/methode` routes are defined in
-`docs/specs/verificateur.md`. This spec does not duplicate them: it only
-restyles their text output with the shared ANSI kit (task 7).
+**Browser on `/visite` and `/aide`:** check `feat/museum-ui` (or `main` once
+it is merged) when building. If Nour's app has a page for that path, pass to
+the SPA fallback so the browser gets the React app. Only if it has none,
+answer 302: `/visite` → `/expo/{first step of getTour()}`, `/aide` → `/`.
+Checked on 2026-12-03 (`70788a1`): her routes are `/`, `/salles`,
+`/salle/:room`, `/expo/:id`, `/ephemere`, `/visite/fin` and a catch-all, so
+both redirects would be needed today.
 
-The curl routes are registered through the `routes` hook of `createApp`,
-before the SPA fallback (task 0a), so the fallback only sees what they pass on.
+The `/verifier`, `/registre` and `/methode` routes are defined in
+`docs/specs/verificateur.md`. This spec does not duplicate them.
+
+## Sources of truth
+
+- **Museum content** (rooms, exhibits, dates, sources, origins, status and
+  origin labels, room blurbs) lives **only** in `apps/api/src/data.ts`.
+- **The tour** is implemented once, on the server: `getTour()` in `data.ts`,
+  exposed as `GET /api/tour` (ordered exhibit ids with room and year). Nour's
+  web app switches to it later; that is her task, with the removal of her
+  duplicate `getTour()`. Until then, a parity test (in her `apps/web` tests,
+  owned by Nour) checks that her tour order equals the server's.
+- **Terminal-only wording** lives in `apps/api/src/curl/strings.ts`: screen
+  titles, the 3-line story, footers, tips, and:
+
+  ```ts
+  export const NATIONAL_SUBJECT_LINE =
+    "Sujet 2026 : le musée des réussites de l'Humanité (2006–2046). Un musée ouvert à toutes et tous : même sans navigateur, depuis un simple terminal.";
+  ```
+
+  It is wrapped at 76 columns when printed.
 
 ## Palette (ANSI 16 colours only, safest for the recording)
 
@@ -127,8 +202,8 @@ before the SPA fallback (task 0a), so the fallback only sees what they pass on.
 | ---- | ---- | -------- |
 | Gold (or chaud) | bold yellow `1;33` | Temple, screen titles, the "2026, aujourd'hui" line |
 | Frame | blue `34` | Box borders, table lines, `══` rules, footer rule |
-| Muted | bright black `90` | `#` comment lines, legends, blurbs |
-| Command | bold `1` | Every `curl …` line |
+| Muted | bright black `90` | Command labels (`#` lines), legends, blurbs |
+| Command | bold `1` | Every `curl …` line, and only those |
 | Future (fading) | faint + bright black `2;90` | Exhibits after 2026 (marker, title, text) |
 | Documenté | green `32` | `[ Documenté ]` |
 | Projeté | cyan `36` | `[ Projeté ]` |
@@ -142,10 +217,13 @@ grey. No information is carried by colour alone.
 ## Screens (80-column mock-ups)
 
 Measured with a 40-character example host,
-`https://p01--musee--9xkq2m4h7v.code.run`. Every line ≤ 80 columns. Colour
-placement is listed under each mock-up.
+`https://p01--musee--9xkq2m4h7v.code.run`: every line is ≤ 80 columns except
+the interaction command (exception 2). The mock-ups contain no wide or
+combining character, so `string-width` gives the same widths. Exhibit ids,
+titles and counts below come from the current mock data and will change with
+the real content.
 
-### `/` Accueil
+### `/` Accueil (at most 5 commands)
 
 ```text
                     ___________________________________
@@ -162,6 +240,9 @@ placement is listed under each mock-up.
   envoyés en 2046. Nous en sommes revenus avec des souvenirs du futur.
   Ce musée les partage pour inspirer celles et ceux qui bâtiront ce futur.
 
+  Sujet 2026 : le musée des réussites de l'Humanité (2006–2046). Un musée
+  ouvert à toutes et tous : même sans navigateur, depuis un simple terminal.
+
               Vos souvenirs du futur s'effacent. Le temps presse.
 
   PLAN DU MUSÉE
@@ -173,27 +254,24 @@ placement is listed under each mock-up.
 ── Commandes ──────────────────────────────────────────────────────────────────
   # Le plan du musée : les 5 salles
   curl -s https://p01--musee--9xkq2m4h7v.code.run/salles
-  # La salle Numérique, de 2006 à 2046
-  curl -s https://p01--musee--9xkq2m4h7v.code.run/salle/numerique
   # La visite guidée, étape par étape
   curl -s https://p01--musee--9xkq2m4h7v.code.run/visite
-  # L'exposition éphémère « Les hasards heureux »
-  curl -s https://p01--musee--9xkq2m4h7v.code.run/ephemere
   # Vérifier un souvenir (il apparaît ensuite au registre)
-  curl -s -d "texte=..." https://p01--musee--9xkq2m4h7v.code.run/verifier
+  curl -s -d "texte=Le premier iPhone sort en 2007." https://p01--musee--9xkq2m4h7v.code.run/verifier
   # Le registre des souvenirs en attente
   curl -s https://p01--musee--9xkq2m4h7v.code.run/registre
   # Toutes les commandes et astuces
   curl -s https://p01--musee--9xkq2m4h7v.code.run/aide
 ```
 
-Colours: temple and title gold; "Archives…" muted; the 3 story lines default;
-"Vos souvenirs…" gold; plan frame blue, room names default; footer rule blue,
-`#` lines muted, `curl` lines bold. The national-subject line (question 2)
-goes right under the 3 story lines.
+Colours: temple and title gold; "Archives…" muted; the 3 story lines and the
+subject line default; "Vos souvenirs…" gold; plan frame blue, room names
+default; footer rule blue; `#` labels muted; `curl` lines bold (nothing else
+is bold on this screen).
 
-The 3 story lines are terminal copy (shorter than the web's 3 sentences,
-which would wrap to 5–6 lines at 80 columns). Same story, same tone.
+The interaction line is exception 2: printed whole, the terminal wraps it on
+screen, and it still pastes as one command. The example text has no `+` or
+`&`, so `-d` sends it intact.
 
 ### `/salles` Plan du musée
 
@@ -222,8 +300,7 @@ which would wrap to 5–6 lines at 80 columns). Same story, same tone.
 ```
 
 Colours: title gold, `══` and table lines blue, header row bold, intro muted.
-Room order and counts come from the data module (Numérique first, as on the
-web).
+Rows, periods and counts come from `getRooms()` and `getRoomSummaries()`.
 
 ### `/salle/:room` Fil du temps
 
@@ -259,15 +336,16 @@ web).
 
 Layout rules:
 
-- Scale bar: 61 cells for 2006–2046, column = round((year − 2006) × 1.5).
-  `●` past exhibit, `○` future exhibit, `┃` 2026. Year labels every 10 years.
+- Scale bar (Level 4): 61 cells for 2006–2046, column = round((year − 2006) ×
+  1.5). `●` past exhibit, `○` future exhibit, `┃` 2026. Year labels every 10
+  years.
 - The "2026, aujourd'hui" line goes before the first exhibit with year ≥ 2026,
-  as on the web. An exhibit dated 2026 is not faded (same rule as the web:
-  faded only after 2026).
+  as on the web. An exhibit dated 2026 is not faded (faded only after 2026, as
+  on the web).
 - Titles are cut with `…` so the badge stays right-aligned at column 76.
 
 Colours: title and the "2026" line gold; scale bar blue, except `┃` gold;
-past rows default; rows after 2026 faint grey (marker, year, title), badges
+past rows default; rows after 2026 faint grey (marker, year, title); badges
 always in their status colour; legend muted.
 
 ### `/expo/:id` Œuvre
@@ -306,20 +384,19 @@ always in their status colour; legend muted.
 Rules:
 
 - Box: 78 columns wide, text wrapped at 74.
-- Sources (past exhibits): one per item, `• {label}` then the URL on its own
-  line and `consultée le {date}` muted. A URL longer than 76 characters is
-  printed unwrapped on its own line; this is the only exception to the
-  80-column rule, and the test allows it only for lines that are a bare URL.
+- Sources (past exhibits): one per item, `• {label}`, then the URL on its own
+  line, then `consultée le {date}` muted. A URL over 76 characters is printed
+  unwrapped (exception 1).
 - Witness: only if present; the transcript is quoted and wrapped.
 - Navigation follows the web: `previous`/`next` inside the chain; at the end of
   a chain, "Salle suivante →" points to the next tour step; at the very end,
   "Terminer la visite →" points to `/visite`.
-- Progress bar: 36 cells, filled = round(36 × step / total).
+- Progress bar (Level 4): 36 cells, filled = round(36 × step / total), from
+  `getTour()`.
 
-Colours: progress bar gold on `■`, muted on `□`; box frame blue; title bold
-(gold for past exhibits, faint grey after 2026, with the "≈" line); badge in
-status colour; "TÉMOIGNAGE" and "SOURCES" gold; nav labels default, `curl`
-lines bold.
+Colours: progress `■` gold, `□` muted; box frame blue; title gold for past
+exhibits, faint grey after 2026 (with the "≈" line); badge in status colour;
+"TÉMOIGNAGE" and "SOURCES" gold; nav labels muted, `curl` lines bold.
 
 ### `/visite` Visite guidée
 
@@ -357,29 +434,22 @@ lines bold.
   curl -s https://p01--musee--9xkq2m4h7v.code.run/expo/le-nuage
 ```
 
-The order comes from `getTour()` in the data module (same algorithm as the
-web: each room's chain, rooms in order). Colours: room headers gold, steps
-after 2026 faint grey, frame blue, `curl` lines bold.
-
-### `/ephemere` Les hasards heureux
-
-Same frame as `/visite`: title "EXPOSITION ÉPHÉMÈRE · LES HASARDS HEUREUX", a
-boxed notice "Exposition temporaire : elle s'efface avec nos souvenirs." (gold
-frame), then each exhibit with origin "hasard heureux" as
-`{year}  {title}  [ badge ]` and its `curl` line.
+The order comes from `getTour()`. When the host is over 42 characters, the
+`curl` lines drop the `│  ` prefix (see "Host length"). Colours: room headers
+gold, steps after 2026 faint grey, frame blue, `curl` lines bold.
 
 ### `/aide` Commandes et astuces
 
-Every command from the home footer with one line of explanation, then:
-
-- the guided tour in 2 commands (`/visite`, then the first step);
-- the interaction scenario: `curl -s -d "texte=..." …/verifier`, then
-  `curl -s …/registre`, then "ouvrez `{site}/registre` dans un navigateur :
-  le même souvenir y est";
-- `--data-urlencode` for texts with `&` or `+`, `-d mode=futur` to force a
-  mode;
-- `?nocolor=1`, and why `NO_COLOR` cannot work over HTTP;
-- Windows: use `curl.exe` (not the PowerShell `curl` alias).
+- Every screen command, each with one muted label line.
+- The national-subject line.
+- The guided tour in 2 commands (`/visite`, then the first step).
+- The interaction scenario: `curl -s --data-urlencode "texte=…" …/verifier`
+  for long texts (handles `&` and `+`), then `curl -s …/registre`, then "ouvrez
+  `{site}/registre` dans un navigateur : le même souvenir y est".
+- `-d mode=futur` to force a mode.
+- `?nocolor=1`, and why `NO_COLOR` cannot work over HTTP.
+- Windows: use `curl.exe` (not the PowerShell `curl` alias). "Sous Windows,
+  si les accents s'affichent mal : chcp 65001, ou utilisez Windows Terminal."
 
 ### 404
 
@@ -396,100 +466,101 @@ Every command from the home footer with one line of explanation, then:
 ```
 
 Status 404 for unknown paths, rooms and exhibits. For an unknown room, the
-footer lists the 5 room commands.
+footer lists the room commands (from `getRooms()`).
 
-### Host length
+### `/ephemere` (optional extension)
 
-The longest command line is `  │  curl -s {site}/expo/interface-invisible`
-(13 + host + 25 characters), so the production base URL must be **42
-characters or less** (`https://` included). A test renders every screen with
-the real production host (`PUBLIC_URL`). If the host is longer, use a custom
-domain or shorter exhibit ids (question 1).
-
-## Data
-
-- Every screen reads rooms and exhibits only from `apps/api/src/data.ts`
-  (Vérificateur task 7). If task 7 is not done when curl work starts, it is
-  curl task 1.
-- Added to `data.ts` for curl: `getTour()` (same algorithm as Nour's
-  `museum.ts`), `getRoomSummaries()` (period and count), `getEphemeral()`.
-  The tour could later be served as `GET /api/tour` so the web stops
-  computing its own.
-- Shared copy (story, room blurbs, status and origin labels): see question 3.
-  Terminal-only copy (screen titles, footers, tips) lives in
-  `apps/api/src/curl/strings.ts`.
+Same frame as `/visite`: title "EXPOSITION ÉPHÉMÈRE · LES HASARDS HEUREUX", a
+gold-framed notice "Exposition temporaire : elle s'efface avec nos souvenirs.",
+then each exhibit with origin `hasard-heureux` as `{year}  {title}  [ badge ]`
+with its `curl` line.
 
 ## Renderers (pure functions, `apps/api/src/curl/`)
 
-`ctx = { base: string; color: boolean; width: 80 }`. Every renderer returns
-a string ending with `\n`.
+`ctx = { base: string; color: boolean; width: 80 }`. Every renderer returns a
+string ending with `\n`. Renderers marked **(P)** depend only on the kit and
+the data types, so another developer (Nour) can write them in parallel on
+`feat/curl` once the kit is merged into it.
 
 `ansi.ts`, the kit:
 
 - `paint(ctx, style, text)`: wraps in ANSI codes, or returns `text` when
   `ctx.color` is false.
-- `stripAnsi(s)`, `visibleWidth(s)` (NFC code points after stripping ANSI).
+- `stripAnsi(s)`, `visibleWidth(s)` (`string-width`).
 - `padVisible(s, n)`, `truncateVisible(s, n)` (adds `…`).
-- `wrapVisible(text, width)`: ANSI-safe wrap built on `wrap()` from
-  `render-text.ts`.
+- `wrapVisible(text, width)`: ANSI-safe wrap, measured with `string-width`.
 - `rule(ctx, title?)`, `box(ctx, lines, { title, width, frame })`,
   `table(ctx, columns, rows)`, `progress(ctx, step, total, cells)`.
 - `footer(ctx, commands: { label: string; path: string; flags?: string }[])`.
 
 `screens.ts`:
 
-- `renderHome(ctx, rooms)`
-- `renderAide(ctx)`
-- `renderSalles(ctx, roomSummaries)`
-- `renderSalle(ctx, room, exhibits, nextRoom)`
-- `renderExpo(ctx, exhibit, room, step, previous, next)`
-- `renderVisite(ctx, tour, rooms)`
-- `renderEphemere(ctx, exhibits)`
-- `renderNotFound(ctx, kind: 'page' | 'room' | 'exhibit')`
+- `renderHome(ctx, rooms)` (temple + plan + 5 commands)
+- `renderAide(ctx, rooms, tour)`
+- `renderNotFound(ctx, kind: 'page' | 'room' | 'exhibit', rooms)`
+- `renderSalles(ctx, roomSummaries)` **(P)**
+- `renderSalle(ctx, room, exhibits, nextRoom)` **(P)**
+- `renderExpo(ctx, exhibit, room, step, previous, next)` **(P)**
+- `renderVisite(ctx, tour, rooms)` **(P)**
+- `renderEphemere(ctx, exhibits)` **(P)**, optional
+- `renderTemple(ctx)`, `renderTimelineBar(ctx, exhibits)`,
+  `renderProgress(ctx, step, total)` **(P)**
 
-Vérificateur screens (spec: `verificateur.md`), restyled with the kit:
+Vérificateur screens (optional restyle, spec: `verificateur.md`):
 `renderVerdictText`, `renderVerifierUsage`, `renderRegistre`,
 `renderMethodeText`.
 
 `routes.ts`: `wantsText(req)`, `baseUrl(req)`, `colorFrom(req)`,
-`registerCurlRoutes(app, deps)`.
+`registerCurlRoutes(app, deps)`. `config.ts`: `readPublicUrl(env)` (startup
+validation).
 
-## Tests
+## Tests (data-driven)
 
-`apps/api/src/curl/*.test.ts`, plus route tests in the `app.test.ts` style.
-Every route and screen is tested **with and without colour**, and with both
-the 40-character example host and `PUBLIC_URL`.
+No hard-coded exhibit ids, step counts or room counts: every test loops over
+`getRooms()`, `getExhibits()` and `getTour()`, so the real content can replace
+the mock without touching the tests. Every screen is tested **with and without
+colour**, with the 40-character example host and with a 45-character host.
 
-1. **80 columns**: every line has `visibleWidth ≤ 80` after stripping ANSI;
-   the only allowed exception is a line that is a bare source URL. Covers
-   every room, every exhibit, the tour, the 404 screens, `/aide`,
-   `/ephemere`, the 4 Vérificateur demo verdicts, `/registre` with 3
-   entries, `/methode`.
-2. **Characters**: NFC, no tab, no emoji or wide character
-   (`\p{Extended_Pictographic}`, East Asian Wide ranges), no trailing spaces.
+1. **80 columns**: every line has `string-width ≤ 80`, except the two allowed
+   exceptions (a bare URL line, or a full `curl … /verifier` POST line).
+   Covers every room, every exhibit, every tour step, the 404 screens,
+   `/aide`, `/registre` with 3 entries, `/methode`, the Vérificateur demo
+   verdicts.
+2. **Characters**: NFC, no tab, no emoji or wide character (`string-width`
+   equals the ANSI-stripped code point count), no trailing spaces.
 3. **No HTML tag**: no match for `/<\/?[a-z!][^>]*>/i` on any text body.
-4. **Negotiation**: curl User-Agent → text even with `Accept: text/html`;
-   a browser `Accept` → `index.html`; `?format=texte` → text; headers
-   `text/plain; charset=utf-8` and `Vary`. Browser `/visite` → 302 to the
-   first tour step; browser `/aide` → 302 to `/`.
-5. **Footers work**: parse every `curl` line on every screen; each GET path
-   answers 200 as text, each `-d` command answers 200.
-6. **Same content as the API**: for each exhibit, `/expo/:id` (ANSI
-   stripped, lines joined, spaces collapsed) contains the title, year, status
-   label, origin label, full text, every source URL and the witness
-   transcript from `getExhibit(id)`; `/salles` counts match `/api/rooms`.
+4. **Negotiation**: curl User-Agent → text even with `Accept: text/html`; a
+   browser `Accept` → `index.html`; `?format=texte` → text; headers
+   `text/plain; charset=utf-8` and `Vary`. Browser `/visite` and `/aide`:
+   React app if a web route exists, otherwise the 302s.
+5. **Footer commands run exactly as printed**: collect every `curl` line from
+   every screen, parse it like a shell would (quotes, `-s`, `-d`,
+   `--data-urlencode`, URL), replace the base URL with the test server's, and
+   send that exact request (method, body, curl User-Agent). Each answers 200
+   as text. POST examples are at least 20 characters and contain no `+` or
+   `&`.
+6. **Same content as the API**: for each exhibit, `/expo/:id` (ANSI stripped,
+   lines joined, spaces collapsed) contains the title, year, status label,
+   origin label, full text, every source URL and the witness transcript from
+   `getExhibit(id)`; `/salles` rows match `/api/rooms`; `/visite` order
+   matches `/api/tour`.
 7. **404**: unknown path, room and exhibit → status 404, text, commands
    present.
-8. **Interaction**: `POST /verifier` (curl UA) then `GET /registre` (text)
-   shows the excerpt, and `GET /api/registre` (what the web page reads)
-   contains it.
+8. **Interaction**: `POST /verifier` (curl UA, the printed example) → `GET
+   /registre` (text) shows the excerpt → `GET /api/registre` (what the browser
+   page reads) contains it.
 9. **Colours**: `?nocolor=1` → no `\x1b`; exhibits after 2026 carry the
    faint code and `○`; each badge carries its text.
-10. **Timing**: each route answers in under 300 ms in the test server; on
-    the deployed URL, `curl -w "%{time_total}"` stays under 2 s for every
-    command of the jury list.
-11. **Level 1**: `/` contains the app name, the 3 story lines and at least 6
-    commands.
+10. **Timing**: each route answers in under 300 ms in the test server.
+11. **Level 1**: `/` contains the app name, the 3 story lines,
+    `NATIONAL_SUBJECT_LINE` (wrapped) and at most 5 commands.
+12. **PUBLIC_URL**: `readPublicUrl` accepts a valid https origin, rejects a
+    missing value, a path or a trailing slash in production; the dev fallback
+    uses the Host header.
+
+**Manual checks** on the deployed URL (task 7): Windows Terminal with
+`curl.exe`, and one Linux terminal; every jury command under 2 s
+(`curl -w "%{time_total}"`); accents and box drawing render correctly.
 
 ## Jury README section (to submit with the "rendu")
 
@@ -499,11 +570,12 @@ everywhere):
 ````markdown
 ## curl-moi ça : visiter le musée dans un terminal
 
-Sous Windows, utilisez `curl.exe`. Ajoutez `?nocolor=1` pour un texte sans
-couleurs.
+Sous Windows, utilisez `curl.exe`. Sous Windows, si les accents s'affichent
+mal : chcp 65001, ou utilisez Windows Terminal. Ajoutez `?nocolor=1` pour un
+texte sans couleurs.
 
 ```sh
-# Accueil : l'histoire, le plan, toutes les commandes
+# Accueil : l'histoire, le plan, les commandes
 curl -sL --max-time 10 https://{site}
 
 # Parcours
@@ -511,7 +583,6 @@ curl -s https://{site}/salles                  # le plan du musée
 curl -s https://{site}/salle/numerique         # un fil du temps 2006 → 2046
 curl -s https://{site}/expo/le-nuage           # une œuvre, puis suivez « Où ça mène → »
 curl -s https://{site}/visite                  # la visite guidée complète
-curl -s https://{site}/ephemere                # l'exposition éphémère
 
 # Interaction : vérifier un souvenir, puis le retrouver au registre
 curl -s --data-urlencode "texte=Selon une étude publiée en 2023 par l'Université de Lyon, 40 % des étudiants utilisent une IA pour réviser." https://{site}/verifier
@@ -524,63 +595,89 @@ curl -s https://{site}/aide
 ```
 ````
 
-## Tasks (after the Vérificateur MVP and its task 7)
+## Tasks (on `feat/curl`, after the Vérificateur MVP and registre are merged)
 
-1. **Server data ready** (10 min; 30 min if Vérificateur task 7 is not done,
-   then do task 7 first): `getTour()`, `getRoomSummaries()`,
-   `getEphemeral()` in `data.ts`. *Done when* tests show the tour order
-   matches the web (Numérique first, 9 steps).
-2. **ANSI kit** (15 min): `ansi.ts` as listed. *Done when* unit tests cover
-   `visibleWidth` with accents and ANSI, `wrapVisible`, `box`, `table`,
-   `progress`, and colour on/off.
-3. **Negotiation and routing** (15 min): `wantsText`, `baseUrl`,
-   `colorFrom`, `registerCurlRoutes` with the route table, `/visite` and
-   `/aide` browser redirects, text 404. *Done when* the negotiation and 404
-   tests (4, 7) pass.
-4. **Home, aide, 404** (15 min): `GET /` switches to `renderHome` (update the
-   existing `app.test.ts` expectation and the `AGENTS.md` structure line, in a
-   separate small commit). *Done when* the level 1 test (11) and the 80-column
-   test pass for these screens.
-5. **Salles and salle** (15 min): table and timeline. *Done when* every room
-   renders within 80 columns, with the 2026 line in the right place and the
-   future rows faint.
-6. **Expo, visite, ephemere** (20 min). *Done when* the same-content test (6)
-   passes for all 9 exhibits and the whole tour can be followed by footer
-   commands alone.
-7. **Vérificateur screens restyled** (10 min): `renderVerdictText`,
-   `renderVerifierUsage`, `renderRegistre`, `renderMethodeText` use the kit.
-   *Done when* the interaction test (8) passes, in colour and without.
-8. **Whole-site checks and README** (15 min): footers test (5), characters
-   test (2), timing; README section; real check on the deployed URL with
-   `curl.exe` from another network (phone hotspot), output saved to
-   `docs/curl-transcript.txt` for the team. *Done when* every jury command
-   works on the deployed URL in under 2 s.
+| # | Task | Level | Est. | Parallel (Nour)? |
+| - | ---- | ----- | ---- | ---------------- |
+| 1 | Dependency check | prerequisite | 15 min | no |
+| 2 | Negotiation, base URL, root, 404 | 1 | 30 min | no |
+| 3 | `/salles`, `/salle/:room`, `/expo/:id`, `/visite`, `/aide` | 2 | 40 min | renderers yes |
+| 4 | Interaction check | 3 | 15 min | no |
+| 5 | ANSI theme, temple, timeline bar, progress bar | 4 | 25 min | yes |
+| 6 | Data-driven test sweep | all | 15 min | no |
+| 7 | Deployed check, transcript, README | all | 20 min | no |
 
-Total ≈ 1 h 55 (2 h 15 if task 7 is not done), over the 1 h 30 budget. The
-cut list covers the gap.
+Total ≈ 2 h 40 alone; about 2 h 10 if Nour takes the **(P)** renderers of
+tasks 3 and 5.
+
+1. **Dependency check** (15 min): read the real deployed URL and measure it
+   against the 45/42 limits (shorten ids in `data.ts` if needed); confirm on
+   `main`: `data.ts` holds rooms, exhibits and labels; `getTour()` +
+   `GET /api/tour` + `getRoomSummaries()` exist (add them if not, with tests);
+   `MemoryClaimStore`, curl `POST /verifier` storing a claim, text
+   `/registre`, `/api/registre`, browser `/registre` page all work. *Done
+   when* a short checklist in `docs/STATUS.md` is all ticked; any missing item
+   is built first (Vérificateur tasks 7 and 11 are about 45 min together).
+2. **Level 1** (30 min): `string-width` dependency, minimal kit (`paint`,
+   `visibleWidth`, `wrapVisible`, `footer`), `wantsText`, `baseUrl`,
+   `readPublicUrl` with startup validation, `registerCurlRoutes` skeleton,
+   `renderHome` (temple in plain text first), `renderNotFound`, `GET /`
+   switched (update `app.test.ts`; `AGENTS.md` structure line in a separate
+   small commit). *Done when* tests 3, 4, 7, 11 and 12 pass and `/` is
+   within 80 columns except the interaction line.
+3. **Level 2** (40 min): `renderSalles`, `renderSalle` (vertical list, 2026
+   line, faint rows), `renderExpo` (box, sources, witness, navigation),
+   `renderVisite`, `renderAide`, and their routes; check Nour's routes for the
+   `/visite` and `/aide` browser behaviour. *Done when* tests 1, 5 and 6 pass
+   for every room, exhibit and tour step, and the whole tour can be followed
+   with footer commands alone.
+4. **Level 3** (15 min): the printed interaction command end to end: curl
+   POST → text `/registre` → `/api/registre` → browser `/registre`. *Done
+   when* test 8 passes and it works by hand in a browser.
+5. **Level 4** (25 min): full palette, coloured temple, `renderTimelineBar`,
+   `renderProgress`, table polish, `?nocolor=1`. *Done when* test 9 passes and
+   tests 1–2 still pass with colour on.
+6. **Test sweep** (15 min): run every test with both hosts and colour on/off,
+   remove any remaining hard-coded id or count, timing (test 10). *Done when*
+   the whole suite is green and data-driven.
+7. **Deployed check** (20 min): set `PUBLIC_URL` on Northflank, deploy, run
+   the jury list from another network (phone hotspot) with `curl.exe` in
+   Windows Terminal and in one Linux terminal, save the output to
+   `docs/curl-transcript.txt`, add the README section, update
+   `docs/STATUS.md`. *Done when* every jury command works on the deployed URL
+   in under 2 s and renders correctly in both terminals.
+
+Optional extensions (only if everything above is done): `/ephemere` as text
+(10 min, **(P)**); restyling the Vérificateur text screens with the kit
+(10 min).
 
 ## Cut list (cut in this order)
 
-1. The small ASCII "plan du musée" on the home screen (the command list stays).
-2. The horizontal scale bar on `/salle/:room` (the vertical list stays).
-3. Task 7: the Vérificateur screens keep their plain 80-column output.
-4. `/ephemere` as text (the 404 footer and `/aide` point to the web page).
-5. The temple: replaced by a one-line boxed title.
+1. Restyling the Vérificateur screens (they keep their plain 80-column
+   output).
+2. `/ephemere` as text (`/aide` points to the web page).
+3. The small terminal-art "plan du musée" on the home screen.
+4. The horizontal scale bar on `/salle/:room` (the vertical list stays).
+5. The progress bar on `/expo/:id` (the "Étape n / N" text stays).
 
-Never cut: level 1 (`/`), `/salles`, `/salle/:room`, `/expo/:id` with its
-navigation commands, the interaction (`/verifier` + `/registre`), the
-80-column and no-HTML tests, the README section.
+Never cut: the registre dependency, level 1 (`/` with the temple),
+`/salles`, `/salle/:room`, `/expo/:id` with its navigation commands,
+`/visite`, the interaction, the palette and status badges, the 80-column,
+no-HTML and footer-command tests, `PUBLIC_URL` validation, the README section.
 
 ## Risks
 
-- **Box-drawing and ●○■□ are "ambiguous width"** characters: narrow in
-  Western terminals, wide in some East Asian setups. We accept it (the jury
-  uses a standard terminal and a recording) and avoid emoji entirely.
-- **Long production host** breaks the one-line commands (question 1).
+- **The interaction command cannot fit in 80 columns** with any realistic
+  host (exception 2). It is printed whole and pastes correctly, but the
+  terminal wraps it on screen; the jury's tie-break is readability at 80
+  columns.
+- **`PUBLIC_URL` missing in production stops the server.** Set it on
+  Northflank before merging `feat/curl`, and check the deploy logs.
+- **Ambiguous-width characters** (box drawing, ●○■□) are narrow in Western
+  terminals but can be wide in some East Asian setups. Accepted; no emoji.
+- **Windows code page**: accents can break in old consoles; `/aide` and the
+  README give `chcp 65001` and Windows Terminal.
 - **Recorded output**: faint may not render, hence the grey colour and the
   ○ / ┆ / ≈ cues.
-- **`-d` without URL encoding** turns `+` into a space and cuts at `&`. The
-  footers use `-d` because it fits in 80 columns; `/aide` and the README use
-  `--data-urlencode`.
-- **Copy in two places** (web `fr.ts` and terminal strings) until question 3
-  is settled.
+- **Tour logic in two places** until Nour switches to `GET /api/tour`; the
+  parity test catches drift.
