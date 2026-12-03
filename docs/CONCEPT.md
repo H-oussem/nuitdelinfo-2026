@@ -1,60 +1,105 @@
 # Concept
 
-Fill this in once the subject is known. Every UI, copy, naming and feature
-decision must stay consistent with it. Replace each `<placeholder>`.
+Every UI, copy, naming and feature decision must stay consistent with this
+file. Language of the UI: French (English comes later).
 
 ## One-sentence pitch
 
-<For [target user] who [problem], [product name] is a [category] that
-[key benefit], unlike [alternative].>
+Pour les curieux d'aujourd'hui qui ne savent plus rêver le futur, **Le Musée
+des Mémoires du Futur** est un musée en ligne des réalisations de l'humanité
+de 2006 à 2046 qui fait suivre au visiteur des fils du temps, du passé au
+futur, pour donner envie de bâtir ce futur dès maintenant, contrairement à un
+catalogue d'inventions isolées ou à un article de prospective.
 
 ## Target user
 
-<One specific person, not "everyone": who they are, their context, what they
-are trying to do when they meet us.>
+Léa, 19 ans, étudiante curieuse, qui navigue sur son téléphone le soir. Elle
+n'est pas spécialiste, elle cherche de l'inspiration pour un projet ou
+simplement une raison d'espérer. Elle visite le musée comme on se promène dans
+une exposition : sans but précis, en se laissant guider.
 
 ## The problem
 
-<What hurts today, in the user's words. Why existing options fail.>
+« Le futur, on nous le montre en vrac : des gadgets, des alertes, des
+promesses sans histoire. Je ne vois jamais d'où viennent les choses ni où
+elles mènent, alors je n'y crois pas et je n'ai pas envie d'y contribuer. »
+Les listes d'innovations et les articles de prospective présentent des objets
+isolés, sans lien entre eux, sans mémoire et sans invitation à agir.
 
 ## What makes it different
 
-- <Our distinct idea>
+- **Les fils du temps** : aucune œuvre n'est isolée. Chaque réalisation vient
+  d'une précédente et mène à la suivante, de 2006 (histoire) à 2026
+  (aujourd'hui) jusqu'à 2046 (souvenirs du futur qui s'effacent). On suit ces
+  chaînes comme une visite guidée.
+- **Une mémoire qui s'efface** : les œuvres après 2026 sont des souvenirs
+  du futur, légèrement estompés, parce que notre mémoire de 2046 se dissipe.
+- **Honnêteté radicale** : chaque œuvre porte un statut (Documenté, Projeté,
+  Fiction, Non vérifié), des sources, et une origine (« collections
+  insolites » : savant un peu fou, concours Lépine, hasard heureux…).
 - **Obvious versions we are NOT building:**
-  - <Generic version 1>
-  - <Generic version 2>
+  - Un catalogue ou tableau de bord d'innovations en liste plate.
+  - Un article de science-fiction ou de prospective sans fil ni sources.
 
 ## The 30-second demo moment
 
-<The single moment the jury sees in the demo that makes them get it: what the
-user does, what happens, what they feel.>
+Le jury ouvre la salle Numérique : une frise horizontale de 2006 à 2046, un
+marqueur vertical « 2026, aujourd'hui ». À gauche, l'histoire, nette ; à
+droite, les souvenirs du futur, flous et pâles. Il clique sur « Où ça mène → »
+et suit la chaîne d'œuvre en œuvre, jusqu'en 2046, avec la barre de progression
+de la visite. Il ressent : « ce futur se construit, et il part d'aujourd'hui ».
 
 ## Tone of voice and naming rules
 
-- Tone: <3 adjectives, e.g. warm, direct, playful>
-- Voice dos: <...>
-- Voice don'ts: <...>
-- Naming rules: <product name, feature names, casing, language (FR/EN)>
+- Tone: poétique, mystérieux, chaleureux.
+- Voice dos: phrases courtes, images simples, vouvoiement chaleureux, urgence
+  douce (« Le temps presse »), invitation à agir.
+- Voice don'ts: jargon technique, ton publicitaire, fausses certitudes sur le
+  futur, humour qui casse le mystère, catastrophisme.
+- Naming rules: nom du produit « Le Musée des Mémoires du Futur » ; salles :
+  Santé, Climat, Espace, Numérique, Société ; les parcours s'appellent « fils
+  du temps » et « visite guidée » ; l'exposition temporaire « Les hasards
+  heureux » ; UI en français, majuscule initiale seulement (casse de phrase).
 
 ## Visual direction
 
-- Palette: <primary, secondary, accent, background, text (hex values)>
-- Typography: <heading font, body font, scale>
-- Mood: <3 to 5 words and 1 or 2 reference points>
+- Palette (une archive du futur, la nuit, éclairée à la lampe) :
+  - Fond (encre de nuit) : `#0B1020`
+  - Surface (cartes, panneaux) : `#151C36`
+  - Bordures / filets : `#2C3558`
+  - Texte (parchemin) : `#EFE8D8`
+  - Texte atténué : `#B9B5C8`
+  - Accent « aujourd'hui » (ambre) : `#E8B65A`
+  - Accent « futur » (cyan pâle) : `#86D8E4`
+  - Statuts : documenté `#8FD9A8`, projeté `#86D8E4`, fiction `#D9A8F0`,
+    non vérifié `#F2B28C` (toujours accompagnés d'un texte)
+- Typography: titres en **Cormorant Garamond** (serif d'exposition, élégant),
+  texte en **Source Sans 3** (lisible), auto-hébergées via `@fontsource`.
+  Corps 18 px minimum, interlignage 1,6, titres fluides (`clamp`).
+- Mood: archive, nuit, lampe d'ambre, mémoire qui s'efface, musée feutré.
+  Références : un cabinet de curiosités, la lumière d'un planétarium.
 
 ## Product principles
 
-- We always: <...>
-- We always: <...>
-- We never: <...>
-- We never: <...>
+- We always: relier chaque œuvre à une œuvre précédente et à une suivante.
+- We always: afficher le statut, l'origine et les sources de chaque œuvre.
+- We always: rendre le site accessible (clavier, contraste AA, texte
+  alternatif, respect de `prefers-reduced-motion`).
+- We never: inventer des sources ou des URL pour des faits futurs, ni des
+  fichiers audio ou des images qui n'existent pas.
+- We never: cacher du contenu derrière un effet (le flou et l'opacité des
+  souvenirs du futur laissent tout lisible).
 
 ## How each selected challenge serves the concept
 
 | Challenge | How it serves the concept | Where it appears in the demo |
 | --------- | ------------------------- | ---------------------------- |
-| <challenge> | <...> | <...> |
+| À définir avec l'équipe | Chaque défi sera branché comme un module sous `features/`, sans casser l'identité du musée | À compléter |
 
 ## Non-goals
 
-- <Things we deliberately will not do, even if tempting.>
+- Pas de comptes, de panier, de boutique ni de commentaires.
+- Pas de contenu généré à la volée : chaque œuvre est écrite et sourcée.
+- Pas de version anglaise dans cette première itération (le texte est prêt à
+  être traduit via un fichier unique).
+- Pas de modification du serveur depuis la feature « Museum UI ».
