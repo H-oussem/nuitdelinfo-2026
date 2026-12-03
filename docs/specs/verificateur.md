@@ -1,6 +1,6 @@
 # Spec: Le Vérificateur
 
-Owner: Houssem · Branch: `feat/verificateur` · Status: draft (revised after 3 reviews)
+Owner: Houssem · Branch: `feat/verificateur` · Status: locked (2026-12-03, after 3 reviews; build not started)
 
 Challenge: "Info ou intox ? Les maths et l'IA à l'épreuve" (A2TS, ESSTHS).
 Also reused by: "curl-moi ça" (plain-text route) and "Data Detective"
@@ -48,8 +48,9 @@ MVP
 
 - [ ] On `/verifier`, pasting 20–2,000 characters and pressing "Vérifier"
       shows: the evidence level as the main result (faible / moyen / élevé,
-      text + shape, never colour alone), the detected mode with a toggle "Ce
-      texte parle du passé / du futur" that re-runs the rules, the status badge,
+      text + shape, never colour alone), the detected mode with a prominent
+      toggle "Ce texte parle du passé / du futur" (right under the level, not
+      hidden in a menu) that re-runs the rules, the status badge,
       the line "Sources citées : N (non contrôlées)", every rule that fired with
       its points and plain-language reason, "Ce qui aiderait", "Ce que nous
       n'avons pas pu vérifier", the template explanation, the two sentences
@@ -59,18 +60,19 @@ MVP
 - [ ] The 4 demo examples are one click each and give exactly the results in
       "Demo cases", offline and without an AI key.
 - [ ] `curl --data-urlencode "texte=..." <site>/verifier` (optional
-      `-d mode=passe|futur`) answers in under 10 s, `text/plain;
+      `-d mode=passe|past|futur|future`) answers in under 10 s, `text/plain;
       charset=utf-8`, no line over 80 columns (header included), same verdict
       as the web for the same text and mode.
 - [ ] `/methode` lists the rules with points (rendered from the `RULES` table),
-      thresholds, the C3 cap, what the AI does and does not do, AI calls per
+      thresholds, what the AI does and does not do, AI calls per
       analysis (1 on web, 0 on curl), data handling, the registre policy and the
       known limits.
 - [ ] The rules module has no I/O. Unit tests cover every rule (firing and not
-      firing), mode detection, thresholds, the cap and the 4 demo cases.
+      firing), mode detection, thresholds and the 4 demo cases.
       `npm run lint`, `typecheck`, `test`, `build` pass.
 
-Extensions (only after the MVP works end to end on the deployed URL)
+After the MVP (in this order; AI assistance and the in-memory registre are
+required and never cut, only Postgres can be cut)
 
 - [ ] "Assistance IA" panel (1 Groq call): atomic claims tagged fact /
       forecast / opinion, each with what to check. If it fails: "IA
@@ -79,8 +81,9 @@ Extensions (only after the MVP works end to end on the deployed URL)
       and AI off.
 - [ ] Demo examples use a committed AI cache and never call the network.
 - [ ] Registre: each non-demo analysis is stored as pending (metadata and a
-      160-character excerpt, never the full text) and listed on `/registre`
-      (web and curl). An admin reset clears it.
+      120-character excerpt with emails and phone numbers masked, never the
+      full text) and listed on `/registre` (web and curl): a `curl` POST shows
+      up on both. An admin reset clears it.
 - [ ] Museum exhibits served by the API; C2 and F1 compare against them.
 - [ ] Registre survives a redeploy (Postgres), only if set up in under 15 min.
 - [ ] Works on the deployed URL; `docs/STATUS.md` says done.
@@ -107,22 +110,32 @@ normalized text.
 
 ### Mode (M)
 
+We are in 2026, so anything dated after 2026 cannot have happened yet, whatever
+the verb tense. Museum memories are written in the past tense ("En 2041, on
+a…") and must still be detected as futur.
+
 Each sentence is classified:
 
-- **future sentence**: contains a year > 2026 **and** a future marker: sera,
-  seront, va, vont, d'ici, prévu(e)(s), devrait, devraient, will, or any verb in
-  the simple future (-era, -ront, -rait endings: permettra, deviendra).
-- **past sentence**: contains a year ≤ 2026 and is not a future sentence.
-- otherwise neutral.
+- **future sentence**: contains a year > 2026, whatever the tense. A sentence
+  with **no year** is a future sentence only if it has a future marker: sera,
+  seront, va, vont, d'ici, prévu(e)(s), devrait, devraient, will, an
+  irregular future (aura, auront, fera, feront, ira, iront, pourra, pourront),
+  or a word of 6+ letters ending in -ra / -ront (permettra, deviendront),
+  minus a stop list (camera, opera, extra, sahara, affront, …). The
+  conditional (-rait) is not a future marker.
+- **past sentence**: contains a year before 2020 and no year > 2026.
+- otherwise neutral. Years 2020–2026 never make a sentence past when the text
+  also has a future sentence: they count for F4 (present-day step).
 
 | ID | Condition | Result |
 | -- | --------- | ------ |
-| M1 | At least one future sentence and no past sentence | mode = futur |
-| M2 | Future and past sentences both present | mode = passé; "non vérifié" gets: "Le texte mélange passé et futur : vérifiez chaque partie séparément." |
+| M1 | At least one future sentence and no year before 2020 anywhere | mode = futur |
+| M2 | A year before 2020 is present together with a future sentence | mode = passé; "non vérifié" gets: "Le texte mélange passé et futur : vérifiez chaque partie séparément." |
 | M3 | Otherwise | mode = passé. If no year at all: "Aucune date : nous avons supposé qu'il s'agit du passé." |
 
-The user can override the mode (web toggle, curl `mode=passe|futur`). The
-result says "mode détecté" or "mode choisi par vous".
+The user can override the mode: a prominent toggle on `/verifier`, and on curl
+`mode=passe|past|futur|future` (accents accepted). The result says "mode
+détecté" or "mode choisi par vous".
 
 ### Passé: points
 
@@ -134,7 +147,10 @@ result says "mode détecté" or "mode choisi par vous".
 | W1 | Absolute words: toujours, jamais, 100 %, prouvé, garanti, sans aucun doute | −1 each, max −2 | "Des mots absolus ({mots}) : le réel est rarement aussi net." |
 | W2 | Sensational style: "!!", ≥ 3 words in capitals, choc, incroyable, scandale, "ils ne veulent pas", "partagez", "avant que ce soit supprimé" | −2 (once) | "Le ton cherche l'émotion plus que la preuve ({indices})." |
 | W3 | Vague source: des experts, des scientifiques, on dit, selon certains, une étude, in a sentence where E2 did not fire | −1 (once) | "La source est vague ({expression}) : impossible de la retrouver." |
-| W4 | A figure (number + unit or %) and neither E1 nor E2 fired | −1 (once) | "Le chiffre {valeur} n'a pas d'origine indiquée." |
+| W4 | Each figure (number + unit or %) whose sentence has no URL and no named source, and is not directly followed by a "Source :" / "Sources :" line | −1 each, max −2 | "Le chiffre {valeur} n'a pas d'origine indiquée." |
+
+W4 works sentence by sentence: an unrelated link elsewhere in the text does not
+hide an unsourced figure.
 
 ### Futur: points
 
@@ -154,13 +170,13 @@ W2 and W3 also apply in futur mode, with the same weights.
 
 | ID | Mode | Detection | Effect | Reason shown (FR) |
 | -- | ---- | --------- | ------ | ----------------- |
-| C3 | both | A percentage > 100 with no growth word (hausse, augmentation, croissance, `+`) in the 5 words before it | **Caps the level at moyen** (the only cap) | "Un pourcentage de {valeur} % est impossible pour une part." |
+| C3 | both | A percentage > 100 | Info only (an inflation of 120 % is possible) | "Pourcentage supérieur à 100 % : vérifiez de quoi il s'agit." |
 | C2 | passé | Exhibit keywords match (≥ 2 shared keywords, or ≥ 2 shared title words when `keywords` is absent) and the years differ | Info only | "Incohérence potentielle avec l'œuvre « {titre} » ({année}) : à vérifier." |
 | F1 | futur | Exhibit keywords match | Info only | "Lien avec l'œuvre « {titre} »." |
 | I2 | both | Opinion markers: je pense, à mon avis, il faut, c'est mieux | "non vérifié" line | "Une partie du texte est une opinion : elle ne se vérifie pas." |
 
 Removed after review: C1 (internal contradiction), I1 (duplicate), I3, E4
-(agreement with an exhibit), and the level cap from C2.
+(agreement with an exhibit), and every level cap (C2 and C3 are info only).
 
 ### From points to level and status
 
@@ -169,7 +185,7 @@ Removed after review: C1 (internal contradiction), I1 (duplicate), I3, E4
 | Passé | score ≤ 0 | 1–3 | ≥ 4 |
 | Futur | score ≤ 0 | 1–2 | ≥ 3 |
 
-Cap: C3 → at most moyen.
+There are no level caps: the level comes only from the score.
 
 Status: passé → `unverified`; futur → `projected`. Nothing else, ever.
 
@@ -197,7 +213,7 @@ independent domains (0 included).
 
 "Mode {passé|futur} ({détecté|choisi}). Niveau de preuve {faible|moyen|élevé}
 ({score} points, {n} règles). Points forts : {positive reasons}. Points
-faibles : {negative reasons}. {C3 reason if capped}."
+faibles : {negative reasons}. À noter : {info reasons (C2, C3, F1), if any}."
 
 ### Reuse API of the rules module
 
@@ -207,12 +223,16 @@ Pure functions (no I/O, no clock, no randomness), in
 - `extract(text: string): Features`
 - `evaluate(features: Features, exhibits: Exhibit[], mode?: Mode): Verdict`
 - `countIndependentSources(urls: string[]): { count: number; domains: string[] }`
-  (Data Detective calls it on `exhibit.sources`; `www.` and subdomains of the
-  same registrable domain count once: `fr.wikipedia.org` and
-  `en.wikipedia.org` are 1)
+  (Data Detective calls it on `exhibit.sources`). A domain is the last two
+  hostname labels after stripping `www.` (`fr.wikipedia.org` and
+  `en.wikipedia.org` → `wikipedia.org`, counted once), except for these
+  suffixes, where it is the last three labels: `gouv.fr`, `co.uk`, `ac.uk`,
+  `com.tn`, `gov.tn`. Examples to test: `www.insee.gouv.fr` →
+  `insee.gouv.fr`; `data.gouv.fr` and `insee.gouv.fr` → 2 domains;
+  `www.bbc.co.uk` and `news.bbc.co.uk` → 1 domain (`bbc.co.uk`).
 - `explainTemplate(verdict: Verdict): string`
 - `renderVerdictText(verdict: Verdict, width = 80): string`
-- `RULES`: the tables above as data (id, mode, points, cap, label), so
+- `RULES`: the tables above as data (id, mode, points, max, label), so
   `/methode` renders them and cannot drift from the code.
 
 It stays in `apps/api` because `features/` is not built or shipped in the
@@ -247,8 +267,7 @@ interface Verdict {
   mode: Mode;
   modeSource: 'auto' | 'user';
   score: number;                 // shown as "points", never as a percentage
-  level: Level;
-  capped: boolean;               // true when C3 fired
+  level: Level;                  // from the score only, no caps
   status: 'unverified' | 'projected';
   citedSources: number;          // independent domains, not checked
   hits: RuleHit[];
@@ -270,7 +289,7 @@ interface Analysis extends Verdict {
 }
 
 interface RegistreEntry {
-  id: string; createdAt: string; excerpt: string; // first 160 chars
+  id: string; createdAt: string; excerpt: string; // first 120 chars, emails/phones masked
   mode: Mode; level: Level; status: 'unverified' | 'projected'; ruleIds: string[];
   channel: 'web' | 'curl'; state: 'pending'; count: number;
 }
@@ -293,7 +312,7 @@ DELETE /api/registre          → 204, header Authorization: Bearer $ADMIN_TOKEN
 GET  /api/exhibits, /api/exhibits/:id, /api/rooms                              [extension]
 
 POST /verifier                (curl-moi ça)
-Request:  application/x-www-form-urlencoded `texte=...&mode=passe|futur`,
+Request:  application/x-www-form-urlencoded `texte=...&mode=passe|past|futur|future`,
           or a text/plain body
 Response: 200 text/plain; charset=utf-8, 80 columns, rules only (0 AI call)
           400 text/plain usage line
@@ -331,14 +350,20 @@ vrai : nous n'ouvrons pas les liens.
 
 ## Registre and privacy [extension]
 
-- Stored per analysis: id, SHA-256 hash of the normalized text, 160-character
-  excerpt, mode, level, status, rule ids, channel, count, date. **Never the full
+- Stored per analysis: id, SHA-256 hash of the normalized text, excerpt,
+  mode, level, status, rule ids, channel, count, date. **Never the full
   text.**
+- Excerpt: emails and phone numbers are masked first (regex, replaced by
+  `[e-mail masqué]` / `[téléphone masqué]`), then the text is cut to 120
+  characters.
+- This registre is what makes "curl-moi ça" visible: a `curl` POST appears on
+  `/registre` in the terminal and in the browser.
 - Same hash → `count + 1`, no new entry. Demo examples are never stored.
 - `/registre` is clearly separated from the exhibits and never links to `/expo`.
 - Admin reset: `DELETE /api/registre` with `ADMIN_TOKEN` (env, in
   `.env.example` without a value), to clean it before the jury.
 - `/methode` says: "Le registre est effacé après le 11 décembre 2026."
+  Houssem wipes it then.
 - Rate limit: in memory, 10 analyses per minute per IP. Known limit: it resets
   on restart and is per instance.
 
@@ -413,7 +438,9 @@ variables.
    indices." Textarea with a character counter (2,000 max), "Vérifier"
    button, 4 example buttons ("Un souvenir sourcé", "Un souvenir trompeur", "Un
    souvenir incertain", "Un souvenir du futur"). Result: evidence level first
-   (3 steps, text + shape), mode + toggle, status badge, "Sources citées : N
+   (3 steps, text + shape), then right under it the mode with a prominent
+   two-option toggle "Ce texte parle du passé / du futur" (a real radio group,
+   keyboard accessible, re-runs the rules at once), status badge, "Sources citées : N
    (non contrôlées)", rule list with points, "Ce qui aiderait", "Ce que nous
    n'avons pas pu vérifier", explanation, the two sentences, link to
    `/methode`. Below, a separate bordered panel **"Assistance IA"** with its own
@@ -421,7 +448,7 @@ variables.
    `aria-live="polite"` region; the button shows a busy state.
 2. **`/methode`, "Comment marche le Vérificateur ?".** Rendered from
    `/api/methode`: the two modes and detection, the rules with points,
-   thresholds, the C3 cap, what the AI does and does not do, model, AI calls (1
+   thresholds, what the AI does and does not do, model, AI calls (1
    web / 0 curl), data handling, registre policy, curl command, limits.
 3. **`/registre`** [extension]: excerpt, date, mode, level, status, "En
    attente"; the temporary-storage banner when in memory.
@@ -434,9 +461,11 @@ variables.
 https://www.apple.com/newsroom/2007/01/09Apple-Reinvents-the-Phone-with-iPhone/
 et https://fr.wikipedia.org/wiki/IPhone"
 
-- Mode: year 2007, no future marker → past sentence → passé (détecté).
+- Mode: 2007 < 2020 → past sentence; no year > 2026, no future marker (no
+  6+-letter word ending in -ra/-ront) → passé (détecté).
 - E1: apple.com + wikipedia.org = 2 domains → +4. E3: "9 janvier 2007" → +1.
-  No W rule (no figure, no absolute word, no vague source).
+  No W rule: no figure (URL digits are removed first), no absolute word, no
+  vague source. C3: no percentage.
 - Score 4 + 1 = **5 → élevé**. Status `unverified`. "Sources citées : 2 (non
   contrôlées)".
 
@@ -445,20 +474,25 @@ et https://fr.wikipedia.org/wiki/IPhone"
 leur téléphone le soir perdent la mémoire. Ils ne veulent pas que vous le
 sachiez. Partagez avant que ce soit supprimé !"
 
-- Mode: no year → passé (M3, "Aucune date" line).
-- W1: prouvé, 100 % → −1 −1 = −2 (cap reached). W2: !!!, incroyable, "ils ne
-  veulent pas", partagez → −2. W3: "des scientifiques", no E2 → −1. W4: figure
-  "100 %", no E1/E2 → −1. C3: 100 is not > 100 → no.
+- Mode: no year, and no future marker in any sentence (no sera/va/vont…, no
+  6+-letter word ending in -ra/-ront) → passé (M3, "Aucune date" line).
+- W1: prouvé, 100 % → −1 −1 = −2 (max reached). W2: !!!, incroyable, "ils ne
+  veulent pas", partagez → −2. W3: "des scientifiques", no named source → −1.
+  W4: 1 figure ("100 %") in a sentence with no URL, no named source and no
+  "Source :" line → −1. C3: 100 is not > 100 → no.
 - Score −2 −2 −1 −1 = **−6 → faible**. Status `unverified`. Sources citées : 0.
 
 **incertain** (passé):
 "Selon une étude publiée en 2023 par l'Université de Lyon, 40 % des étudiants
 utilisent une IA pour réviser."
 
-- Mode: year 2023, no future marker → passé.
+- Mode: 2023 is neither before 2020 nor after 2026, no future sentence (no
+  future marker) → neutral sentence → passé (M3; there is a year, so no
+  "Aucune date" line).
 - E2: "selon une étude publiée … par l'Université de Lyon" → +1. E3: "2023"
-  alone is not a precise date → 0. W3: "une étude" but E2 fired in the same
-  sentence → no. W4: figure "40 %" but E2 fired → no.
+  alone is not a precise date → 0. W3: "une étude" but a named source is in
+  the same sentence → no. W4: figure "40 %", but its sentence has a named
+  source → no.
 - Score **1 → moyen**. Status `unverified`. Sources citées : 0. Ce qui
   aiderait: a primary-source link, a precise date. (This is a demo input, not
   a claim we present as true.)
@@ -468,13 +502,20 @@ utilisent une IA pour réviser."
 qui permettra à des personnes paralysées d'écrire 60 mots par minute, grâce aux
 premiers implants testés sur l'humain en 2024."
 
-- Mode: one sentence with 2041 + markers (d'ici, vont, permettra) → future
-  sentence; no past sentence → futur (détecté). (2024 is in the same sentence,
-  so it does not make a separate past sentence.)
+- Mode: 2041 > 2026 → future sentence (the tense does not matter). 2024 is in
+  2020–2026, so it counts for F4, not as past. No year before 2020 → no M2 →
+  futur (détecté).
 - F2: "grâce aux" / "permettra" → +1 (once). F4: 2024 → +1. F8: no URL → 0.
-  No F5/F6/F7, no W2/W3.
+  No F5/F6/F7, no W2/W3. W4 is a passé rule, so "60 mots par minute" does not
+  count.
 - Score 1 + 1 = **2 → moyen**. Status `projected`. "non vérifié": "Le futur ne
   se vérifie pas : seulement sa plausibilité."
+
+All 4 results are unchanged by the final revision (rechecked above).
+
+Extra test case for the museum style (not a demo button): "En 2041, on a
+inventé une interface cerveau-machine." → 2041 > 2026, past tense → still
+futur.
 
 Check both URLs of "fiable" by hand before the demo.
 
@@ -504,38 +545,44 @@ MVP (about 2 h 10)
    *Done when* each extractor has tests (accents, plurals, "2 000" vs "2000",
    URL dates ignored).
 3. **`rules.ts` + `explain.ts`** (35 min): `RULES`, mode M1–M3 + override,
-   E/W/F points and caps, thresholds, the C3 cap, status, toHelp, notChecked,
-   template, 80-column renderer. *Done when* every rule has a firing and a
-   non-firing test, the 4 demo cases match the arithmetic above, status is never
-   `documented`/`fictional`, and no rendered line exceeds 80 columns.
+   E/W/F points with their max, sentence-level W4, thresholds (no caps), C3
+   info, status, toHelp, notChecked, template, 80-column renderer. *Done when*
+   every rule has a firing and a non-firing test, the 4 demo cases and the
+   museum-style case match the arithmetic above, a −rait verb is not a future
+   marker, status is never `documented`/`fictional`, and no rendered line
+   exceeds 80 columns.
 4. **JSON API** (20 min): `POST /api/verifier` (texte or exemple, mode
    override), `GET /api/verifier/exemples`, `GET /api/methode`, zod, 10/min/IP
    rate limit. *Done when* tests cover 200/400/429 and the mode override.
 5. **curl routes** (15 min): `POST /verifier` (urlencoded + text/plain,
-   `mode=passe|futur`), `GET /verifier` and `GET /methode` negotiation.
+   `mode=passe|past|futur|future`), `GET /verifier` and `GET /methode` negotiation.
    *Done when* tests assert 80 columns and the same verdict as the JSON route.
-6. **Web pages** (35 min): `VerifierPage` (examples, result, mode toggle) and
+6. **Web pages** (35 min): `VerifierPage` (examples, result, prominent mode
+   toggle) and
    `MethodePage` as separate files; route lines and strings wired after Nour's
    merge (5 min of it). *Done when* the 4 examples render correctly by keyboard
    only, on the deployed URL.
 
-Extensions (about 1 h 50, in this order)
+After the MVP (about 1 h 50), in this order: 9 → 10 → 11 → 7 → 8 → 12
 
+9. **AI assistance** (25 min), required by the challenge ("Utilisez l'IA pour
+   aider à l'analyse"): Groq call, zod, 6 s, guard, fallback, "Assistance IA"
+   panel. *Done when* mocked-fetch tests cover ok / timeout / invalid JSON /
+   guard, and a test shows the verdict identical with AI ok, failing and off.
+10. **Demo cache** (10 min): script + committed JSON. *Done when* examples
+    return `cached` with the network off.
+11. **Registre in memory** (25 min), required for "curl-moi ça":
+    `ClaimStore`, `MemoryClaimStore`, excerpt-only storage (emails and phones
+    masked, 120 chars), dedupe, no demo storage, `/api/registre`, `/registre`
+    (web + curl), admin reset. *Done when* tested, including that the full text
+    is never stored and that a curl POST appears on `/registre` in both
+    formats.
 7. **Museum data on the server** (20 min): `data.ts` rooms + exhibits +
    `keywords`, `/api/exhibits`, `/api/exhibits/:id`, `/api/rooms`, shared
    `keywords?` change logged. *Done when* tested; tell Nour she can switch
    `museum.ts` to fetch.
 8. **Museum matching** (15 min): C2 and F1 info against exhibits. *Done when*
    tested with fixture exhibits.
-9. **AI assistance** (25 min): Groq call, zod, 6 s, guard, fallback, "Assistance
-   IA" panel. *Done when* mocked-fetch tests cover ok / timeout / invalid JSON /
-   guard, and a test shows the verdict identical with AI ok, failing and off.
-10. **Demo cache** (10 min): script + committed JSON. *Done when* examples
-    return `cached` with the network off.
-11. **Registre in memory** (25 min): `ClaimStore`, `MemoryClaimStore`,
-    excerpt-only storage, dedupe, no demo storage, `/api/registre`,
-    `/registre` (web + curl), admin reset. *Done when* tested, including that
-    the full text is never stored.
 12. **Postgres + deploy check** (15 min for Postgres, or skip): `PgClaimStore`
     with lazy init and memory fallback, `DATABASE_URL`, `ADMIN_TOKEN` and AI
     vars on Northflank, smoke test on the deployed URL, a redeploy keeps the
@@ -547,16 +594,14 @@ over the 3 h target. The cut list below covers the gap.
 ## Cut list if late at 23:30 (cut in this order)
 
 1. Task 12 Postgres: stay on the memory registre (say so on `/registre`).
+   Still do the deploy smoke test.
 2. Task 8 museum matching (C2 / F1): `/methode` lists it as future work.
-3. Task 11 registre: no storage at all; remove the registre mention from the
-   result.
-4. Tasks 9 + 10 AI assistance and cache: `/methode` says the AI step is
-   planned; the rule result is complete without it.
-5. Task 7 exhibits API: Nour keeps the mock.
-6. The mode toggle in the web UI (auto-detection and curl `mode=` stay).
+3. Task 7 exhibits API: Nour keeps the mock.
 
-Never cut: the rules and their tests, the 4 demo cases, `/verifier`, `/methode`
-and the curl route. They are the challenge deliverables.
+Never cut: the rules and their tests, the 4 demo cases, `/verifier` with its
+mode toggle, `/methode`, the curl route, the AI assistance + demo cache (tasks
+9–10, a challenge requirement) and the in-memory registre (task 11, needed for
+"curl-moi ça").
 
 ## Risks
 
@@ -566,8 +611,12 @@ and the curl route. They are the challenge deliverables.
 - **Citing links is not proof**, and adding 2 random links raises the level.
   We say so in every result ("non contrôlées", the two sentences). It is also a
   good discussion point for the jury.
-- **Museum stories are told in the past tense** ("En 2041, on a…"), so they
-  are detected as passé. The mode toggle fixes it; listed as a limit.
+- **Future-marker suffixes misfire** on undated sentences (-ra / -ront also
+  ends words like "caméra" or "affront"). Mitigation: 6-letter minimum, a stop
+  list, tests, and the visible mode toggle; listed as a limit.
+- **Cutting the plan is less flexible now**: AI assistance and the registre
+  can no longer be cut, so only Postgres, museum matching and the exhibits API
+  (about 50 min) can absorb a delay.
 - **AI quota or outage during the demo.** Mitigation: demo cache; the verdict
   never needs the AI.
 - **Prompt injection.** The AI output never reaches the verdict; zod and a
