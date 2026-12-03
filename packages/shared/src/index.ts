@@ -2,6 +2,9 @@
 // Update these BEFORE changing an API contract. Use `import type` so nothing
 // from this package is needed at runtime.
 
+// Le Vérificateur ("/verifier", "/methode", curl routes).
+export * from './verificateur.js';
+
 export interface Section {
   id: string;
   heading: string;
