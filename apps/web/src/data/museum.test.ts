@@ -94,6 +94,7 @@ describe('tour', () => {
     const tour = getTour();
     const rooms = getRooms();
     expect(tour[0]?.id).toBe(rooms[0]?.firstExhibit);
+    expect(tour.slice(0, 5).map((e) => e.id)).toEqual(getRoomExhibits('numerique').map((e) => e.id));
     tour.forEach((exhibit, i) => {
       if (exhibit.next) expect(tour[i + 1]?.id).toBe(exhibit.next);
     });

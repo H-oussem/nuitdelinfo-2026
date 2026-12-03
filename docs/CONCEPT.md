@@ -94,7 +94,9 @@ de la visite. Il ressent : « ce futur se construit, et il part d'aujourd'hui »
 
 | Challenge | How it serves the concept | Where it appears in the demo |
 | --------- | ------------------------- | ---------------------------- |
-| À définir avec l'équipe | Chaque défi sera branché comme un module sous `features/`, sans casser l'identité du musée | À compléter |
+| Info ou intox ? Les maths et l'IA à l'épreuve (A2TS, ESSTHS) | Le Vérificateur. Certains souvenirs rapportés de 2046 sont vrais, d'autres non : le visiteur colle un texte, des règles explicables estiment sa fiabilité (passé) ou sa plausibilité (futur), l'IA aide seulement à extraire et à expliquer. Owner : Houssem (spec : `docs/specs/verificateur.md`, à venir sur `feat/verificateur`) | Page `/verifier` avec 3 exemples en un clic (fiable, trompeur, incertain), puis `/methode` |
+| curl-moi ça | Le musée répond en texte brut dans un terminal : `curl <site>` montre le musée, `curl --data-urlencode "texte=..." <site>/verifier` lance Le Vérificateur. Owner : Houssem | Un terminal à côté du navigateur |
+| Data Detective | Les mêmes règles de preuve (compter les sources indépendantes, cohérence) appliquées à une œuvre du musée. Owner : Houssem | À définir |
 
 ## Non-goals
 

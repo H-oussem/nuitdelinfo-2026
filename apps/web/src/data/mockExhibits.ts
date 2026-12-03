@@ -3,10 +3,10 @@ import type { Exhibit, Room } from '@app/shared';
 // Temporary mock. Will move to the API; the UI only reads it through museum.ts.
 
 export const mockRooms: Room[] = [
+  { id: 'numerique', name: 'Numérique', firstExhibit: 'le-nuage' },
   { id: 'sante', name: 'Santé', firstExhibit: 'arn-messager' },
   { id: 'climat', name: 'Climat', firstExhibit: 'accord-de-paris' },
   { id: 'espace', name: 'Espace', firstExhibit: 'regard-webb' },
-  { id: 'numerique', name: 'Numérique', firstExhibit: 'le-nuage' },
   { id: 'societe', name: 'Société', firstExhibit: 'jardin-des-voisins' },
 ];
 
