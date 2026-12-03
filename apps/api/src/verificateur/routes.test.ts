@@ -24,7 +24,8 @@ interface Running {
 async function start(options: VerificateurOptions = {}): Promise<Running> {
   const app = createApp({
     webDist,
-    routes: (instance) => registerVerificateurRoutes(instance, options),
+    routes: (instance) =>
+      registerVerificateurRoutes(instance, { webDist, ...options }),
   });
   const server: Server = await new Promise((resolve) => {
     const listening = app.listen(0, () => resolve(listening));
@@ -184,6 +185,116 @@ describe('GET /api/methode', () => {
     expect(method.rules.map((rule) => rule.id)).toContain('E1');
     expect(method.thresholds.past.low).toBe('≤ 0 points');
     expect(method.aiCallsPerAnalysis).toEqual({ web: 1, curl: 0 });
+  });
+});
+
+const maxLine = (text: string) =>
+  Math.max(...text.split('\n').map((line) => line.length));
+
+function curlPost(base: string, fields: Record<string, string>): Promise<Response> {
+  return fetch(`${base}/verifier`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(fields).toString(),
+  });
+}
+
+const TROMPEUR_TEXT =
+  'INCROYABLE !!! Des scientifiques ont prouvé que 100 % des gens qui ' +
+  'regardent leur téléphone le soir perdent la mémoire.';
+
+describe('POST /verifier (curl)', () => {
+  let running: Running;
+
+  beforeAll(async () => {
+    running = await start({ rateLimit: { limit: 100 } });
+  });
+
+  afterAll(async () => {
+    await running.close();
+  });
+
+  it('answers in plain text, 80 columns, no longer than 10 s', async () => {
+    const started = Date.now();
+    const res = await curlPost(running.base, { texte: TROMPEUR_TEXT });
+    expect(Date.now() - started).toBeLessThan(10_000);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    const text = await res.text();
+    expect(maxLine(text)).toBeLessThanOrEqual(80);
+    expect(text).toContain('Niveau de preuve : faible (-6 points)');
+  });
+
+  it('gives the same verdict as the JSON route', async () => {
+    const json = (await (
+      await post(running.base, { texte: TROMPEUR_TEXT })
+    ).json()) as Analysis;
+    const text = await (await curlPost(running.base, { texte: TROMPEUR_TEXT })).text();
+    const level = /Niveau de preuve : (\S+) \((-?\d+) points\)/.exec(text);
+    expect(level?.[1]).toBe('faible');
+    expect(Number(level?.[2])).toBe(json.score);
+    expect(text).toContain('Statut : Non vérifié');
+    expect(text).toContain(`Sources citées : ${json.citedSources}`);
+    expect(text).toContain('Mode : passé (détecté)');
+  });
+
+  it('accepts a plain text body', async () => {
+    const res = await fetch(`${running.base}/verifier`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      body: TROMPEUR_TEXT,
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+  });
+
+  it('accepts mode=futur, mode=passé with an accent, and refuses others', async () => {
+    expect(await (await curlPost(running.base, { texte: FIABLE_TEXT, mode: 'futur' })).text()).toContain(
+      'Statut : Projeté',
+    );
+    expect(await (await curlPost(running.base, { texte: FIABLE_TEXT, mode: 'passé' })).text()).toContain(
+      'Mode : passé (choisi)',
+    );
+    const bad = await curlPost(running.base, { texte: FIABLE_TEXT, mode: 'bidon' });
+    expect(bad.status).toBe(400);
+    expect(await bad.text()).toContain('Usage');
+  });
+
+  it('answers 400 with the usage line for a text that is too short', async () => {
+    const res = await curlPost(running.base, { texte: 'court' });
+    expect(res.status).toBe(400);
+    expect(res.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    const text = await res.text();
+    expect(text).toContain('Usage');
+    expect(maxLine(text)).toBeLessThanOrEqual(80);
+  });
+
+  it('GET /verifier explains the usage in 80 columns', async () => {
+    const res = await fetch(`${running.base}/verifier`, { headers: { Accept: '*/*' } });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    const text = await res.text();
+    expect(text).toContain('Usage');
+    expect(maxLine(text)).toBeLessThanOrEqual(80);
+  });
+
+  it('GET /methode renders the rules in 80 columns', async () => {
+    const res = await fetch(`${running.base}/methode`, { headers: { Accept: '*/*' } });
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    expect(text).toContain('E1');
+    expect(maxLine(text)).toBeLessThanOrEqual(80);
+  });
+
+  it('GET /verifier and /methode give the app to browsers', async () => {
+    for (const route of ['/verifier', '/methode']) {
+      const res = await fetch(`${running.base}${route}`, {
+        headers: { Accept: 'text/html,application/xhtml+xml' },
+      });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-type')).toMatch(/^text\/html/);
+      expect(await res.text()).toContain('<div id="root">');
+    }
   });
 });
 
