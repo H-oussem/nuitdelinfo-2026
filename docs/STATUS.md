@@ -6,6 +6,7 @@ in `AGENTS.md`). Status: todo | in progress | blocked | done.
 | Feature | Owner | Branch | Status | Next step | Notes |
 | ------- | ----- | ------ | ------ | --------- | ----- |
 | Skeleton (API + web + deploy) | Houssem | main | done | Wait for the challenge subject | Deployed on Northflank |
+| Museum UI | Nour | feat/museum-ui | in progress | Verify SPA fallback, wire Vérificateur pages, open PR to main | Spec: `docs/specs/museum-ui.md`. Roman-futurist UI uses mock data (5 rooms, 9-step tour). Does not touch `apps/api`. |
 | Le Vérificateur (Info ou intox) | Houssem | `feat/verificateur` | in progress | Wire the 3 route lines + nav link after `feat/museum-ui` is merged, move `strings.ts` into `i18n/fr.ts` | MVP tasks 0a–6 done on the branch (135 tests, lint/typecheck/test/build green); extensions 7–12 not started; never pushed |
 | curl-moi ça + museum data | Hedil | `feat/curl` | in progress | Task 4 (Level 3) once the registre is on `main`; then deployed check (task 7) with Houssem | Museum data + `/api/rooms`, `/api/exhibits`, `/api/tour` done; curl tasks 1–3, 5, 6 done; PR open, do not merge before the registre and `PUBLIC_URL` on Northflank |
 | Data Detective (enquête sur `regard-webb`) | Hedil | `feat/data-detective` | in progress | Tasks 1–5 in the spec order; PR only after `feat/curl` is merged | Built on `feat/curl`; spec `docs/specs/data-detective.md` (locked v2, on `main`) |
@@ -33,4 +34,6 @@ module, `AGENTS.md`, CI config), newest first.
 | 2026-12-03 | Houssem | `packages/shared/src/verificateur.ts` (re-exported from `index.ts`): `Mode`, `Level`, `AnalysisStatus`, `RuleCategory`, `RuleHit`, `Verdict`, `RuleDefinition`, `Thresholds`, `MethodInfo`, `AiClaim`, `AiAssistance`, `Analysis`, `RegistreEntry`, `DemoExample` |
 | 2026-12-03 | Houssem | Cherry-picked Nour's museum types from `feat/museum-ui` (`a75a345` → `e386190`): `RoomId`, `Status`, `Origin`, `Exhibit`, `Room` |
 | 2026-12-03 | Houssem | API: SPA fallback in `createApp` for non-`/api` GET pages requested with `Accept: text/html` |
+| 2026-12-03 | Nour | `apps/web` now depends on `react-router-dom` and `@fontsource/*` (lockfile updated) |
+| 2026-12-03 | Nour | Museum types added: `RoomId`, `Status`, `Origin`, `Exhibit`, `Room` (existing types unchanged) |
 | 2026-12-02 | Houssem | Initial contracts: `Content`, `LogEntry` |
