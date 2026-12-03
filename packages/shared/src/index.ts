@@ -54,6 +54,20 @@ export interface Room {
   firstExhibit: string;
 }
 
+/** One step of the guided tour. GET /api/tour returns TourEntry[] in order. */
+export interface TourEntry {
+  id: string;
+  room: RoomId;
+  year: number;
+}
+
+/** A room with its period and size. Same shape as the web's RoomSummary. */
+export interface RoomSummary extends Room {
+  count: number;
+  firstYear: number;
+  lastYear: number;
+}
+
 /** One entry of GET /api/logs */
 export interface LogEntry {
   timestamp: string; // ISO 8601

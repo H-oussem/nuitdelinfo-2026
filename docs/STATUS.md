@@ -16,6 +16,7 @@ module, `AGENTS.md`, CI config), newest first.
 
 | Date | Who | Change |
 | ---- | --- | ------ |
+| 2026-12-03 | Hedil | `packages/shared`: added `TourEntry` (`id`, `room`, `year`) and `RoomSummary` (`Room` + `count`, `firstYear`, `lastYear`); no existing type changed. New routes: `GET /api/rooms`, `/api/exhibits`, `/api/exhibits/:id`, `/api/tour` |
 | 2026-12-03 | Houssem | `MethodInfo.thresholds` typed as `Thresholds` (was `unknown` in the spec snippet) |
 | 2026-12-03 | Houssem | `packages/shared/src/verificateur.ts` (re-exported from `index.ts`): `Mode`, `Level`, `AnalysisStatus`, `RuleCategory`, `RuleHit`, `Verdict`, `RuleDefinition`, `Thresholds`, `MethodInfo`, `AiClaim`, `AiAssistance`, `Analysis`, `RegistreEntry`, `DemoExample` |
 | 2026-12-03 | Houssem | Cherry-picked Nour's museum types from `feat/museum-ui` (`a75a345` → `e386190`): `RoomId`, `Status`, `Origin`, `Exhibit`, `Room` |
