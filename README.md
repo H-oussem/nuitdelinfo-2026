@@ -80,6 +80,7 @@ Une enquête sur les preuves d'une œuvre : la règle, les sources, trois
 anomalies rejouées sur une copie des données, et un journal des décisions.
 
 - Dans un navigateur : `https://YOUR-URL/expo/regard-webb/enquete`
+- Dans le terminal : `curl -s https://YOUR-URL/expo/regard-webb/enquete`
 - Les données : `curl -s https://YOUR-URL/api/enquete/regard-webb`
 - Les décisions sont gardées en mémoire jusqu'au prochain redéploiement.
 

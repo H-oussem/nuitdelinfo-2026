@@ -1,8 +1,11 @@
 // The curl routes: content negotiation, base URL, colour, and the text screens.
 import type { Express, NextFunction, Request, Response } from 'express';
 import { getExhibit, getExhibits, getRoomSummaries, getRooms, getTour } from '../data.js';
-import { ENQUETES } from '../enquete/scenarios.js';
+import { ENQUETES, buildEnquete, hasEnquete } from '../enquete/scenarios.js';
+import type { DecisionStore } from '../enquete/store.js';
+import { JOURNAL_LIMIT } from '../enquete/routes.js';
 import { type Ctx, makeCtx } from './ansi.js';
+import { renderEnquete } from './enquete.js';
 import {
   renderAide,
   renderExpo,
@@ -99,8 +102,32 @@ export function registerCurlRoutes(app: Express, deps: CurlDeps = {}): void {
       const exhibit = getExhibit(String(req.params.id));
       const room = getRooms().find((r) => r.id === exhibit?.room);
       if (!exhibit || !room) return { status: 404, body: renderNotFound(ctx, 'exhibit', getRooms()) };
-      const body = renderExpo(ctx, exhibit, room, tourPosition(exhibit.id), expoNav(exhibit));
+      const body = renderExpo(
+        ctx,
+        exhibit,
+        room,
+        tourPosition(exhibit.id),
+        expoNav(exhibit),
+        hasEnquete(exhibit.id),
+      );
       return { status: 200, body };
+    }),
+  );
+
+  // Data Detective: browsers get the SPA page, curl gets the same enquête.
+  app.get(
+    '/expo/:id/enquete',
+    textRoute((req, ctx) => {
+      const exhibit = getExhibit(String(req.params.id));
+      const enquete = exhibit ? buildEnquete(exhibit) : null;
+      if (!exhibit || !enquete) {
+        return { status: 404, body: renderNotFound(ctx, 'exhibit', getRooms()) };
+      }
+      // The journal is the one the decisions routes write to (empty if they
+      // are not registered, as in a bare test app).
+      const store = req.app.locals.enqueteStore as DecisionStore | undefined;
+      const decisions = store?.list(exhibit.id, JOURNAL_LIMIT) ?? [];
+      return { status: 200, body: renderEnquete(ctx, enquete, decisions) };
     }),
   );
 

@@ -21,6 +21,7 @@ import {
 import {
   AIDE,
   ENQUETE_AIDE,
+  ENQUETE_SCREEN,
   FADING_LINE,
   FUTURE_NOTE,
   LEGEND,
@@ -337,6 +338,7 @@ export function renderExpo(
   room: Room,
   step: TourPosition | null,
   nav: ExpoNav,
+  hasEnquete = false,
 ): string {
   const faded = isFuture(exhibit);
   const fade = (text: string): string => (faded ? paint(ctx, 'future', text) : text);
@@ -397,6 +399,9 @@ export function renderExpo(
     });
   } else {
     commands.push({ label: 'Terminer la visite →', path: '/visite', plain: true });
+  }
+  if (hasEnquete) {
+    commands.push({ label: 'Pourquoi ce statut ? (enquête)', path: `/expo/${exhibit.id}/enquete` });
   }
   commands.push({ label: 'Toute la salle', path: `/salle/${room.id}` });
   out.push(...footer(ctx, commands));
@@ -485,6 +490,9 @@ export function renderAide(
     { label: 'Le registre des souvenirs en attente', path: '/registre' },
     { label: 'Comment ça marche : la méthode', path: '/methode' },
     { label: 'Le plan du musée, sans couleurs', path: '/salles?nocolor=1' },
+    ...(enquete
+      ? [{ label: ENQUETE_SCREEN.command(enquete.title), path: `/expo/${enquete.id}/enquete` }]
+      : []),
   ];
   return finish([
     ...heading(ctx, AIDE.title),

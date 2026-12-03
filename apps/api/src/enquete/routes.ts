@@ -37,6 +37,8 @@ export function registerEnqueteRoutes(app: Express, options: EnqueteOptions = {}
       ...(options.newId ? { newId: options.newId } : {}),
     });
   const limiter = options.limiter ?? createLimiter({ limit: 10, windowMs: 60_000 });
+  // The curl screen reads the same journal (apps/api/src/curl/routes.ts).
+  app.locals.enqueteStore = store;
 
   /** The enquête of :id, or a 404 (every exhibit without one). */
   const enqueteOf = (id: string): Enquete | null => {

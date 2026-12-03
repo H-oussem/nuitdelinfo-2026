@@ -52,6 +52,28 @@ export const ENQUETE_AIDE = {
     `Essayez dans un navigateur : ${title} → Pourquoi ce statut ?`,
 } as const;
 
+/** Data Detective, as a curl screen (`/expo/:id/enquete`). */
+export const ENQUETE_SCREEN = {
+  lead: 'Peut-on faire confiance à ce statut ? Voici les preuves, la règle et trois anomalies rejouées sur une copie des données.',
+  result: 'INDICE DE PREUVE :',
+  ruleHeading: 'LA RÈGLE',
+  sources: 'LES SOURCES (données réelles du musée)',
+  limits: 'LIMITES',
+  replay: 'Rejouer une anomalie (copie : les vraies données ne changent pas)',
+  initial: 'Initial (comptage naïf)',
+  corrected: (rule: number): string => `Après correction (règle ${rule})`,
+  proposed: 'Correction proposée :',
+  journal: (n: number): string =>
+    `JOURNAL DES DÉCISIONS (${n} dernières, conservées jusqu'au prochain redéploiement)`,
+  noDecision: "Aucune décision pour l'instant.",
+  choices: {
+    accept: 'Accepter la correction proposée',
+    leave: "Laisser l'anomalie à vérifier",
+  },
+  /** The footer line of /expo/:id and /aide that leads here. */
+  command: (title: string): string => `Essayez : ${title} → Pourquoi ce statut ?`,
+} as const;
+
 export const AIDE = {
   title: 'COMMANDES ET ASTUCES',
   tour: {

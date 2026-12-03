@@ -86,6 +86,7 @@ const screens: { name: string; path: string; status: number }[] = [
   { name: 'aide', path: '/aide', status: 200 },
   ...rooms.map((r) => ({ name: `salle ${r.id}`, path: `/salle/${r.id}`, status: 200 })),
   ...exhibits.map((e) => ({ name: `expo ${e.id}`, path: `/expo/${e.id}`, status: 200 })),
+  ...[...ENQUETES.keys()].map((id) => ({ name: `enquête ${id}`, path: `/expo/${id}/enquete`, status: 200 })),
   { name: '404 page', path: '/ce/chemin/nexiste/pas', status: 404 },
   { name: '404 room', path: '/salle/nexiste-pas', status: 404 },
   { name: '404 exhibit', path: '/expo/nexiste-pas', status: 404 },
