@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { fr } from '../i18n/fr';
+import { useTraversee } from '../traversee/TraverseeContext';
 import { useNetworkStatus } from '../traversee/useNetworkStatus';
 
 const STATE_ICONS = {
@@ -11,6 +12,7 @@ const STATE_ICONS = {
 
 export function NetworkBanner() {
   const { state, simulated } = useNetworkStatus();
+  const { state: traverseeState } = useTraversee();
   const swSupported = typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
   const [swActive, setSwActive] = useState(
     () => swSupported && navigator.serviceWorker.controller !== null,
@@ -58,6 +60,10 @@ export function NetworkBanner() {
         </span>
         <span className="network-banner__readiness">{readinessText}</span>
       </div>
+
+      {traverseeState.ambience === 'tunnel' ? (
+        <span className="tunnel-indicator">{fr.traversee.tunnelIndicator}</span>
+      ) : null}
 
       {needRefresh ? (
         <div role="status" aria-live="polite" className="update-toast">

@@ -1340,3 +1340,206 @@ img {
   padding: 0.35rem 0.9rem;
   font-size: 0.95rem;
 }
+
+/* ---------- La Traversée & Ambiences ---------- */
+
+.site-header,
+.network-bar,
+.site-main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-ambiance='jour'] {
+  --ink: #f4efe6;
+  --surface: #ffffff;
+  --surface-2: #ede5d8;
+  --line: #c9bba3;
+  --text: #1d1b18;
+  --muted: #4d463d;
+  --amber: #0b5c78;
+  --cyan: #0b5c78;
+  --documented: #1e6b3a;
+  --projected: #0b5c78;
+  --fictional: #6d3a8a;
+  --unverified: #8a4a12;
+}
+
+html[data-ambiance='jour'] body {
+  background: #f4efe6;
+}
+
+html[data-ambiance='jour'] a:hover {
+  color: #084459;
+}
+
+html[data-ambiance='jour'] .button--primary {
+  color: #ffffff;
+}
+
+html[data-ambiance='jour'] .button--primary:hover {
+  background: #084459;
+  color: #ffffff;
+}
+
+html[data-ambiance='tunnel'] {
+  --ink: #050505;
+  --surface: #121110;
+  --surface-2: #1c1916;
+  --line: #3a3226;
+  --text: #efe8d8;
+  --amber: #e8c486;
+}
+
+html[data-ambiance='tunnel'] body {
+  background: #050505;
+}
+
+html[data-ambiance='tunnel'] .hero__orbit,
+html[data-ambiance='tunnel'] .hero__dust {
+  display: none;
+}
+
+.tunnel-lamp {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  background: var(--amber);
+  pointer-events: none;
+}
+
+.tunnel-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    transparent 35%,
+    rgba(0, 0, 0, 0.72) 100%
+  );
+}
+
+.tunnel-indicator {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--amber);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--amber);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@keyframes traversee-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes traversee-pulse {
+  0%,
+  100% {
+    outline: 2px solid transparent;
+    outline-offset: 4px;
+  }
+  50% {
+    outline: 2px solid var(--amber);
+    outline-offset: 4px;
+  }
+}
+
+.site-main.is-shaking {
+  animation: traversee-shake 0.6s ease-in-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-main.is-shaking {
+    animation: traversee-pulse 0.8s ease-in-out 2;
+  }
+}
+
+.traversee-toast {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 45;
+  max-width: 28rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--amber);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.pause-dialog {
+  max-width: 30rem;
+  padding: 1.5rem;
+  border: 1px solid var(--amber);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.pause-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.traversee-progress__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.traversee-progress__label {
+  font-weight: 600;
+}
+
+.traversee-progress__time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.traversee-progress__bar {
+  width: 100%;
+  height: 0.75rem;
+  accent-color: var(--amber);
+}
+
+.traversee-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.traversee-log__item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.traversee-log__time {
+  color: var(--amber);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 3rem;
+}

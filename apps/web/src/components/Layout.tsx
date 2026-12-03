@@ -1,11 +1,20 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { fr } from '../i18n/fr';
-import { ephemeralPath, homePath, roomsPath, tourStartPath, verifierPath } from '../routes';
+import {
+  ephemeralPath,
+  homePath,
+  roomsPath,
+  tourStartPath,
+  traverseePath,
+  verifierPath,
+} from '../routes';
+import { useTraversee } from '../traversee/TraverseeContext';
 import { NetworkBanner } from './NetworkBanner';
 
 export function Layout() {
   const { pathname } = useLocation();
+  const { isShaking } = useTraversee();
   const mainRef = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
 
@@ -45,13 +54,21 @@ export function Layout() {
               <NavLink to={ephemeralPath}>{fr.nav.ephemeral}</NavLink>
             </li>
             <li>
+              <NavLink to={traverseePath}>{fr.nav.traversee}</NavLink>
+            </li>
+            <li>
               <NavLink to={verifierPath}>{fr.nav.verifier}</NavLink>
             </li>
           </ul>
         </nav>
       </header>
       <NetworkBanner />
-      <main id="contenu" ref={mainRef} tabIndex={-1} className="site-main">
+      <main
+        id="contenu"
+        ref={mainRef}
+        tabIndex={-1}
+        className={`site-main${isShaking ? ' is-shaking' : ''}`}
+      >
         <Outlet />
       </main>
       <footer className="site-footer">

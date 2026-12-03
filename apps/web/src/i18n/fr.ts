@@ -22,6 +22,7 @@ export const fr = {
     tour: 'Visite guidée',
     ephemeral: 'Exposition éphémère',
     verifier: 'Le Vérificateur',
+    traversee: 'La Traversée',
   },
   footer: {
     line: "Vos souvenirs du futur s'effacent. Le temps presse.",
@@ -39,6 +40,42 @@ export const fr = {
     unsupported: 'Mode hors ligne indisponible sur ce navigateur',
     updateAvailable: 'Une nouvelle version du musée est disponible',
     reload: 'Recharger',
+  },
+  traversee: {
+    title: 'La Traversée',
+    intro:
+      'Une famille traverse la Manche en Shuttle : 35 minutes sous la mer résumées en 3 minutes. Le tunnel est un passage dans le temps : même sans réseau, le musée reste ouvert.',
+    start: 'Lancer la traversée',
+    stop: 'Arrêter la traversée',
+    restart: 'Recommencer',
+    progressLabel: 'Progression de la traversée',
+    tunnelIndicator: '🌑 Mode tunnel',
+    logTitle: 'Journal de bord',
+    logEmpty: 'Aucun événement pour l’instant. Lancez la traversée pour commencer.',
+    summaryTitle: 'Traversée terminée',
+    summaryText:
+      'Vous êtes revenus en 2026. Ce que vous avez vu en 2046 dépend de ce que nous construirons dès aujourd’hui.',
+    quizLink: 'Jouer au quiz en famille',
+    pauseTitle: 'Pause en famille',
+    pauseClose: 'Fermer',
+    events: {
+      depart:
+        'La traversée commence : 35 minutes sous la Manche… et vingt ans de souvenirs.',
+      remous: '🌊 Remous ! Accrochez-vous : les souvenirs tanguent.',
+      tunnel:
+        '🌑 Entrée dans le tunnel. Les lumières baissent. Si le réseau disparaît, le musée continue.',
+      pause:
+        '🎲 Pause en famille ! Combien de souvenirs du futur avez-vous retenus ?',
+      controle: '🇬🇧 British border control. Le musée passe en anglais.',
+      retour: '🇫🇷 Retour côté français. Le musée reparle français.',
+      sortie:
+        'Sortie du tunnel. Vous revenez en 2026 : à vous de construire la suite.',
+    },
+  },
+  quiz: {
+    title: 'Quiz en famille',
+    intro: 'Bientôt disponible : le quiz des souvenirs du musée.',
+    back: 'Retour à La Traversée',
   },
   home: {
     title: 'Accueil',
