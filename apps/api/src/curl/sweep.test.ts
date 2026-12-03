@@ -1,6 +1,6 @@
 // Data-driven sweep: every room, exhibit and tour step, on two hosts, with and
 // without colour, and every command a screen prints, run exactly as printed.
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -251,5 +251,36 @@ describe('browsers', () => {
 describe('unknown ids are never exhibits', () => {
   it('has no exhibit named like the 404 probes', () => {
     expect(getExhibit('nexiste-pas')).toBeUndefined();
+  });
+});
+
+describe('the jury README', () => {
+  const readme = readFileSync(join(import.meta.dirname, '../../../../README.md'), 'utf-8');
+  const section = readme.split('## curl-moi ça')[1]?.split('\n## ')[0] ?? '';
+  const commands = section
+    .split('\n')
+    .filter((l) => l.startsWith('curl '))
+    .map((l) => l.split(/\s+#\s/)[0] ?? l);
+
+  it('has a section with commands', () => {
+    expect(commands.length).toBeGreaterThan(3);
+  });
+
+  it.each(sites)('runs every command as written ($host.length-character host)', async (site) => {
+    const registre = (await get(site, '/api/registre')).status === 200;
+    for (const line of commands) {
+      const { method, url, body } = parseCurl(line.replace('-sL --max-time 10', '-s'));
+      const path = new URL(url.replace('https://YOUR-URL', site.host)).pathname;
+      if (!registre && path === '/registre') continue;
+      const reply = await get(site, path, {
+        method,
+        headers: {
+          ...CURL,
+          ...(body === null ? {} : { 'Content-Type': 'application/x-www-form-urlencoded' }),
+        },
+        ...(body === null ? {} : { body }),
+      });
+      expect(reply.status, line).toBe(200);
+    }
   });
 });

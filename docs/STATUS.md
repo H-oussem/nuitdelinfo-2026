@@ -7,7 +7,15 @@ in `AGENTS.md`). Status: todo | in progress | blocked | done.
 | ------- | ----- | ------ | ------ | --------- | ----- |
 | Skeleton (API + web + deploy) | Houssem | main | done | Wait for the challenge subject | Deployed on Northflank |
 | Le Vérificateur (Info ou intox) | Houssem | `feat/verificateur` | in progress | Wire the 3 route lines + nav link after `feat/museum-ui` is merged, move `strings.ts` into `i18n/fr.ts` | MVP tasks 0a–6 done on the branch (135 tests, lint/typecheck/test/build green); extensions 7–12 not started; never pushed |
-| curl-moi ça + museum data | Hedil | `feat/curl` | in progress | Museum data + `/api/rooms`, `/api/exhibits`, `/api/tour`; then curl tasks 1–7 | Owns `apps/api/src/data.ts` and `apps/api/src/curl/**`; task 4 (Level 3) waits for the registre on `main` |
+| curl-moi ça + museum data | Hedil | `feat/curl` | in progress | Task 4 (Level 3) once the registre is on `main`; then deployed check (task 7) with Houssem | Museum data + `/api/rooms`, `/api/exhibits`, `/api/tour` done; curl tasks 1–3, 5, 6 done; PR open, do not merge before the registre and `PUBLIC_URL` on Northflank |
+
+## curl-moi ça: dependency check (task 1)
+
+- [ ] Deployed URL known and at most 45 characters (`https://` included). Asked of Houssem; not written in the repo yet.
+- [x] `data.ts` holds rooms, exhibits, labels and room blurbs (copied from `feat/museum-ui`).
+- [x] `getTour()`, `GET /api/tour`, `getRoomSummaries()` exist, with tests.
+- [ ] `MemoryClaimStore`, curl `POST /verifier` storing a claim, text `/registre`, `GET /api/registre`, browser `/registre` page: not on `main` yet (Vérificateur task 11).
+- [x] `POST /verifier` (verdict only), `GET /methode` exist on `main`.
 
 ## Shared contract changes
 

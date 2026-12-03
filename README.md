@@ -45,6 +45,34 @@ Test the deployed URL (plain text for curl, 10 s limit):
 curl.exe -sL --max-time 10 https://YOUR-URL
 ```
 
+## curl-moi ça : visiter le musée dans un terminal
+
+Sous Windows, utilisez `curl.exe`. Sous Windows, si les accents s'affichent
+mal : chcp 65001, ou utilisez Windows Terminal. Ajoutez `?nocolor=1` pour un
+texte sans couleurs. En production, la variable `PUBLIC_URL` (adresse https du
+site, sans chemin ni `/` final) est obligatoire : elle sert aux commandes
+affichées. Remplacez `YOUR-URL` par l'adresse déployée.
+
+```sh
+# Accueil : l'histoire, le plan, les commandes
+curl -sL --max-time 10 https://YOUR-URL
+
+# Parcours
+curl -s https://YOUR-URL/salles                  # le plan du musée
+curl -s https://YOUR-URL/salle/numerique         # un fil du temps 2006 → 2046
+curl -s https://YOUR-URL/expo/le-nuage           # une œuvre, puis suivez « Où ça mène → »
+curl -s https://YOUR-URL/visite                  # la visite guidée complète
+
+# Interaction : vérifier un souvenir, puis le retrouver au registre
+curl -s --data-urlencode "texte=Selon une étude publiée en 2023 par l'Université de Lyon, 40 % des étudiants utilisent une IA pour réviser." https://YOUR-URL/verifier
+curl -s https://YOUR-URL/registre                # il est là…
+# … et aussi sur https://YOUR-URL/registre dans un navigateur
+
+# Comment ça marche
+curl -s https://YOUR-URL/methode
+curl -s https://YOUR-URL/aide
+```
+
 ## Quality
 
 ```bash
