@@ -1,0 +1,138 @@
+import type { Origin, RoomId, Status } from '@app/shared';
+
+// All UI text lives here (French). English will be added later.
+
+const dateFormat = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+export const fr = {
+  lang: 'fr',
+  siteName: 'Le Musée des Mémoires du Futur',
+  siteShort: 'Mémoires du Futur',
+  skipToContent: 'Aller au contenu',
+  pageTitle: (title: string) => `${title} · Le Musée des Mémoires du Futur`,
+  nav: {
+    label: 'Navigation principale',
+    home: 'Accueil',
+    map: 'Plan du musée',
+    tour: 'Visite guidée',
+    ephemeral: 'Exposition éphémère',
+  },
+  footer: {
+    line: "Vos souvenirs du futur s'effacent. Le temps presse.",
+    credit: 'Nuit de l\'Info 2026',
+  },
+  home: {
+    title: 'Accueil',
+    story: [
+      "En tapant quelques mots dans le prompt d'une IA obscure, nous avons été envoyés vingt ans dans le futur.",
+      "Nous y avons vu les inventions, les découvertes et les innovations de 2046, puis nous sommes revenus en 2026.",
+      "Ce musée partage ce que nous avons vu, pour inspirer celles et ceux qui bâtiront ce futur dès aujourd'hui.",
+    ],
+    fading: "Vos souvenirs du futur s'effacent. Le temps presse.",
+    start: 'Commencer la visite',
+    mapHeading: 'Plan du musée',
+    mapIntro: 'Cinq salles, cinq fils du temps. Choisissez celui que vous voulez suivre.',
+    ephemeralKicker: 'Exposition éphémère',
+    ephemeralTitle: 'Les hasards heureux',
+    ephemeralText:
+      "Des découvertes que personne n'avait prévues. Elles ne resteront pas longtemps : les souvenirs s'effacent.",
+    ephemeralCta: "Entrer dans l'exposition",
+  },
+  rooms: {
+    title: 'Plan du musée',
+    intro:
+      "Chaque salle est un fil du temps : une œuvre vient d'une autre et mène à la suivante, de 2006 jusqu'à 2046.",
+    enter: 'Entrer dans la salle',
+    count: (n: number) => (n === 1 ? '1 œuvre' : `${n} œuvres`),
+    period: (from: number, to: number) => (from === to ? `${from}` : `${from} → ${to}`),
+    periodLabel: 'Période',
+    mapLabel: 'Liste des salles',
+  },
+  roomBlurb: {
+    sante: "Soigner, comprendre le vivant, réparer les corps et les esprits.",
+    climat: "Habiter la Terre sans l'épuiser : les gestes, les accords, les rêves.",
+    espace: "Lever les yeux, repartir, remonter la lumière jusqu'à ses origines.",
+    numerique: "Du nuage aux machines qui parlent, jusqu'à une mémoire que l'on partage.",
+    societe: "Vivre ensemble autrement : voisins, villes, communs et hasards heureux.",
+  } satisfies Record<RoomId, string>,
+  room: {
+    notFoundTitle: 'Salle introuvable',
+    timelineLabel: (room: string) => `Fil du temps, salle ${room}`,
+    todayLabel: "2026, aujourd'hui",
+    historyLegend: 'Avant 2026 : l\'histoire, nette et documentée.',
+    futureLegend: "Après 2026 : des souvenirs du futur, qui s'effacent peu à peu.",
+    startThread: 'Suivre le fil depuis le début',
+    nextRoom: (name: string) => `Salle suivante : ${name}`,
+    backToMap: 'Retour au plan du musée',
+    timelineScale: 'Échelle de temps de 2006 à 2046',
+    openExhibit: 'Voir l\'œuvre',
+  },
+  exhibit: {
+    year: 'Année',
+    room: (name: string) => `Salle ${name}`,
+    origin: 'Origine',
+    sources: 'Sources',
+    noSources: "Aucune source : ce souvenir du futur n'est pas encore documenté.",
+    sourceNewTab: '(s\'ouvre dans un nouvel onglet)',
+    witness: 'Témoignage',
+    witnessBy: (name: string) => `${name} raconte`,
+    transcript: 'Transcription',
+    audioFallback: "Votre navigateur ne peut pas lire cet enregistrement. Lisez la transcription.",
+    placeholderAlt: (title: string) => `Illustration à venir : ${title}`,
+    futureNote: "Un souvenir du futur : il s'estompe.",
+    previous: "← D'où ça vient",
+    next: 'Où ça mène →',
+    nextRoom: 'Salle suivante →',
+    startOfThread: 'Début du fil du temps',
+    endTour: 'Terminer la visite →',
+    nextRoomHint: (name: string) => `Salle ${name}`,
+    tourStep: (index: number, total: number) => `Étape ${index} / ${total} de la visite`,
+    tourProgress: 'Progression de la visite',
+    navLabel: 'Parcourir le fil du temps',
+    backToRoom: 'Voir toute la salle',
+  },
+  tourEnd: {
+    title: 'Fin de la visite',
+    text: [
+      "Vous avez suivi tous les fils du temps, du passé jusqu'en 2046.",
+      "Ce que nous avons vu s'efface déjà. Ce qui existera dépend de ce que vous construirez maintenant.",
+    ],
+    again: 'Recommencer la visite',
+    map: 'Revoir le plan du musée',
+  },
+  ephemeral: {
+    title: 'Les hasards heureux',
+    badge: 'Exposition temporaire',
+    notice: "Cette exposition ne reste pas : elle s'efface avec nos souvenirs.",
+    intro:
+      "Une découverte n'est pas toujours cherchée. Voici les œuvres nées d'une rencontre, d'une erreur, d'un détour.",
+    listLabel: 'Œuvres de l\'exposition',
+    empty: "Aucune œuvre pour l'instant.",
+  },
+  notFound: {
+    title: 'Page introuvable',
+    heading: 'Cette salle est vide',
+    text: "Ce souvenir s'est effacé, ou n'a jamais existé. Revenez sur vos pas.",
+    home: "Retour à l'accueil",
+    map: 'Voir le plan du musée',
+  },
+  status: {
+    documented: 'Documenté',
+    projected: 'Projeté',
+    fictional: 'Fiction',
+    unverified: 'Non vérifié',
+  } satisfies Record<Status, string>,
+  origins: {
+    'savant-fou': 'savant un peu fou',
+    'concours-lepine': 'concours Lépine',
+    collectif: 'collectif passionné',
+    equipe: 'équipe engagée',
+    'hasard-heureux': 'hasard heureux',
+  } satisfies Record<Origin, string>,
+  formatDate: (iso: string) => dateFormat.format(new Date(iso)),
+};
