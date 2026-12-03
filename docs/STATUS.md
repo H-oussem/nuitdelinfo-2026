@@ -6,7 +6,7 @@ in `AGENTS.md`). Status: todo | in progress | blocked | done.
 | Feature | Owner | Branch | Status | Next step | Notes |
 | ------- | ----- | ------ | ------ | --------- | ----- |
 | Skeleton (API + web + deploy) | Houssem | main | done | Wait for the challenge subject | Deployed on Northflank |
-| Le Vérificateur (Info ou intox) | Houssem | `feat/verificateur` | in progress | MVP task 4 (JSON API), then curl routes and web pages | Spec locked; tasks 0a–3 done; no extension (7–12) yet |
+| Le Vérificateur (Info ou intox) | Houssem | `feat/verificateur` | in progress | Wire the 3 route lines + nav link after `feat/museum-ui` is merged, move `strings.ts` into `i18n/fr.ts` | MVP tasks 0a–6 done on the branch (135 tests, lint/typecheck/test/build green); extensions 7–12 not started; never pushed |
 
 ## Shared contract changes
 
