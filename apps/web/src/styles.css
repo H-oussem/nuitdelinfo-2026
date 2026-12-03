@@ -19,7 +19,7 @@
 
   --radius: 0.75rem;
   --page: 72rem;
-  --fade-opacity: 0.78;
+  --fade-opacity: 0.72;
   --fade-blur: 2px;
 }
 
@@ -766,7 +766,10 @@ img {
 
   .timeline__ticks li {
     position: absolute;
+    z-index: 2;
     left: calc(var(--p) * 1%);
+    padding: 0 0.3rem;
+    background: #0b1020;
     transform: translateX(calc(var(--p) * -1%));
   }
 }
