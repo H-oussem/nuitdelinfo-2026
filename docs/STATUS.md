@@ -7,7 +7,7 @@ in `AGENTS.md`). Status: todo | in progress | blocked | done.
 | ------- | ----- | ------ | ------ | --------- | ----- |
 | Skeleton (API + web + deploy) | Houssem | main | done | Wait for the challenge subject | Deployed on Northflank |
 | Museum UI | Nour | feat/museum-ui | in progress | Verify SPA fallback, wire Vérificateur pages, open PR to main | Spec: `docs/specs/museum-ui.md`. Roman-futurist UI uses mock data (5 rooms, 9-step tour). Does not touch `apps/api`. |
-| La Traversée (Getlink) | Nour | feat/getlink | in progress | Run Phase 6 TODO-EN audit, then Gate B on the deployed URL | Quiz, demo controls, network simulation, dialog focus, reduced motion and day/tunnel contrast complete; local validations green. |
+| La Traversée (Getlink) | Nour | feat/getlink | in progress | Run Gate B on the deployed URL, then open the PR | Phases 3–4 complete; Phase 6 TODO-EN inventory done (130 markers in `en.ts`). Quiz, demo controls, offline behavior, dialog focus, reduced motion and day/tunnel contrast verified locally. |
 | Le Vérificateur (Info ou intox) | Houssem | `feat/verificateur` | in progress | Wire the 3 route lines + nav link after `feat/museum-ui` is merged, move `strings.ts` into `i18n/fr.ts` | MVP tasks 0a–6 done on the branch (135 tests, lint/typecheck/test/build green); extensions 7–12 not started; never pushed |
 
 ## Shared contract changes
