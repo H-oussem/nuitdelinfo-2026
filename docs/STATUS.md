@@ -25,6 +25,7 @@ module, `AGENTS.md`, CI config), newest first.
 
 | Date | Who | Change |
 | ---- | --- | ------ |
+| 2026-12-04 | Hedil | `apps/api/src/data.ts`: second source on `regard-webb` (NASA, `https://science.nasa.gov/mission/webb/`, kind « agence spatiale »). Nour adds the same entry to `apps/web/src/data/mockExhibits.ts` (wiring commit) |
 | 2026-12-04 | Hedil | `packages/shared/src/enquete.ts` (re-exported from `index.ts`): `EvidenceLevel`, `ScenarioId`, `DecisionChoice`, `EvidenceRow`, `EvidenceResult`, `EnqueteScenario`, `Enquete`, `EnqueteDecision`; no existing type changed. Routes to come: `GET /api/enquete/:id`, `GET /api/enquete/:id/decisions`, `POST /api/enquete/:id/decision` |
 | 2026-12-03 | Hedil | `apps/api/src/data.ts`: museum rooms, exhibits, `STATUS_LABELS`, `ORIGIN_LABELS`, `ROOM_BLURBS` (copied from `feat/museum-ui`) and `getRooms/getExhibits/getExhibit/getTour/getRoomSummaries/getEphemeral`; `apps/api/src/index.ts` registers `registerMuseumRoutes` |
 | 2026-12-03 | Hedil | `packages/shared`: added `TourEntry` (`id`, `room`, `year`) and `RoomSummary` (`Room` + `count`, `firstYear`, `lastYear`); no existing type changed. New routes: `GET /api/rooms`, `/api/exhibits`, `/api/exhibits/:id`, `/api/tour` |
