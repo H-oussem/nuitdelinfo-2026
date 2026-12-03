@@ -14,6 +14,7 @@ import {
   renderTimelineBar,
   renderVisite,
 } from './screens.js';
+import { STATUS_LABELS } from '../data.js';
 import { expoNav, tourPosition } from './tour.js';
 import { NATIONAL_SUBJECT_LINE, STORY_LINES } from './strings.js';
 import { HOST_SPEC, HOST_45, commandsOf, problems } from './testkit.js';
@@ -286,6 +287,85 @@ describe('renderSalles, renderVisite, renderAide', () => {
     const ctx = makeCtx(HOST_SPEC, true);
     for (const text of [renderAide(ctx, [], []), renderVisite(ctx, [], [], []), renderSalles(ctx, [])]) {
       expect(problems(text)).toEqual([]);
+    }
+  });
+});
+
+describe('palette (Level 4)', () => {
+  const colored = makeCtx(HOST_SPEC, true);
+  const ESC = String.fromCharCode(27);
+  const codes = (text: string): Set<string> =>
+    new Set(
+      text
+        .split(`${ESC}[`)
+        .slice(1)
+        .map((part) => part.split('m')[0] ?? ''),
+    );
+  const segments = (text: string, code: string): string[] =>
+    text
+      .split(`${ESC}[${code}m`)
+      .slice(1)
+      .map((part) => part.split(`${ESC}[0m`)[0] ?? '');
+
+  it('uses only the ANSI 16-colour codes of the palette, on every screen', () => {
+    const allowed = new Set(['0', '1', '1;33', '34', '90', '2;90', '32', '36', '35', '33', '31']);
+    const first = exhibits[0];
+    if (!first) throw new Error('none');
+    const screens = [
+      renderHome(colored, rooms),
+      renderSalles(colored, getRoomSummaries()),
+      renderVisite(colored, getTour(), rooms, exhibits),
+      renderAide(colored, rooms, getTour()),
+      renderNotFound(colored, 'room', rooms),
+      renderExpo(colored, first, roomOf(first), tourPosition(first.id), expoNav(first)),
+      ...rooms.map((r) =>
+        renderSalle(colored, r, exhibits.filter((e) => e.room === r.id), undefined),
+      ),
+    ];
+    for (const screen of screens) {
+      for (const code of codes(screen)) expect(allowed.has(code), code).toBe(true);
+    }
+  });
+
+  it('bolds the curl lines and nothing else on the home screen', () => {
+    const bold = segments(renderHome(colored, rooms), '1');
+    expect(bold.length).toBe(commandsOf(renderHome(colored, rooms)).length);
+    for (const s of bold) expect(s.startsWith('curl ')).toBe(true);
+  });
+
+  it('paints each status badge in its own colour, always with its text', () => {
+    const style = { documented: '32', projected: '36', fictional: '35', unverified: '33' } as const;
+    for (const [status, code] of Object.entries(style)) {
+      const e = exhibits.find((x) => x.status === status);
+      if (!e) continue;
+      const text = renderExpo(colored, e, roomOf(e), tourPosition(e.id), expoNav(e));
+      expect(segments(text, code).some((s) => s === `[ ${STATUS_LABELS[e.status]} ]`), status).toBe(true);
+    }
+  });
+
+  it('fades only the memories of the future, in grey', () => {
+    for (const e of exhibits) {
+      const text = renderExpo(colored, e, roomOf(e), tourPosition(e.id), expoNav(e));
+      expect(text.includes('\u001b[2;90m'), e.id).toBe(e.year > 2026);
+    }
+  });
+
+  it('draws the frames in blue and the titles in gold', () => {
+    const home = renderHome(colored, rooms);
+    expect(segments(home, '34').some((s) => s.includes('┌'))).toBe(true);
+    expect(segments(home, '1;33').some((s) => s.includes('LE MUSÉE DES MÉMOIRES DU FUTUR'))).toBe(true);
+  });
+
+  it('removes every ANSI code without colour, on every screen', () => {
+    const off = makeCtx(HOST_SPEC, false);
+    const first = exhibits[0];
+    if (!first) throw new Error('none');
+    for (const text of [
+      renderHome(off, rooms),
+      renderAide(off, rooms, getTour()),
+      renderExpo(off, first, roomOf(first), tourPosition(first.id), expoNav(first)),
+    ]) {
+      expect(text).not.toContain('\u001b');
     }
   });
 });
