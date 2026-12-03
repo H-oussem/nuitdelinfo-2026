@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useDocumentTitle } from '../components/useDocumentTitle';
-import { fr } from '../i18n/fr';
+import { useT } from '../i18n/LanguageContext';
 import { quizPath } from '../routes';
 import { CROSSING_DURATION_MS } from '../traversee/engine';
 import { useTraversee } from '../traversee/TraverseeContext';
@@ -14,7 +14,8 @@ function formatElapsed(ms: number): string {
 }
 
 export function TraverseePage() {
-  useDocumentTitle(fr.traversee.title);
+  const t = useT();
+  useDocumentTitle(t.traversee.title);
   const { state, now, start, stop, reset } = useTraversee();
 
   const elapsedMs =
@@ -26,32 +27,32 @@ export function TraverseePage() {
 
   return (
     <section className="section traversee-page">
-      <h1 className="page-title">{fr.traversee.title}</h1>
-      <p className="section__intro">{fr.traversee.intro}</p>
+      <h1 className="page-title">{t.traversee.title}</h1>
+      <p className="section__intro">{t.traversee.intro}</p>
 
       <div className="actions">
         {state.status === 'idle' ? (
           <button type="button" className="button button--primary" onClick={start}>
-            {fr.traversee.start}
+            {t.traversee.start}
           </button>
         ) : state.status === 'running' ? (
           <button type="button" className="button button--ghost" onClick={stop}>
-            {fr.traversee.stop}
+            {t.traversee.stop}
           </button>
         ) : (
           <button type="button" className="button button--primary" onClick={reset}>
-            {fr.traversee.restart}
+            {t.traversee.restart}
           </button>
         )}
         <Link to={quizPath} className="button button--ghost">
-          {fr.traversee.quizLink}
+          {t.traversee.quizLink}
         </Link>
       </div>
 
       <div className="panel">
         <div className="traversee-progress__header">
           <label htmlFor="traversee-progress" className="traversee-progress__label">
-            {fr.traversee.progressLabel}
+            {t.traversee.progressLabel}
           </label>
           <span className="traversee-progress__time">
             {formatElapsed(elapsedMs)} / 3:00
@@ -67,15 +68,15 @@ export function TraverseePage() {
 
       {state.status === 'finished' ? (
         <section className="panel">
-          <h2 className="panel__title">{fr.traversee.summaryTitle}</h2>
-          <p>{fr.traversee.summaryText}</p>
+          <h2 className="panel__title">{t.traversee.summaryTitle}</h2>
+          <p>{t.traversee.summaryText}</p>
         </section>
       ) : null}
 
       <section className="panel" aria-live="polite">
-        <h2 className="panel__title">{fr.traversee.logTitle}</h2>
+        <h2 className="panel__title">{t.traversee.logTitle}</h2>
         {state.fired.length === 0 ? (
-          <p className="panel__lead">{fr.traversee.logEmpty}</p>
+          <p className="panel__lead">{t.traversee.logEmpty}</p>
         ) : (
           <ul className="traversee-log">
             {state.fired.map((entry) => {
@@ -84,7 +85,7 @@ export function TraverseePage() {
               return (
                 <li key={`${entry.id}-${entry.at}`} className="traversee-log__item">
                   <span className="traversee-log__time">{formatElapsed(offsetMs)}</span>
-                  <span>{fr.traversee.events[entry.id]}</span>
+                  <span>{t.traversee.events[entry.id]}</span>
                 </li>
               );
             })}

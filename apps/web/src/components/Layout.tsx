@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { fr } from '../i18n/fr';
+import { useT } from '../i18n/LanguageContext';
 import {
   ephemeralPath,
   homePath,
@@ -15,6 +15,7 @@ import { NetworkBanner } from './NetworkBanner';
 export function Layout() {
   const { pathname } = useLocation();
   const { isShaking } = useTraversee();
+  const t = useT();
   const mainRef = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
 
@@ -30,34 +31,34 @@ export function Layout() {
   return (
     <>
       <a className="skip-link" href="#contenu">
-        {fr.skipToContent}
+        {t.skipToContent}
       </a>
       <header className="site-header">
         <Link to={homePath} className="site-header__brand">
           <span aria-hidden="true" className="site-header__mark" />
-          <span className="site-header__name">{fr.siteName}</span>
+          <span className="site-header__name">{t.siteName}</span>
         </Link>
-        <nav aria-label={fr.nav.label} className="site-nav">
+        <nav aria-label={t.nav.label} className="site-nav">
           <ul>
             <li>
               <NavLink to={homePath} end>
-                {fr.nav.home}
+                {t.nav.home}
               </NavLink>
             </li>
             <li>
-              <NavLink to={roomsPath}>{fr.nav.map}</NavLink>
+              <NavLink to={roomsPath}>{t.nav.map}</NavLink>
             </li>
             <li>
-              <Link to={tourStartPath()}>{fr.nav.tour}</Link>
+              <Link to={tourStartPath()}>{t.nav.tour}</Link>
             </li>
             <li>
-              <NavLink to={ephemeralPath}>{fr.nav.ephemeral}</NavLink>
+              <NavLink to={ephemeralPath}>{t.nav.ephemeral}</NavLink>
             </li>
             <li>
-              <NavLink to={traverseePath}>{fr.nav.traversee}</NavLink>
+              <NavLink to={traverseePath}>{t.nav.traversee}</NavLink>
             </li>
             <li>
-              <NavLink to={verifierPath}>{fr.nav.verifier}</NavLink>
+              <NavLink to={verifierPath}>{t.nav.verifier}</NavLink>
             </li>
           </ul>
         </nav>
@@ -72,8 +73,8 @@ export function Layout() {
         <Outlet />
       </main>
       <footer className="site-footer">
-        <p className="site-footer__line">{fr.footer.line}</p>
-        <p className="site-footer__credit">{fr.footer.credit}</p>
+        <p className="site-footer__line">{t.footer.line}</p>
+        <p className="site-footer__credit">{t.footer.credit}</p>
       </footer>
     </>
   );

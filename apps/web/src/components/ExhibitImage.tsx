@@ -1,8 +1,10 @@
 import type { Exhibit } from '@app/shared';
 import { isFutureMemory } from '../data/museum';
-import { fr } from '../i18n/fr';
+import { useLang, useT } from '../i18n/LanguageContext';
 
 export function ExhibitImage({ exhibit }: { exhibit: Exhibit }) {
+  const lang = useLang();
+  const t = useT();
   const fading = isFutureMemory(exhibit) ? ' is-future' : '';
   if (exhibit.image) {
     return (
@@ -20,7 +22,7 @@ export function ExhibitImage({ exhibit }: { exhibit: Exhibit }) {
       className={`exhibit-image exhibit-image--placeholder${fading}`}
       data-room={exhibit.room}
       role="img"
-      aria-label={fr.exhibit.placeholderAlt(exhibit.title.fr)}
+      aria-label={t.exhibit.placeholderAlt(exhibit.title[lang])}
     >
       <span aria-hidden="true">{exhibit.year}</span>
     </div>

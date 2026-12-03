@@ -1,4 +1,5 @@
 import type { Level, Mode, Origin, RoomId, Status } from '@app/shared';
+import type { Lang } from '../traversee/engine';
 
 // All UI text lives here (French). English will be added later.
 
@@ -10,7 +11,7 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', {
 });
 
 export const fr = {
-  lang: 'fr',
+  lang: 'fr' as Lang,
   siteName: 'Le Musée des Mémoires du Futur',
   siteShort: 'Mémoires du Futur',
   skipToContent: 'Aller au contenu',
@@ -105,6 +106,13 @@ export const fr = {
     periodLabel: 'Période',
     mapLabel: 'Liste des salles',
   },
+  roomNames: {
+    sante: 'Santé',
+    climat: 'Climat',
+    espace: 'Espace',
+    numerique: 'Numérique',
+    societe: 'Société',
+  } satisfies Record<RoomId, string>,
   roomBlurb: {
     sante: "Soigner, comprendre le vivant, réparer les corps et les esprits.",
     climat: "Habiter la Terre sans l'épuiser : les gestes, les accords, les rêves.",

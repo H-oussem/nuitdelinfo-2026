@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { fr } from '../i18n/fr';
+import { useT } from '../i18n/LanguageContext';
 import { useTraversee } from '../traversee/TraverseeContext';
 import { useNetworkStatus } from '../traversee/useNetworkStatus';
 
@@ -13,6 +13,7 @@ const STATE_ICONS = {
 export function NetworkBanner() {
   const { state, simulated } = useNetworkStatus();
   const { state: traverseeState } = useTraversee();
+  const t = useT();
   const swSupported = typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
   const [swActive, setSwActive] = useState(
     () => swSupported && navigator.serviceWorker.controller !== null,
@@ -36,12 +37,12 @@ export function NetworkBanner() {
   }, [swSupported]);
 
   const readinessText = !swSupported
-    ? fr.pwa.unsupported
+    ? t.pwa.unsupported
     : offlineReady || swActive
-      ? fr.pwa.ready
-      : fr.pwa.preparing;
+      ? t.pwa.ready
+      : t.pwa.preparing;
 
-  const statusText = `${fr.network[state]}${simulated ? fr.network.simulatedSuffix : ''}`;
+  const statusText = `${t.network[state]}${simulated ? t.network.simulatedSuffix : ''}`;
   const isCompact = state === 'online' && !simulated;
 
   return (
@@ -62,18 +63,18 @@ export function NetworkBanner() {
       </div>
 
       {traverseeState.ambience === 'tunnel' ? (
-        <span className="tunnel-indicator">{fr.traversee.tunnelIndicator}</span>
+        <span className="tunnel-indicator">{t.traversee.tunnelIndicator}</span>
       ) : null}
 
       {needRefresh ? (
         <div role="status" aria-live="polite" className="update-toast">
-          <span>{fr.pwa.updateAvailable}</span>
+          <span>{t.pwa.updateAvailable}</span>
           <button
             type="button"
             className="button button--primary update-toast__btn"
             onClick={() => void updateServiceWorker(true)}
           >
-            {fr.pwa.reload}
+            {t.pwa.reload}
           </button>
         </div>
       ) : null}

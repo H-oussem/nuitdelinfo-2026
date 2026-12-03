@@ -9,6 +9,7 @@ import {
 } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { en } from '../i18n/en';
 import { fr } from '../i18n/fr';
 import { quizPath } from '../routes';
 import {
@@ -114,6 +115,7 @@ export function TraverseeProvider({ children }: { children: ReactNode }) {
 
   const isShaking = state.shakingUntil !== null && now < state.shakingUntil;
   const latestEvent = state.fired[state.fired.length - 1] ?? null;
+  const t = state.lang === 'en' ? en : fr;
 
   return (
     <TraverseeContext.Provider
@@ -130,7 +132,7 @@ export function TraverseeProvider({ children }: { children: ReactNode }) {
 
       {latestEvent ? (
         <div role="status" aria-live="polite" className="traversee-toast">
-          {fr.traversee.events[latestEvent.id]}
+          {t.traversee.events[latestEvent.id]}
         </div>
       ) : null}
 
@@ -144,23 +146,23 @@ export function TraverseeProvider({ children }: { children: ReactNode }) {
         }}
       >
         <h2 id="pause-dialog-title" className="panel__title">
-          {fr.traversee.pauseTitle}
+          {t.traversee.pauseTitle}
         </h2>
-        <p>{fr.traversee.events.pause}</p>
+        <p>{t.traversee.events.pause}</p>
         <div className="actions">
           <Link
             to={quizPath}
             className="button button--primary"
             onClick={closePause}
           >
-            {fr.traversee.quizLink}
+            {t.traversee.quizLink}
           </Link>
           <button
             type="button"
             className="button button--ghost"
             onClick={closePause}
           >
-            {fr.traversee.pauseClose}
+            {t.traversee.pauseClose}
           </button>
         </div>
       </dialog>
