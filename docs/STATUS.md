@@ -16,6 +16,7 @@ module, `AGENTS.md`, CI config), newest first.
 
 | Date | Who | Change |
 | ---- | --- | ------ |
+| 2026-12-03 | Hedil | `apps/api/src/data.ts`: museum rooms, exhibits, `STATUS_LABELS`, `ORIGIN_LABELS`, `ROOM_BLURBS` (copied from `feat/museum-ui`) and `getRooms/getExhibits/getExhibit/getTour/getRoomSummaries/getEphemeral`; `apps/api/src/index.ts` registers `registerMuseumRoutes` |
 | 2026-12-03 | Hedil | `packages/shared`: added `TourEntry` (`id`, `room`, `year`) and `RoomSummary` (`Room` + `count`, `firstYear`, `lastYear`); no existing type changed. New routes: `GET /api/rooms`, `/api/exhibits`, `/api/exhibits/:id`, `/api/tour` |
 | 2026-12-03 | Houssem | `MethodInfo.thresholds` typed as `Thresholds` (was `unknown` in the spec snippet) |
 | 2026-12-03 | Houssem | `packages/shared/src/verificateur.ts` (re-exported from `index.ts`): `Mode`, `Level`, `AnalysisStatus`, `RuleCategory`, `RuleHit`, `Verdict`, `RuleDefinition`, `Thresholds`, `MethodInfo`, `AiClaim`, `AiAssistance`, `Analysis`, `RegistreEntry`, `DemoExample` |
