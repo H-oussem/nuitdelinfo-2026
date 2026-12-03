@@ -42,4 +42,27 @@ export const strings = {
   ruleFixedCount: (n: number): string =>
     `La règle n°${n} a corrigé le nombre de sites ; le statut ne change pas`,
   proposed: 'Correction proposée :',
+
+  decisionHeading: 'Votre décision',
+  decisionHint: 'Choisissez une anomalie ci-dessus pour enregistrer une décision.',
+  decisionFor: (title: string): string => `Pour l'anomalie : ${title}`,
+  choiceLegend: 'Votre choix',
+  choices: {
+    accept: 'Accepter la correction proposée (les données du musée ne changent pas)',
+    leave: "Laisser l'anomalie à vérifier",
+  },
+  reasonLabel: 'Votre raison (10 à 200 caractères)',
+  reasonCounter: (n: number): string => `${n} / 200 caractères`,
+  noPersonalData: "N'écrivez pas d'informations personnelles.",
+  save: 'Enregistrer la décision',
+  saving: 'Enregistrement…',
+  saved: 'Décision enregistrée dans le journal.',
+  saveNeedsNetwork: "L'enregistrement a besoin du réseau. Réessayez.",
+  saveFailed: "La décision n'a pas pu être enregistrée.",
+
+  journalHeading: 'Journal des décisions',
+  journalNote: "Décisions conservées jusqu'au prochain redéploiement.",
+  journalEmpty: "Aucune décision pour l'instant.",
+  journalNeedsNetwork: 'Le journal a besoin du réseau.',
+  journalLoading: 'Chargement du journal…',
 } as const;

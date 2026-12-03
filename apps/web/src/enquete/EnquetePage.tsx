@@ -1,15 +1,34 @@
 // /expo/:id/enquete: « Pourquoi ce statut ? ». The evidence, the rule and three
 // anomalies replayed on a copy of the data.
 import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import type { Enquete, EnqueteScenario, EvidenceRow, ScenarioId } from '@app/shared';
+import type {
+  DecisionChoice,
+  Enquete,
+  EnqueteDecision,
+  EnqueteScenario,
+  EvidenceRow,
+  ScenarioId,
+} from '@app/shared';
 import { useDocumentTitle } from '../components/useDocumentTitle';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { exhibitPath } from '../routes';
-import { NetworkError, fetchEnquete } from './api';
+import { ApiError, NetworkError, fetchDecisions, fetchEnquete, postDecision } from './api';
 import { hasEnquete } from './config';
 import { EvidenceLevelBadge } from './EvidenceLevelBadge';
-import { beforeArrow, isHttpLink, shortDate, statusChanged } from './format';
+import {
+  CHOICE_LABELS,
+  REASON_MAX,
+  beforeArrow,
+  isHttpLink,
+  journalSummary,
+  parisTime,
+  reasonOk,
+  shortDate,
+  statusChanged,
+  typedLength,
+} from './format';
 import { strings } from './strings';
 import './enquete.css';
 
@@ -27,6 +46,7 @@ function EnqueteView({ id }: { id: string }) {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState<ScenarioId | null>(null);
+  const [journal, setJournal] = useState<EnqueteDecision[] | 'loading' | 'error'>('loading');
   useDocumentTitle(load.kind === 'ready' ? strings.title(load.enquete.exhibit.title, load.enquete.exhibit.year) : strings.pageTitle);
 
   useEffect(() => {
@@ -40,6 +60,19 @@ function EnqueteView({ id }: { id: string }) {
           kind: 'error',
           message: error instanceof NetworkError ? strings.needsNetwork : strings.serverError,
         });
+      },
+    );
+    return () => controller.abort();
+  }, [id, attempt]);
+
+  // The journal is read from the server, so a reload shows it again.
+  useEffect(() => {
+    const controller = new AbortController();
+    setJournal('loading');
+    fetchDecisions(id, controller.signal).then(
+      (decisions) => setJournal(decisions),
+      () => {
+        if (!controller.signal.aborted) setJournal('error');
       },
     );
     return () => controller.abort();
@@ -142,6 +175,32 @@ function EnqueteView({ id }: { id: string }) {
         </ul>
         {scenario ? <ScenarioView scenario={scenario} /> : <p>{strings.replayHint}</p>}
       </section>
+
+      <section className="panel" aria-labelledby="enquete-decision">
+        <h2 id="enquete-decision" className="panel__title">
+          {strings.decisionHeading}
+        </h2>
+        {scenario ? (
+          <DecisionForm
+            key={scenario.id}
+            exhibitId={enquete.exhibit.id}
+            scenario={scenario}
+            onSaved={(decision) =>
+              setJournal((current) => (Array.isArray(current) ? [decision, ...current] : [decision]))
+            }
+          />
+        ) : (
+          <p>{strings.decisionHint}</p>
+        )}
+      </section>
+
+      <section className="panel" aria-labelledby="enquete-journal">
+        <h2 id="enquete-journal" className="panel__title">
+          {strings.journalHeading}
+        </h2>
+        <p className="enquete__journal-note">{strings.journalNote}</p>
+        <Journal journal={journal} scenarios={enquete.scenarios} />
+      </section>
     </article>
   );
 }
@@ -238,5 +297,124 @@ function EvidenceTable({ rows, caption }: { rows: EvidenceRow[]; caption: string
         </tbody>
       </table>
     </div>
+  );
+}
+
+function DecisionForm({
+  exhibitId,
+  scenario,
+  onSaved,
+}: {
+  exhibitId: string;
+  scenario: EnqueteScenario;
+  onSaved: (decision: EnqueteDecision) => void;
+}) {
+  const [choice, setChoice] = useState<DecisionChoice | null>(null);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const length = typedLength(reason);
+  const valid = choice !== null && reasonOk(reason);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!valid || busy) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      const decision = await postDecision(exhibitId, { scenario: scenario.id, choice, reason });
+      onSaved(decision);
+      setReason('');
+      setChoice(null);
+      setMessage({ kind: 'ok', text: strings.saved });
+    } catch (error) {
+      // The text stays in the form so nothing has to be typed again.
+      setMessage({
+        kind: 'error',
+        text:
+          error instanceof NetworkError
+            ? strings.saveNeedsNetwork
+            : error instanceof ApiError && error.message
+              ? error.message
+              : strings.saveFailed,
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="enquete-form" onSubmit={submit} noValidate>
+      <p className="enquete-form__for">{strings.decisionFor(scenario.title)}</p>
+      <fieldset className="enquete-form__choices">
+        <legend>{strings.choiceLegend}</legend>
+        {(['accept', 'leave'] as const).map((value) => (
+          <label key={value} className="enquete-form__choice">
+            <input
+              type="radio"
+              name={`choice-${scenario.id}`}
+              value={value}
+              checked={choice === value}
+              onChange={() => setChoice(value)}
+            />
+            <span>{strings.choices[value]}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      <label className="enquete-form__label" htmlFor={`reason-${scenario.id}`}>
+        {strings.reasonLabel}
+      </label>
+      <textarea
+        id={`reason-${scenario.id}`}
+        className="enquete-form__textarea"
+        rows={4}
+        value={reason}
+        onChange={(event) => setReason(event.target.value)}
+        aria-describedby={`reason-help-${scenario.id}`}
+        autoComplete="off"
+      />
+      <p id={`reason-help-${scenario.id}`} className="enquete-form__help">
+        <span className="enquete-form__warning">{strings.noPersonalData}</span>{' '}
+        <span className={length > REASON_MAX ? 'enquete-form__counter is-over' : 'enquete-form__counter'}>
+          {strings.reasonCounter(length)}
+        </span>
+      </p>
+
+      <button type="submit" className="button button--primary" disabled={!valid || busy}>
+        {busy ? strings.saving : strings.save}
+      </button>
+      <p className={`enquete-form__message${message?.kind === 'error' ? ' is-error' : ''}`} role="status" aria-live="polite">
+        {message?.text}
+      </p>
+    </form>
+  );
+}
+
+function Journal({
+  journal,
+  scenarios,
+}: {
+  journal: EnqueteDecision[] | 'loading' | 'error';
+  scenarios: EnqueteScenario[];
+}) {
+  if (journal === 'loading') return <p>{strings.journalLoading}</p>;
+  if (journal === 'error') return <p role="alert">{strings.journalNeedsNetwork}</p>;
+  if (journal.length === 0) return <p>{strings.journalEmpty}</p>;
+  const titleOf = (id: ScenarioId): string => scenarios.find((s) => s.id === id)?.title ?? id;
+  return (
+    <ol className="enquete-journal">
+      {journal.map((decision) => (
+        <li key={decision.id} className="enquete-journal__item">
+          <p className="enquete-journal__head">
+            <time dateTime={decision.at}>{parisTime(decision.at)}</time> · {titleOf(decision.scenario)} ·{' '}
+            {CHOICE_LABELS[decision.choice]}
+          </p>
+          {/* Plain text: React escapes it, whatever the visitor typed. */}
+          <p className="enquete-journal__reason">{decision.reason}</p>
+          <p className="enquete-journal__result">{journalSummary(decision)}</p>
+        </li>
+      ))}
+    </ol>
   );
 }
