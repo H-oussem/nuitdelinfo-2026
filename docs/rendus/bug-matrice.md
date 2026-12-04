@@ -1,5 +1,7 @@
 # Bug dans la matrice · Le Musée des Mémoires du Futur
 
+**Site :** https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run · **Équipe :** Localhost_Heroes_ESSTHS
+
 ## Présentation
 
 Le Musée des Mémoires du Futur est un musée en ligne des réalisations de l'humanité de 2006 à 2046. En tapant quelques mots dans le prompt d'une IA obscure, nous avons été envoyés vingt ans dans le futur, puis nous sommes revenus en 2026 : le musée partage ce que nous avons vu. Le visiteur suit des « fils du temps » du passé au futur, mais nos souvenirs de 2046 s'effacent, et ils ont aussi des failles.
@@ -11,7 +13,7 @@ Le musée contient **3 anomalies**, cachées dans l'interface. Chacune est un é
 | N° | Anomalie | Forme | Page |
 | -- | -------- | ----- | ---- |
 | 1 | Une date de trop | contradiction dans une information affichée | salle Numérique |
-| 2 | La sixième salle | incohérence visuelle | accueil et plan du musée |
+| 2 | La sixième salle | incohérence visuelle | plan du musée (`/salles`) |
 | 3 | Un message de l'après | dysfonctionnement de la réalité | La Traversée |
 
 ## Anomalie 1 · « Une date de trop »
@@ -31,7 +33,7 @@ Le musée contient **3 anomalies**, cachées dans l'interface. Chacune est un é
 
 ## Anomalie 2 · « La sixième salle »
 
-**Lieu exact.** Le plan du musée, sur `/` (section « Plan du musée ») et sur `/salles`. Après les cinq vraies salles (Santé, Climat, Espace, Numérique, Société), une sixième carte apparaît, juste sous la phrase « Cinq salles, cinq fils du temps. ».
+**Lieu exact.** La page « Plan du musée », `/salles` (lien « Plan du musée » de l'en-tête). Après les cinq vraies salles (Santé, Climat, Espace, Numérique, Société), une sixième carte apparaît, juste sous la phrase « Cinq salles, cinq fils du temps. ».
 
 **Texte affiché.**
 
