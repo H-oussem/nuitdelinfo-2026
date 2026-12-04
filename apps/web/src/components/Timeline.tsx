@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Exhibit } from '@app/shared';
 import { isFutureMemory, TIMELINE_END, TIMELINE_START, TODAY_YEAR } from '../data/museum';
-import { fr } from '../i18n/fr';
+import { useT } from '../i18n/LanguageContext';
 import { ExhibitCard } from './ExhibitCard';
 
 const TICKS = [2006, 2016, 2026, 2036, 2046];
@@ -16,6 +16,7 @@ const position = (year: number) => ({ '--p': percent(year) }) as CSSProperties;
  * (same markup). Exhibits must be sorted by year.
  */
 export function Timeline({ roomName, exhibits }: { roomName: string; exhibits: Exhibit[] }) {
+  const t = useT();
   const todayIndex = exhibits.findIndex((e) => e.year >= TODAY_YEAR);
   const todayAt = todayIndex === -1 ? exhibits.length : todayIndex;
 
@@ -33,7 +34,7 @@ export function Timeline({ roomName, exhibits }: { roomName: string; exhibits: E
 
   const today = (
     <li key="today" className="timeline__today" style={position(TODAY_YEAR)}>
-      <span className="timeline__today-label">{fr.room.todayLabel}</span>
+      <span className="timeline__today-label">{t.room.todayLabel}</span>
     </li>
   );
 
@@ -43,7 +44,7 @@ export function Timeline({ roomName, exhibits }: { roomName: string; exhibits: E
     <div className="timeline-wrap">
       <ol
         className="timeline"
-        aria-label={fr.room.timelineLabel(roomName)}
+        aria-label={t.room.timelineLabel(roomName)}
         style={{ '--today': percent(TODAY_YEAR) } as CSSProperties}
       >
         {items}
