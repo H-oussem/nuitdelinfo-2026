@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   classifyProbeResult,
   INITIAL_HYSTERESIS,
+  firstSample,
+  initialHysteresis,
   PROBE_TIMEOUT_MS,
   resolveNetworkDisplay,
   stepHysteresis,
@@ -72,5 +74,16 @@ describe('resolveNetworkDisplay', () => {
       state: 'slow',
       simulated: true,
     });
+  });
+});
+
+describe('page load', () => {
+  it('starts offline when the browser says so', () => {
+    expect(initialHysteresis(false).current).toBe('offline');
+    expect(initialHysteresis(true)).toEqual(INITIAL_HYSTERESIS);
+  });
+
+  it('applies the first probe directly', () => {
+    expect(firstSample('offline')).toEqual({ current: 'offline', pending: null, pendingCount: 0 });
   });
 });

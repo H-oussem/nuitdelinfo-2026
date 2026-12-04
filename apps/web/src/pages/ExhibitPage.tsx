@@ -21,6 +21,8 @@ export function ExhibitPage() {
   const future = isFutureMemory(exhibit);
   // At the end of a chain, the tour continues in the next room.
   const nextRoomExhibit = exhibit.next === null ? (step?.next ?? null) : null;
+  // At the start of a chain, the tour goes back to the previous room.
+  const previousRoomExhibit = exhibit.previous === null ? (step?.previous ?? null) : null;
 
   return (
     <article className={`exhibit${future ? ' exhibit--future' : ''}`} data-room={exhibit.room}>
@@ -120,6 +122,15 @@ export function ExhibitPage() {
         {exhibit.previous ? (
           <Link to={exhibitPath(exhibit.previous)} className="button exhibit-nav__previous" rel="prev">
             {t.exhibit.previous}
+          </Link>
+        ) : previousRoomExhibit ? (
+          <Link
+            to={exhibitPath(previousRoomExhibit.id)}
+            className="button exhibit-nav__previous"
+            rel="prev"
+          >
+            {t.exhibit.previousRoom}
+            <span className="button__hint">{t.exhibit.nextRoomHint(t.roomNames[previousRoomExhibit.room])}</span>
           </Link>
         ) : (
           <span className="exhibit-nav__end">{t.exhibit.startOfThread}</span>

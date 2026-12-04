@@ -144,7 +144,7 @@ export function Hero() {
 
       <div className="hero2__object">
         <Watch today={h.today} relics={h.relics} />
-        <Link to={tourStartPath()} className="ticket" aria-label={h.ticketLabel}>
+        <Link to={tourStartPath()} className="ticket">
           <div className="ticket__main">
             <div className="ticket__museum">{h.ticketMuseum}</div>
             <div className="ticket__admission">{h.ticketAdmission}</div>
@@ -156,6 +156,7 @@ export function Hero() {
               <span>{h.ticketValid}</span>
               <span className="ticket__number">N° MMXXVI·0412</span>
             </div>
+            <span className="sr-only"> · {h.ticketLabel}</span>
           </div>
           <div aria-hidden="true" className="ticket__perforation" />
           <div aria-hidden="true" className="ticket__stub">

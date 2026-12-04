@@ -105,7 +105,6 @@ export function EntrancePortal({ show }: { show: boolean }) {
                   ref={keyRef}
                   type="button"
                   className="portal__key-button"
-                  aria-label={t.keyLabel}
                   onClick={() => open(false)}
                 >
                   <span aria-hidden="true" className="portal__key">
@@ -116,10 +115,8 @@ export function EntrancePortal({ show }: { show: boolean }) {
                     <span className="portal__key-bit portal__key-bit--a" />
                     <span className="portal__key-bit portal__key-bit--b" />
                   </span>
-                  <span aria-hidden="true" className="portal__key-title">
-                    {t.keyTitle}
-                  </span>
-                  <span aria-hidden="true" className="portal__key-hint">
+                  <span className="portal__key-title">{t.keyTitle}</span>{' '}
+                  <span className="portal__key-hint">
                     {t.keyHint}
                   </span>
                 </button>
