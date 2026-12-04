@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import express, { type Express } from 'express';
-import { getContent } from './data.js';
-import { renderText } from './render-text.js';
+import { getContent, getRooms } from './data.js';
+import { renderHome } from './curl/screens.js';
+import { ctxFrom, wantsText } from './curl/routes.js';
 import { LogStore, errorHandler, requestLogger } from './logger.js';
 
 export interface AppOptions {
@@ -37,15 +38,14 @@ export function createApp(options: AppOptions = {}): Express {
   if (hasWeb) app.use(express.static(webDist, { index: false }));
 
   // Content negotiation: browsers (Accept: text/html) get the React app,
-  // curl and others (*/* or text/plain) get plain text from the same data.
+  // curl and others get the home screen as plain text (see curl/routes.ts).
   app.get('/', (req, res) => {
-    res.vary('Accept');
-    const type = req.accepts(['text/plain', 'text/html']);
-    if (type === 'text/html' && hasWeb) {
+    res.vary('Accept').vary('User-Agent');
+    if (!wantsText(req) && hasWeb) {
       res.sendFile('index.html', { root: webDist });
       return;
     }
-    res.type('text/plain; charset=utf-8').send(renderText(getContent()));
+    res.type('text/plain; charset=utf-8').send(renderHome(ctxFrom(req), getRooms()));
   });
 
   app.get('/api/content', (_req, res) => {

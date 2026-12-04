@@ -212,6 +212,12 @@ export const mockExhibits: Exhibit[] = [
         date: CONSULTED,
         kind: 'encyclopédie',
       },
+      {
+        label: 'James Webb Space Telescope (NASA)',
+        url: 'https://science.nasa.gov/mission/webb/',
+        date: CONSULTED,
+        kind: 'agence spatiale',
+      },
     ],
     witness: null,
     anomaly: null,

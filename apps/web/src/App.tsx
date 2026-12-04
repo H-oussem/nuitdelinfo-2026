@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import './matrice/matrice.css';
 import { CarnetPage } from './matrice/CarnetPage';
 import { Layout } from './components/Layout';
+import { EnquetePage } from './enquete/EnquetePage';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { EphemeralPage } from './pages/EphemeralPage';
 import { ExhibitPage } from './pages/ExhibitPage';
@@ -27,6 +28,7 @@ export function App() {
             <Route path="salles" element={<RoomsPage />} />
             <Route path="salle/:room" element={<RoomPage />} />
             <Route path="expo/:id" element={<ExhibitPage />} />
+            <Route path="expo/:id/enquete" element={<EnquetePage />} />
             <Route path="ephemere" element={<EphemeralPage />} />
             <Route path="visite/fin" element={<TourEndPage />} />
             <Route path="traversee" element={<TraverseePage />} />

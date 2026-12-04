@@ -100,22 +100,25 @@ tag.
 - Every line is ≤ 80 columns, with exactly two exceptions, both printed alone
   on their line and never cut, so they still work when copied:
   1. a bare source URL longer than 76 characters;
-  2. a complete `curl` command that cannot fit because of the host length.
-     With any realistic host this is the **interaction command**: the
-     shortest useful text (≥ 20 characters) plus `-d "texte=…"` and
-     `/verifier` leaves room for a host of only 29 characters. With the
-     40-character example host the line is 101 columns.
-- Every other command line must fit: the longest is the footer line
-  `  curl -s {site}/expo/interface-invisible` (10 + host + 25 characters).
+  2. **any complete `curl` command alone on its line** (the trimmed line
+     starts with `curl ` and contains `http://` or `https://`), GET or POST.
+     It is never cut or wrapped by us, so it still works when copied, and
+     the terminal wraps it on screen. The **interaction command** always
+     passes 80 (a host of only 29 characters already overflows); with a
+     longer host the GET commands do too: the footer line for
+     `interface-invisible` is 10 + host + 25 characters.
+- Everything that is not such a command (titles, labels, text, tables, `#`
+  labels) stays ≤ 80 columns on every host.
 
 ### Host length
 
 1. **First check the real deployed URL** (task 1). It is not written anywhere
    in the repo yet (the README still says `YOUR-URL`).
-2. Every GET command fits if the base URL is **45 characters or less**
-   (`https://` included).
-3. If it is longer: shorten the longest exhibit ids in `data.ts` (e.g.
-   `interface-invisible` → `interface`). No custom domain tonight.
+2. **Commands may exceed 80 columns** (exception 2): there is no limit on
+   the length of the base URL. The deployed host is 52 characters, and its
+   longest GET commands are 87 columns.
+3. Do **not** shorten exhibit ids in `data.ts`: the glitches and Data
+   Detective pin them.
 4. `/visite` prints its commands without the `│  ` indent when the host is
    over 42 characters (the indented form needs 13 + host + 25).
 
@@ -519,10 +522,13 @@ validation).
 No hard-coded exhibit ids, step counts or room counts: every test loops over
 `getRooms()`, `getExhibits()` and `getTour()`, so the real content can replace
 the mock without touching the tests. Every screen is tested **with and without
-colour**, with the 40-character example host and with a 45-character host.
+colour**, with the 40-character example host, a 45-character host and the real
+52-character deployed host (`https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run`).
 
 1. **80 columns**: every line has `string-width ≤ 80`, except the two allowed
-   exceptions (a bare URL line, or a full `curl … /verifier` POST line).
+   exceptions (a bare URL line, or a complete `curl …` command alone on its
+   line); with the 52-character host, every line that is not a command stays
+   ≤ 80.
    Covers every room, every exhibit, every tour step, the 404 screens,
    `/aide`, `/registre` with 3 entries, `/methode`, the Vérificateur demo
    verdicts.
@@ -611,7 +617,7 @@ Total ≈ 2 h 40 alone; about 2 h 10 if Nour takes the **(P)** renderers of
 tasks 3 and 5.
 
 1. **Dependency check** (15 min): read the real deployed URL and measure it
-   against the 45/42 limits (shorten ids in `data.ts` if needed); confirm on
+   (commands may exceed 80 columns; do not shorten ids); confirm on
    `main`: `data.ts` holds rooms, exhibits and labels; `getTour()` +
    `GET /api/tour` + `getRoomSummaries()` exist (add them if not, with tests);
    `MemoryClaimStore`, curl `POST /verifier` storing a claim, text
@@ -667,10 +673,11 @@ no-HTML and footer-command tests, `PUBLIC_URL` validation, the README section.
 
 ## Risks
 
-- **The interaction command cannot fit in 80 columns** with any realistic
-  host (exception 2). It is printed whole and pastes correctly, but the
-  terminal wraps it on screen; the jury's tie-break is readability at 80
-  columns.
+- **Commands cannot always fit in 80 columns** (exception 2): the
+  interaction command never does, and with the 52-character deployed host
+  neither do the longest GET commands. They are printed whole and paste
+  correctly, but the terminal wraps them on screen; the jury's tie-break is
+  readability at 80 columns, so everything else stays within 80.
 - **`PUBLIC_URL` missing in production stops the server.** Set it on
   Northflank before merging `feat/curl`, and check the deploy logs.
 - **Ambiguous-width characters** (box drawing, ●○■□) are narrow in Western

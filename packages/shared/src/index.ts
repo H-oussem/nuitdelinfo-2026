@@ -5,6 +5,9 @@
 // Le Vérificateur ("/verifier", "/methode", curl routes).
 export * from './verificateur.js';
 
+// Data Detective ("/expo/:id/enquete").
+export * from './enquete.js';
+
 export interface Section {
   id: string;
   heading: string;
@@ -52,6 +55,20 @@ export interface Room {
   id: RoomId;
   name: string;
   firstExhibit: string;
+}
+
+/** One step of the guided tour. GET /api/tour returns TourEntry[] in order. */
+export interface TourEntry {
+  id: string;
+  room: RoomId;
+  year: number;
+}
+
+/** A room with its period and size. Same shape as the web's RoomSummary. */
+export interface RoomSummary extends Room {
+  count: number;
+  firstYear: number;
+  lastYear: number;
 }
 
 /** One entry of GET /api/logs */

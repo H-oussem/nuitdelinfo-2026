@@ -183,6 +183,7 @@ export const fr = {
     sources: 'Sources',
     noSources: "Aucune source : ce souvenir du futur n'est pas encore documenté.",
     sourceNewTab: '(s\'ouvre dans un nouvel onglet)',
+    enqueteLink: 'Pourquoi ce statut ?',
     witness: 'Témoignage',
     witnessBy: (name: string) => `${name} raconte`,
     transcript: 'Transcription',

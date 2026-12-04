@@ -184,6 +184,7 @@ export const en: Messages = {
     sources: 'Sources',
     noSources: 'No source: this memory of the future is not documented yet.',
     sourceNewTab: '(opens in a new tab)',
+    enqueteLink: 'Why this status?',
     witness: 'Testimony',
     witnessBy: (name: string) => `${name} tells the story`,
     transcript: 'Transcript',

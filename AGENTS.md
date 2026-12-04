@@ -14,6 +14,8 @@ Vite frontend, Vitest (coverage with v8), ESLint 9 (flat config).
   ONE Node service, ONE URL.
   - `src/data.ts`: the single source of truth for content.
   - `src/render-text.ts`: plain-text renderer (80 columns), reads the same data.
+  - `src/curl/`: the terminal version of the site (`curl-moi ça`): ANSI kit,
+    text screens, negotiation (`wantsText`), `PUBLIC_URL` check.
   - `src/logger.ts`: request logger, in-memory error store, central error handler.
   - `src/app.ts`: `createApp()`: content negotiation on `/`, `/api/content`,
     `/api/logs`.

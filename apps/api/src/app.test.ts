@@ -6,8 +6,9 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Content, LogEntry } from '@app/shared';
 import { createApp } from './app.js';
-import { getContent } from './data.js';
-import { renderText } from './render-text.js';
+import { makeCtx } from './curl/ansi.js';
+import { renderHome } from './curl/screens.js';
+import { getContent, getRooms } from './data.js';
 
 const webDist = mkdtempSync(join(tmpdir(), 'web-dist-'));
 writeFileSync(join(webDist, 'index.html'), '<!doctype html><title>app</title><div id="root"></div>');
@@ -44,7 +45,7 @@ describe('content negotiation on /', () => {
   it('returns plain text to curl-like clients (Accept: */*)', async () => {
     const res = await fetch(`${base}/`, { headers: { Accept: '*/*' } });
     expect(res.headers.get('content-type')).toBe('text/plain; charset=utf-8');
-    expect(await res.text()).toBe(renderText(getContent()));
+    expect(await res.text()).toBe(renderHome(makeCtx(base), getRooms()));
   });
 
   it('returns plain text when no Accept header is sent', async () => {
