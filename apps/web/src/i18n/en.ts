@@ -144,6 +144,50 @@ export const en: Messages = {
     ephemeralText:
       'Discoveries no one planned. They will not stay long: memories fade.',
     ephemeralCta: 'Enter the exhibition',
+    tree: {
+      eyebrow: 'For the jury',
+      title: 'The tree of the 5 challenges',
+      introBefore: 'Each leaf is a Nuit de l’Info challenge. Follow the branch from ',
+      introMiddle: ' to ',
+      introAfter: ': the living leaf becomes parchment, index card, screen, then light.',
+      start: 'start here →',
+      end: '→ 2046',
+      leaves: [
+        {
+          tag: 'Info or intox?',
+          title: 'The Verifier',
+          text: 'Paste a memory from 2046: explainable rules measure how reliable it is.',
+          cta: 'Try it',
+        },
+        {
+          tag: 'Getlink',
+          title: 'The Crossing',
+          text: '35 minutes under the Channel, told in 3. The museum stays open offline.',
+          cta: 'Start',
+        },
+        {
+          tag: 'Data Detective',
+          title: 'Why this status?',
+          text: 'On a museum exhibit, replay the rules of evidence step by step.',
+          cta: 'Investigate',
+        },
+        {
+          tag: 'Bug in the matrix',
+          title: 'The anomalies of 2046',
+          text: 'Flaws are hiding in the museum. Find them all.',
+          cta: 'Open the notebook',
+        },
+        {
+          tag: 'curl me that',
+          title: 'The museum in plain text',
+          text: 'curl <site>: the whole museum can be visited from a terminal.',
+          cta: 'Copy the command',
+        },
+      ],
+      onceUpon: 'Once upon a time…',
+      copied: 'Command copied: paste it into a terminal.',
+      copyFailed: (command: string) => `Copy this command: ${command}`,
+    },
   },
   rooms: {
     title: 'Museum map',

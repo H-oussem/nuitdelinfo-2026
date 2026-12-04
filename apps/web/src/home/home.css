@@ -1,0 +1,378 @@
+/* Home sections of Nour's redesign. Values come from
+   design_handoff_musee_redesign/reference/template-markup.html. */
+
+.home-eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--amber);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.home-title {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-title);
+  font-size: clamp(2.1rem, 4.6vw, 3.2rem);
+  font-weight: 400;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.home-intro {
+  max-width: 44rem;
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+}
+
+.home-section {
+  padding: 0.5rem 0 5rem;
+}
+
+/* ---------- L'arbre des 5 défis ---------- */
+
+.tree {
+  padding: 0.5rem 0 5rem;
+  scroll-margin-top: 1rem;
+}
+
+.tree__past {
+  color: #0f7b63;
+}
+
+.tree__future {
+  color: #6b4bde;
+}
+
+.tree__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: 400px 56px 400px;
+  margin-top: 1.5rem;
+}
+
+.tree__branch {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.tree__branch::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #5b4a2e, #0f7b63 30%, #0f7b63 55%, #6b4bde 85%, rgba(107, 75, 222, 0.3));
+  box-shadow: 0 4px 10px -4px rgba(15, 26, 23, 0.4);
+}
+
+.tree__start,
+.tree__end {
+  position: absolute;
+  font-family: var(--font-hand);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.tree__start {
+  left: 0;
+  top: -6px;
+  transform: translateY(-100%);
+  color: #5b4a2e;
+}
+
+.tree__end {
+  right: 0;
+  bottom: -6px;
+  transform: translateY(100%);
+  color: #6b4bde;
+}
+
+.tree__status {
+  min-height: 1.6em;
+  margin: 1rem 0 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.leaf {
+  --leaf-edge: #0f7b63;
+  --leaf-fill: linear-gradient(160deg, #e6f2e4, #b7d9be);
+  --leaf-accent: #0f7b63;
+  --leaf-ink: #0f1a17;
+  --leaf-cta-ink: #ffffff;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: 400px;
+  animation: sway 6s ease-in-out -1s infinite alternate;
+  transform-origin: 50% 100%;
+}
+
+.leaf--1 { grid-column: 1 / span 2; grid-row: 1; }
+.leaf--2 { grid-column: 2 / span 2; grid-row: 3; }
+.leaf--3 { grid-column: 3 / span 2; grid-row: 1; }
+.leaf--4 { grid-column: 4 / span 2; grid-row: 3; }
+.leaf--5 { grid-column: 5 / span 2; grid-row: 1; }
+
+.leaf--2,
+.leaf--4 {
+  transform-origin: 50% 0;
+  animation-duration: 7s;
+  animation-delay: -2s;
+}
+
+.leaf--3 {
+  animation-duration: 8s;
+  animation-delay: -3s;
+}
+
+.leaf--2 {
+  --leaf-edge: #8a6a2e;
+  --leaf-fill: linear-gradient(160deg, #f7efd9, #e3d0a0);
+  --leaf-accent: #7a5a22;
+  --leaf-ink: #3e2e10;
+}
+
+.leaf--3 {
+  --leaf-edge: #9aa59d;
+  --leaf-fill: repeating-linear-gradient(180deg, transparent 0 21px, #dce3dd 21px 22px), #ffffff;
+  --leaf-accent: #4f5b55;
+  --leaf-cta: #0f1a17;
+}
+
+.leaf--4 {
+  --leaf-edge: #6b4bde;
+  --leaf-fill:
+    repeating-linear-gradient(90deg, rgba(107, 75, 222, 0.07) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(0deg, rgba(107, 75, 222, 0.07) 0 1px, transparent 1px 12px),
+    #f2effc;
+  --leaf-accent: #5b3fd0;
+  --leaf-ink: #1e1640;
+}
+
+.leaf--5 {
+  --leaf-edge: #7fd6be;
+  --leaf-fill: radial-gradient(ellipse at 50% 45%, #1b2b26, #0a1310 75%);
+  --leaf-accent: #7fd6be;
+  --leaf-ink: #e8f4ef;
+  --leaf-cta-ink: #0a1310;
+}
+
+.leaf__stem {
+  position: absolute;
+  left: 50%;
+  width: 3px;
+  height: 44px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--leaf-accent);
+}
+
+.leaf--1 .leaf__stem,
+.leaf--3 .leaf__stem,
+.leaf--5 .leaf__stem {
+  bottom: -34px;
+}
+
+.leaf--2 .leaf__stem,
+.leaf--4 .leaf__stem {
+  top: -34px;
+}
+
+.leaf__shape {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 220px;
+  height: 380px;
+  margin-left: -110px;
+  filter: drop-shadow(0 16px 16px rgba(15, 26, 23, 0.28));
+}
+
+.leaf--5 .leaf__shape {
+  filter: drop-shadow(0 0 18px rgba(127, 214, 190, 0.45));
+}
+
+.leaf__edge,
+.leaf__fill {
+  position: absolute;
+  inset: 0;
+}
+
+.leaf__edge {
+  background: var(--leaf-edge);
+  clip-path: path('M110 0 C250 80, 265 290, 110 380 C-45 290, -30 80, 110 0 Z');
+}
+
+.leaf__fill {
+  background: var(--leaf-fill);
+  clip-path: path('M110 5 C245 83, 259 289, 110 374 C-39 289, -25 83, 110 5 Z');
+}
+
+.leaf__vein {
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  bottom: 24px;
+  width: 1px;
+  background: var(--leaf-accent);
+  opacity: 0.22;
+}
+
+.leaf__glitch {
+  position: absolute;
+  height: 5px;
+  opacity: 0.35;
+  animation: glitch 2.6s steps(2) infinite;
+}
+
+.leaf__glitch--a {
+  left: 38%;
+  right: 36%;
+  top: 9%;
+  background: #6b4bde;
+}
+
+.leaf__glitch--b {
+  left: 40%;
+  right: 38%;
+  top: 89%;
+  height: 4px;
+  background: #0f7b63;
+  animation-duration: 3.2s;
+  animation-delay: -1s;
+}
+
+.leaf__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 160px;
+  align-self: center;
+  color: var(--leaf-ink);
+  text-align: center;
+}
+
+.leaf__num {
+  color: var(--leaf-accent);
+  font-family: var(--font-title);
+  font-size: 18px;
+}
+
+.leaf__tag {
+  color: var(--leaf-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.leaf__title {
+  margin: 2px 0 0;
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.12;
+}
+
+.leaf__hand {
+  color: var(--leaf-accent);
+  font-family: var(--font-hand);
+  font-size: 19px;
+  line-height: 1;
+}
+
+.leaf__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.leaf--5 .leaf__text {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+}
+
+.leaf__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--leaf-cta, var(--leaf-accent));
+  color: var(--leaf-cta-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.leaf__cta:hover,
+.leaf__cta:focus-visible {
+  color: var(--leaf-cta-ink);
+  filter: brightness(1.12);
+}
+
+.leaf__cta:focus-visible {
+  outline: 3px solid var(--leaf-accent);
+  outline-offset: 3px;
+}
+
+/* Below 900 px the branch would squeeze the leaves: stack them instead. */
+@media (max-width: 56rem) {
+  .tree__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 1rem;
+  }
+
+  .tree__branch {
+    display: none;
+  }
+
+  .leaf--1,
+  .leaf--2,
+  .leaf--3,
+  .leaf--4,
+  .leaf--5 {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .leaf__stem {
+    display: none;
+  }
+}
+
+@keyframes sway {
+  from { transform: rotate(-1.2deg); }
+  to { transform: rotate(1.2deg); }
+}
+
+@keyframes glitch {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(8px); }
+  100% { transform: translateX(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf,
+  .leaf__glitch {
+    animation: none;
+  }
+}

@@ -143,6 +143,50 @@ export const fr = {
     ephemeralText:
       "Des découvertes que personne n'avait prévues. Elles ne resteront pas longtemps : les souvenirs s'effacent.",
     ephemeralCta: "Entrer dans l'exposition",
+    tree: {
+      eyebrow: 'Pour le jury',
+      title: "L'arbre des 5 défis",
+      introBefore: "Chaque feuille est un défi de la Nuit de l'Info. Suivez la branche de ",
+      introMiddle: ' à ',
+      introAfter: ' : la feuille vivante devient parchemin, fiche, écran, puis lumière.',
+      start: 'commencez ici →',
+      end: '→ 2046',
+      leaves: [
+        {
+          tag: 'Info ou intox ?',
+          title: 'Le Vérificateur',
+          text: 'Collez un souvenir de 2046 : des règles explicables mesurent sa fiabilité.',
+          cta: 'Tester',
+        },
+        {
+          tag: 'Getlink',
+          title: 'La Traversée',
+          text: '35 minutes sous la Manche, racontées en 3. Le musée reste ouvert hors ligne.',
+          cta: 'Lancer',
+        },
+        {
+          tag: 'Data Detective',
+          title: 'Pourquoi ce statut ?',
+          text: 'Sur une œuvre du musée, on rejoue les règles de preuve, pas à pas.',
+          cta: 'Enquêter',
+        },
+        {
+          tag: 'Bug dans la matrice',
+          title: 'Les anomalies de 2046',
+          text: 'Des failles se cachent dans le musée. Trouvez-les toutes.',
+          cta: 'Ouvrir le carnet',
+        },
+        {
+          tag: 'curl-moi ça',
+          title: 'Le musée en texte brut',
+          text: 'curl <site> : tout le musée se visite depuis un terminal.',
+          cta: 'Copier la commande',
+        },
+      ],
+      onceUpon: 'Il était une fois…',
+      copied: 'Commande copiée : collez-la dans un terminal.',
+      copyFailed: (command: string) => `Copiez cette commande : ${command}`,
+    },
   },
   rooms: {
     title: 'Plan du musée',

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { RoomList } from '../components/RoomList';
 import { useDocumentTitle } from '../components/useDocumentTitle';
+import { ChallengeTree } from '../home/ChallengeTree';
 import { useT } from '../i18n/LanguageContext';
 import { ephemeralPath, tourStartPath } from '../routes';
 
@@ -40,6 +41,9 @@ export function HomePage() {
         <p className="section__intro">{t.home.mapIntro}</p>
         <RoomList headingLevel={3} />
       </section>
+
+      <div aria-hidden="true" className="dentil dentil--section" />
+      <ChallengeTree />
 
       <section className="banner" aria-labelledby="titre-ephemere">
         <p className="banner__kicker">{t.home.ephemeralKicker}</p>
