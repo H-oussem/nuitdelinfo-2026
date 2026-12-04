@@ -178,6 +178,31 @@ export const fr = {
       futureRole: "Futur · souvenir qui s'efface",
       futureAlt: "La Victoire de Samothrace en aluminium brossé, telle qu'on l'imagine en 2046.",
     },
+    read: {
+      eyebrow: 'Comment lire une œuvre',
+      title: 'Trois temps, trois états visuels',
+      intro:
+        "Dans chaque salle, le temps se lit à l'œil : ce qui est net est arrivé, ce qui est pâle est un souvenir du futur. Rien n'est jamais caché, seulement estompé.",
+      states: [
+        { period: 'Passé · 2006 → 2025', word: 'Net', text: "L'histoire, sourcée et documentée." },
+        { period: 'Présent · 2026', word: "Aujourd'hui", text: 'Le point de départ de tous les fils.' },
+        { period: 'Futur · 2027 → 2046', word: 'Estompé', text: 'Un souvenir du futur : pâle, mais toujours lisible.' },
+      ],
+      threadTitle: 'Un fil, pas une liste',
+      threadText:
+        "Chaque œuvre porte deux boutons : « D'où ça vient » et « Où ça mène ». On suit une invention de 2006 à 2046 comme une visite guidée.",
+      honestyTitle: 'Honnêteté radicale',
+      honestyText:
+        'Chaque œuvre affiche son statut, ses sources et son origine : savant un peu fou, concours Lépine, hasard heureux. Aucune fausse certitude sur le futur.',
+      stampsTitle: 'Les cachets du musée',
+      stampsIntro: "Chaque œuvre porte un cachet. Il dit honnêtement d'où vient ce que vous lisez.",
+      stamps: {
+        documented: 'Arrivé et sourcé : vous pouvez le vérifier.',
+        projected: 'Une suite plausible de ce qui existe déjà.',
+        fictional: "Un rêve assumé, pour ouvrir l'imagination.",
+        unverified: 'Rapporté de 2046, sans preuve pour l’instant.',
+      },
+    },
     tree: {
       eyebrow: 'Pour le jury',
       title: "L'arbre des 5 défis",

@@ -179,6 +179,31 @@ export const en: Messages = {
       futureRole: 'Future · a fading memory',
       futureAlt: 'The Winged Victory of Samothrace in brushed aluminium, as imagined in 2046.',
     },
+    read: {
+      eyebrow: 'How to read an exhibit',
+      title: 'Three times, three looks',
+      intro:
+        'In each room, time can be read at a glance: what is sharp has happened, what is pale is a memory of the future. Nothing is ever hidden, only faded.',
+      states: [
+        { period: 'Past · 2006 → 2025', word: 'Sharp', text: 'History, sourced and documented.' },
+        { period: 'Present · 2026', word: 'Today', text: 'Where every thread starts.' },
+        { period: 'Future · 2027 → 2046', word: 'Faded', text: 'A memory of the future: pale, but always readable.' },
+      ],
+      threadTitle: 'A thread, not a list',
+      threadText:
+        'Each exhibit has two buttons: « Where it comes from » and « Where it leads ». You follow an invention from 2006 to 2046 like a guided tour.',
+      honestyTitle: 'Radical honesty',
+      honestyText:
+        'Each exhibit shows its status, its sources and its origin: slightly mad scientist, Lépine contest, happy accident. No false certainty about the future.',
+      stampsTitle: 'The museum stamps',
+      stampsIntro: 'Each exhibit carries a stamp. It says honestly where what you read comes from.',
+      stamps: {
+        documented: 'It happened and it is sourced: you can check it.',
+        projected: 'A plausible next step of what already exists.',
+        fictional: 'An open dream, to widen the imagination.',
+        unverified: 'Brought back from 2046, with no proof yet.',
+      },
+    },
     tree: {
       eyebrow: 'For the jury',
       title: 'The tree of the 5 challenges',

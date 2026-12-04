@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useDocumentTitle } from '../components/useDocumentTitle';
 import { ChallengeTree } from '../home/ChallengeTree';
 import { Hero } from '../home/Hero';
+import { HowToRead } from '../home/HowToRead';
 import { Temple } from '../home/Temple';
 import { useT } from '../i18n/LanguageContext';
 import { ephemeralPath } from '../routes';
@@ -16,6 +17,8 @@ export function HomePage() {
 
       <Temple />
 
+      <div aria-hidden="true" className="dentil dentil--section" />
+      <HowToRead />
       <div aria-hidden="true" className="dentil dentil--section" />
       <ChallengeTree />
 
