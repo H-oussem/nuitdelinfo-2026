@@ -8,6 +8,7 @@ import type {
   Status,
 } from '@app/shared';
 import type { fr } from './fr';
+import type { GlitchId } from '../matrice/glitches';
 
 export type Messages = typeof fr;
 
@@ -148,6 +149,7 @@ export const en: Messages = {
     period: (from: number, to: number) => (from === to ? `${from}` : `${from} → ${to}`),
     periodLabel: 'Period',
     mapLabel: 'List of rooms',
+    mapCount: 'Five rooms, five threads of time.',
   },
   roomNames: {
     sante: 'Health',
@@ -340,6 +342,92 @@ export const en: Messages = {
         opinion: 'opinion',
       } satisfies Record<AiClaim['kind'], string>,
     },
+  },
+  matrice: {
+    footer: {
+      report: 'Report an anomaly',
+      notebook: (n: number, total: number) => `Investigation notebook · ${n} / ${total}`,
+    },
+    dialog: {
+      title: 'What did you notice on this page?',
+      legend: 'What you noticed',
+      nothingOption: 'Nothing specific for now',
+      submit: 'Report',
+      close: 'Close',
+      chooseOne: 'Choose an option.',
+      foundTitle: 'Anomaly found!',
+      fragmentLabel: 'Fragment of the message',
+      nothing: 'Nothing odd here… for now. Look again.',
+      again: 'Report something else',
+      allFound: 'You have found all the anomalies.',
+      toNotebook: 'See the investigation notebook',
+      colon: ': ',
+    },
+    carnet: {
+      title: 'Investigation notebook',
+      intro:
+        'The memories brought back from 2046 have faults. Anomalies hide in the museum. Find them, then report them from the page where they appear.',
+      progress: (n: number, total: number) => `${n} / ${total} anomalies found`,
+      messageTitle: 'The message from 2046',
+      complete: 'It is yours to write.',
+      listLabel: 'The anomalies',
+      unfound: (k: number) => `Anomaly no. ${k} · To find`,
+      found: (name: string) => `✓ Found · ${name}`,
+      where: 'Where',
+      reset: 'Erase my notebook',
+      resetTitle: 'Erase the notebook?',
+      resetText: 'Your found anomalies will be forgotten on this device.',
+      resetConfirm: 'Yes, erase',
+      resetCancel: 'No, keep',
+    },
+    stamp: 'Room archives sealed on 4 December 2047.',
+    closedRoom: {
+      title: 'Oblivion',
+      blurb: 'Where fading memories go.',
+      meta: 'Unknown period · Room closed',
+    },
+    signalLine: {
+      time: '3:07',
+      text: '📡 Message received: “Keep the lights on.”',
+    },
+    recorded: (date: string) => `Testimony recorded on ${date}.`,
+    fragments: {
+      futur: 'The future',
+      nestPas: 'is not',
+      futurNestPas: 'The future is not',
+      encore: 'yet',
+      ecrit: 'written.',
+    },
+    glitches: {
+      'archives-2047': {
+        name: 'One date too many',
+        where: 'Digital room, under the timeline',
+        clue: 'One room seems to have been closed too late.',
+        explanation:
+          'The museum stops in 2046, and we came back in 2026. Yet the Digital room’s archives were sealed in 2047: someone kept writing our memories after we left.',
+      },
+      'temoin-2019': {
+        name: 'A witness too early',
+        where: 'Exhibit “The interface that vanishes”, Testimony panel',
+        clue: 'A voice from the future spoke… before it existed.',
+        explanation:
+          'This testimony was recorded in 2019. But the exhibit it describes dates from 2034, and the repairer was met in 2046. The eras are mixing: a voice from the future slipped into the past.',
+      },
+      'salle-oubli': {
+        name: 'The sixth room',
+        where: 'Museum map, on the home page and on the map page',
+        clue: 'The map and the words seem to tell two different stories.',
+        explanation:
+          'The museum announces five rooms, but the map shows six. The sixth, “Oblivion”, holds the memories of the future that fade away. It is not built yet: as long as you remember, it stays closed.',
+      },
+      'signal-307': {
+        name: 'A message from later',
+        where: 'The Crossing, in the logbook, after entering the tunnel',
+        clue: 'During the crossing, one log line arrives too early.',
+        explanation:
+          'The crossing lasts 3:00. This message is dated 3:07, and it arrives during the crossing, long before the end. In the tunnel, the passage through time opens a little: a message from later arrived early.',
+      },
+    } satisfies Record<GlitchId, { name: string; where: string; clue: string; explanation: string }>,
   },
   status: {
     documented: 'Documented',

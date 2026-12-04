@@ -9,6 +9,7 @@ export const methodePath = '/methode';
 export const traverseePath = '/traversee';
 export const quizPath = '/traversee/quiz';
 export const registrePath = '/registre';
+export const carnetPath = '/carnet';
 export const roomPath = (id: string) => `/salle/${id}`;
 export const exhibitPath = (id: string) => `/expo/${id}`;
 

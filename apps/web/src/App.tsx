@@ -1,4 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
+import './matrice/matrice.css';
+import { CarnetPage } from './matrice/CarnetPage';
 import { Layout } from './components/Layout';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { EphemeralPage } from './pages/EphemeralPage';
@@ -32,6 +34,7 @@ export function App() {
             <Route path="verifier" element={<VerifierPage />} />
             <Route path="methode" element={<MethodePage />} />
             <Route path="registre" element={<RegistrePage />} />
+            <Route path="carnet" element={<CarnetPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>

@@ -28,6 +28,13 @@ export function RoomList({ headingLevel }: { headingLevel: 2 | 3 }) {
             </p>
           </li>
         ))}
+      <li className="room-card room-card--closed">
+        <Heading className="room-card__title">{t.matrice.closedRoom.title}</Heading>
+        <p className="room-card__blurb">{t.matrice.closedRoom.blurb}</p>
+        <p className="room-card__meta">
+          <span>{t.matrice.closedRoom.meta}</span>
+        </p>
+      </li>
     </ul>
   );
 }

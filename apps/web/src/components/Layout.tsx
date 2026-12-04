@@ -10,6 +10,7 @@ import {
   verifierPath,
 } from '../routes';
 import { useTraversee } from '../traversee/TraverseeContext';
+import { CarnetFooter } from '../matrice/CarnetDialog';
 import { NetworkBanner } from './NetworkBanner';
 
 export function Layout() {
@@ -75,6 +76,7 @@ export function Layout() {
       <footer className="site-footer">
         <p className="site-footer__line">{t.footer.line}</p>
         <p className="site-footer__credit">{t.footer.credit}</p>
+        <CarnetFooter />
       </footer>
     </>
   );

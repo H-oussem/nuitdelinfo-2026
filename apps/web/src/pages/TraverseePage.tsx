@@ -1,6 +1,8 @@
+import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { useDocumentTitle } from '../components/useDocumentTitle';
 import { useT } from '../i18n/LanguageContext';
+import { CROSSING_SPEED } from '../matrice/glitches';
 import { quizPath } from '../routes';
 import { CROSSING_DURATION_MS } from '../traversee/engine';
 import type { EventId } from '../traversee/engine';
@@ -152,12 +154,7 @@ export function TraverseePage() {
             {state.fired.map((entry) => {
               const offsetMs =
                 state.startedAt !== null ? Math.max(0, entry.at - state.startedAt) : 0;
-              return (
-                <li key={`${entry.id}-${entry.at}`} className="traversee-log__item">
-                  <span className="traversee-log__time">{formatElapsed(offsetMs)}</span>
-                  <span>{t.traversee.events[entry.id]}</span>
-                </li>
-              );
+return (                <Fragment key={`${entry.id}-${entry.at}`}>                  <li className="traversee-log__item">                    <span className="traversee-log__time">{formatElapsed(offsetMs)}</span>                    <span>{t.traversee.events[entry.id]}</span>                  </li>                  {entry.id === 'tunnel' && CROSSING_SPEED === 'demo' ? (                    <li className="traversee-log__item">                      <span className="traversee-log__time">{t.matrice.signalLine.time}</span>                      <span>{t.matrice.signalLine.text}</span>                    </li>                  ) : null}                </Fragment>              );
             })}
           </ul>
         )}
