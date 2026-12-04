@@ -18,6 +18,19 @@ export const INITIAL_HYSTERESIS: HysteresisState = {
   pendingCount: 0,
 };
 
+/**
+ * State on page load: trust the browser's offline flag at once, so an offline
+ * reload never shows « Connecté » while the first probe runs.
+ */
+export function initialHysteresis(onLine: boolean): HysteresisState {
+  return onLine ? INITIAL_HYSTERESIS : { current: 'offline', pending: null, pendingCount: 0 };
+}
+
+/** The first probe after load sets the state directly (no hysteresis yet). */
+export function firstSample(sample: NetworkState): HysteresisState {
+  return { current: sample, pending: null, pendingCount: 0 };
+}
+
 /** Classify a single /health probe by success and response duration. */
 export function classifyProbeResult(ok: boolean, durationMs: number): NetworkState {
   if (!ok) return 'offline';

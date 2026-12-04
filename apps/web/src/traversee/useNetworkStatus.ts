@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   classifyProbeResult,
   CONFIRM_DELAY_MS,
-  INITIAL_HYSTERESIS,
+  firstSample,
+  initialHysteresis,
   PROBE_INTERVAL_MS,
   PROBE_TIMEOUT_MS,
   resolveNetworkDisplay,
@@ -37,15 +38,23 @@ export function useNetworkStatus(simulation: NetworkSimulation = null): {
   state: NetworkState;
   simulated: boolean;
 } {
-  const [hysteresis, setHysteresis] = useState<HysteresisState>(INITIAL_HYSTERESIS);
+  const [hysteresis, setHysteresis] = useState<HysteresisState>(() =>
+    initialHysteresis(typeof navigator === 'undefined' ? true : navigator.onLine !== false),
+  );
   const confirmTimerRef = useRef<number | null>(null);
   const probingRef = useRef(false);
+  const firstProbeRef = useRef(true);
 
   const probe = useCallback(async () => {
     if (probingRef.current) return;
     probingRef.current = true;
     try {
       const sample = await runHealthProbe();
+      if (firstProbeRef.current) {
+        firstProbeRef.current = false;
+        setHysteresis(firstSample(sample));
+        return;
+      }
       setHysteresis((prev) => {
         const next = stepHysteresis(prev, sample);
         if (next.pending !== null) {

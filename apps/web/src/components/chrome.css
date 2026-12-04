@@ -81,6 +81,12 @@
   color: #5b3fd0;
 }
 
+/* Tunnel ambiance: the page turns near-black, so the future years need a light
+   violet to stay AA (4.5:1). */
+html[data-ambiance='tunnel'] .ruler__tick--future .ruler__label {
+  color: #c4b5ff;
+}
+
 .ruler__today {
   position: absolute;
   left: 0;
