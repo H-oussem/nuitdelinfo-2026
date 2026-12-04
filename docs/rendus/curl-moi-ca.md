@@ -15,7 +15,7 @@ curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/aide
 ```
 
 **Les 4 niveaux**
-1. **Accueil** : `/` en texte seul, nom, 3 lignes, sujet national, 5 commandes au plus, 80 colonnes, aucune balise HTML.
+1. **Accueil** : `/` en texte seul, nom, 3 lignes, sujet national, 5 commandes au plus, 80 colonnes, aucune balise HTML. Seules les commandes curl complètes, seules sur leur ligne, dépassent 80 colonnes, pour rester copiables telles quelles.
 2. **Parcours** : salles, fils du temps, œuvres, visite guidée ; chaque écran finit par « Commandes », « D'où ça vient » et « Où ça mène » ; 404 en texte.
 3. **Interaction** : `/verifier` enregistre l'affirmation ; elle apparaît dans `/registre`, au terminal et dans le navigateur.
 4. **Panache** : palette ANSI, cadres, temple en Unicode, barre de progression, souvenirs du futur estompés (○), badges écrits en toutes lettres, `?nocolor=1`.
