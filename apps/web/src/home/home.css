@@ -1013,7 +1013,7 @@
 
 .temple__columns {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(8px, 1.6vw, 20px);
   align-items: end;
   margin: 0;
@@ -1104,7 +1104,7 @@
 
 .column__name {
   font-family: var(--font-title);
-  font-size: clamp(12px, 1.05vw, 18px);
+  font-size: clamp(13px, 1.3vw, 20px);
   line-height: 1.05;
 }
 
@@ -1129,30 +1129,6 @@
 }
 
 /* The sixth column: closed, broken, half erased. */
-.column--closed {
-  opacity: 0.6;
-}
-
-.column--closed .column__abacus {
-  width: 70%;
-  transform: rotate(-6deg) translate(-4px, 4px);
-}
-
-.column--closed .column__shaft {
-  height: 12rem;
-  border: 1px dashed #6b4bde;
-  background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(107, 75, 222, 0.12) 10px 11px), #eeeaf9;
-  clip-path: polygon(0 6%, 30% 0, 55% 5%, 80% 0, 100% 4%, 100% 100%, 0 100%);
-}
-
-.column--closed .column__plate {
-  background: #2a2150;
-}
-
-.column--closed .column__count {
-  font-size: 13px;
-}
-
 .temple__steps span {
   display: block;
   height: 12px;
@@ -1615,10 +1591,17 @@
 
 /* Decoration (watch particles, temple floor, tilted cards) must never
    create a horizontal scroll on a phone. */
-.hero2,
 .temple,
 #lire {
   overflow-x: clip;
+}
+
+/* On a wide screen the relics and their labels around the watch must show
+   in full; only a narrow screen needs the clip. */
+@media (max-width: 56rem) {
+  .hero2 {
+    overflow-x: clip;
+  }
 }
 
 /* ---------- Voyage: « Le musée en une phrase » + I / II / III ---------- */
@@ -2268,5 +2251,13 @@
 
   .threads__board {
     min-width: 0;
+  }
+}
+
+/* The relic labels on the future side reach past the watch: leave them room
+   so they never slide under the pilaster. */
+@media (min-width: 56rem) {
+  .hero2__object {
+    padding-right: clamp(48px, 7vw, 104px);
   }
 }
