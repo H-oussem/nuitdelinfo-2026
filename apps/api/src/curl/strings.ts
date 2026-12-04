@@ -26,8 +26,8 @@ export const TODAY_YEAR = 2026;
 export const VERIFY_EXAMPLE = 'Le premier iPhone sort en 2007.';
 /** A long text for --data-urlencode (handles "&" and "+"). */
 export const VERIFY_LONG_EXAMPLE =
-  "Selon une étude publiée en 2023 par l'Université de Lyon, 40 % des étudiants utilisent une IA pour réviser.";
-export const VERIFY_FUTURE_EXAMPLE = 'En 2040, les villes produiront leur énergie.';
+  "Selon une etude de 2023, 40 pour cent des etudiants utilisent une IA.";
+export const VERIFY_FUTURE_EXAMPLE = 'En 2040, les villes produiront leur energie.';
 
 export const NOT_FOUND = {
   page: { title: 'CETTE SALLE EST VIDE' },

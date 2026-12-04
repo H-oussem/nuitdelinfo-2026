@@ -52,6 +52,9 @@ async function start(host: string): Promise<Site> {
 }
 
 const sites = [await start(HOST_SPEC), await start(HOST_45)];
+// One warm-up request per host: the 300 ms budget below is for a running server,
+// not for the first request while the whole suite is loading modules.
+await Promise.all(sites.map((s) => fetch(`${s.base}/`, { headers: { 'User-Agent': 'curl/8.5.0' } }).then((r) => r.text())));
 afterAll(() =>
   Promise.all(sites.map((s) => new Promise<void>((ok) => s.server.close(() => ok())))),
 );

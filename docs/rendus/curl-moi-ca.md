@@ -9,7 +9,7 @@ curl -sL --max-time 10 {site}
 curl -s {site}/salles
 curl -s {site}/expo/le-nuage
 curl -s {site}/visite
-curl -s --data-urlencode "texte=Selon une étude publiée en 2023 par l'Université de Lyon, 40 % des étudiants utilisent une IA pour réviser." {site}/verifier
+curl -s --data-urlencode "texte=Selon une etude de 2023, 40 pour cent des etudiants utilisent une IA." {site}/verifier
 curl -s {site}/registre
 curl -s {site}/aide
 ```

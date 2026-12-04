@@ -1,5 +1,5 @@
 // The deployed-check script (scripts/curl-check.mjs): its pure helpers.
-import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,7 @@ interface Script {
   shellSplit(line: string): string[];
   juryCommands(readme: string): string[];
   bodyProblems(body: string): string[];
-  utf8Data(args: string[], win32?: boolean): { args: string[]; files: string[] };
+  commandProblems(command: string): string[];
 }
 
 const root = join(import.meta.dirname, '../../../..');
@@ -76,25 +76,14 @@ describe('bodyProblems', () => {
   });
 });
 
-describe('utf8Data', () => {
-  const args = ['-s', '--data-urlencode', 'texte=étude', '-d', 'mode=futur', 'https://x.y/verifier'];
-  it('leaves everything alone off Windows, and ASCII data on Windows', () => {
-    expect(script.utf8Data(args, false)).toEqual({ args, files: [] });
-    expect(script.utf8Data(['-d', 'mode=futur', 'https://x.y'], true).args).toEqual(['-d', 'mode=futur', 'https://x.y']);
+describe('commandProblems', () => {
+  it('accepts ASCII commands and flags an accent', () => {
+    expect(script.commandProblems('curl -s -d "texte=Le premier iPhone sort en 2007." https://x.y/verifier')).toEqual([]);
+    expect(script.commandProblems('curl -s -d "texte=étude" https://x.y/verifier')).toHaveLength(1);
   });
-  it('reads non-ASCII data from a UTF-8 file on Windows, the same request', () => {
-    const { args: out, files } = script.utf8Data(args, true);
-    try {
-      const value = out[2] ?? '';
-      expect(value.startsWith('texte@')).toBe(true);
-      expect(readFileSync(value.slice('texte@'.length), 'utf8')).toBe('étude');
-      expect(out.slice(3)).toEqual(args.slice(3));
-      const plain = script.utf8Data(['-d', 'texte=é', 'u'], true);
-      files.push(...plain.files);
-      expect(readFileSync((plain.args[1] ?? '').slice(1), 'utf8')).toBe('texte=é');
-    } finally {
-      for (const dir of files) rmSync(dir, { recursive: true, force: true });
+  it('finds no accent in any jury command of the README', () => {
+    for (const command of script.juryCommands(readme)) {
+      expect(script.commandProblems(command), command).toEqual([]);
     }
-    expect(files.every((d) => !existsSync(d))).toBe(true);
   });
 });

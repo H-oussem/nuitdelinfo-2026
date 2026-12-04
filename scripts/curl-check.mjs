@@ -9,8 +9,7 @@
 // and exits with code 1 if anything fails.
 /* global console, process */
 import { execFile } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -97,41 +96,20 @@ export function bodyProblems(body) {
 const isApi = (command) => command.includes(`${PLACEHOLDER}/api/`);
 
 /**
- * curl.exe turns its arguments into the Windows code page, so an accent in
- * `-d "texte=étude"` reaches the server as a single 0xE9 byte, not as UTF-8
- * (this is why the README says `chcp 65001`). To test the server and not the
- * console, on Windows the value of a non-ASCII `-d` / `--data-urlencode` is
- * read from a UTF-8 file instead: the same request, byte for byte.
+ * A jury command must be ASCII: curl.exe on Windows sends its arguments in the
+ * console code page, so an accent in `-d "texte=étude"` does not reach the
+ * server as UTF-8. The README examples avoid accents for that reason.
  */
-export function utf8Data(args, win32 = process.platform === 'win32') {
-  const files = [];
-  if (!win32) return { args, files };
-  const out = [...args];
-  for (let i = 0; i < out.length - 1; i++) {
-    const flag = out[i];
-    const value = out[i + 1];
-    if (!['-d', '--data', '--data-urlencode'].includes(flag) || !NON_ASCII.test(value)) continue;
-    const dir = mkdtempSync(join(tmpdir(), 'curl-check-'));
-    const file = join(dir, 'value.txt');
-    files.push(dir);
-    const at = value.indexOf('=');
-    if (flag === '--data-urlencode' && at > 0) {
-      writeFileSync(file, value.slice(at + 1), 'utf8');
-      out[i + 1] = `${value.slice(0, at)}@${file}`;
-    } else {
-      writeFileSync(file, value, 'utf8');
-      out[i + 1] = `@${file}`;
-    }
-  }
-  return { args: out, files };
+export function commandProblems(command) {
+  return NON_ASCII.test(command)
+    ? ['the command has a non-ASCII character: curl.exe on Windows would not send it as UTF-8']
+    : [];
 }
 
 async function check(command, base) {
-  const { args, files } = utf8Data(
-    shellSplit(command)
-      .slice(1)
-      .map((a) => a.replaceAll(PLACEHOLDER, base)),
-  );
+  const args = shellSplit(command)
+    .slice(1)
+    .map((a) => a.replaceAll(PLACEHOLDER, base));
   const full = [...args, '--max-time', String(MAX_SECONDS), '-w', `\\n${MARKER}%{http_code} %{time_total} %{content_type}`];
   const result = { command, status: '000', seconds: Number.NaN, type: '', body: '', problems: [] };
   let stdout;
@@ -146,8 +124,6 @@ async function check(command, base) {
     const detail = error.stderr?.toString('utf8').trim();
     result.problems.push(`curl failed (exit ${error.code ?? '?'})${detail ? `: ${detail}` : ''}`);
     return result;
-  } finally {
-    for (const dir of files) rmSync(dir, { recursive: true, force: true });
   }
   const text = stdout.toString('utf8');
   const at = text.lastIndexOf(`\n${MARKER}`);
@@ -160,6 +136,7 @@ async function check(command, base) {
   result.status = status;
   result.seconds = Number(seconds);
   result.type = type.join(' ');
+  result.problems.push(...commandProblems(command));
   if (status !== '200') result.problems.push(`status ${status}, expected 200`);
   if (!(result.seconds < MAX_SECONDS)) result.problems.push(`took ${seconds} s, limit ${MAX_SECONDS} s`);
   if (isApi(command)) {

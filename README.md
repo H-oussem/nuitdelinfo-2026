@@ -64,7 +64,7 @@ curl -s https://YOUR-URL/expo/le-nuage           # une œuvre, puis suivez « O�
 curl -s https://YOUR-URL/visite                  # la visite guidée complète
 
 # Interaction : vérifier un souvenir, puis le retrouver au registre
-curl -s --data-urlencode "texte=Selon une étude publiée en 2023 par l'Université de Lyon, 40 % des étudiants utilisent une IA pour réviser." https://YOUR-URL/verifier
+curl -s --data-urlencode "texte=Selon une etude de 2023, 40 pour cent des etudiants utilisent une IA." https://YOUR-URL/verifier
 curl -s https://YOUR-URL/registre                # il est là…
 # … et aussi sur https://YOUR-URL/registre dans un navigateur
 
