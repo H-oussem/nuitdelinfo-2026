@@ -73,6 +73,22 @@ curl -s https://YOUR-URL/methode
 curl -s https://YOUR-URL/aide
 ```
 
+### Contrôler le site déployé
+
+Le script lance le vrai `curl` (`curl.exe` sous Windows) avec les commandes de
+cette section et de Data Detective, chacune avec `--max-time 10`. Il vérifie :
+statut 200, moins de 10 s, aucune balise HTML, au plus 80 colonnes (sauf une
+adresse seule et la commande `POST /verifier`). Il écrit tout dans
+`docs/curl-transcript.txt` et sort avec le code 1 au moindre échec.
+
+```sh
+node scripts/curl-check.mjs https://YOUR-URL
+node scripts/curl-check.mjs http://localhost:3000   # après npm run build && npm start
+```
+
+Attention : le `POST /verifier` ajoute une vraie entrée au registre public, à
+vider avant le jury. Le script n'enregistre jamais de décision Data Detective.
+
 ## Data Detective : peut-on faire confiance à ce statut ?
 
 Data Detective · Essayez : Un nouvel œil dans le ciel → Pourquoi ce statut ?
