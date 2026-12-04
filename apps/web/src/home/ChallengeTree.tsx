@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useT } from '../i18n/LanguageContext';
 import { carnetPath, exhibitPath, traverseePath, verifierPath } from '../routes';
+import { curlCommand } from './time';
 import './home.css';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'] as const;
@@ -16,10 +17,6 @@ const TARGETS: readonly (string | null)[] = [
   carnetPath,
   null,
 ];
-
-export function curlCommand(origin: string): string {
-  return `curl -s ${origin}`;
-}
 
 export function ChallengeTree() {
   const t = useT().home.tree;

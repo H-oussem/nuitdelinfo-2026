@@ -143,6 +143,28 @@ export const fr = {
     ephemeralText:
       "Des découvertes que personne n'avait prévues. Elles ne resteront pas longtemps : les souvenirs s'effacent.",
     ephemeralCta: "Entrer dans l'exposition",
+    hero: {
+      eyebrow: "MMVI — MMXLVI · Les réussites de l'Humanité",
+      titleStart: 'Le Musée des',
+      titleMemories: 'Mémoires',
+      titleFuture: 'du Futur',
+      enterRooms: 'Entrer dans les salles',
+      today: "aujourd'hui",
+      relics: [
+        'Le nuage',
+        'Accord de Paris',
+        'Télescope Webb',
+        'Interface invisible',
+        'Jardin des voisins',
+        'Mémoire partagée',
+      ],
+      ticketLabel: "Ticket d'entrée : commencer la visite",
+      ticketMuseum: 'Musée des Mémoires du Futur',
+      ticketAdmission: 'Admission',
+      ticketVisit: 'Visite',
+      ticketValid: "Valable jusqu'à l'effacement",
+      ticketStub: 'Entrée',
+    },
     tree: {
       eyebrow: 'Pour le jury',
       title: "L'arbre des 5 défis",

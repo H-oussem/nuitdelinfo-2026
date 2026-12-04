@@ -144,6 +144,28 @@ export const en: Messages = {
     ephemeralText:
       'Discoveries no one planned. They will not stay long: memories fade.',
     ephemeralCta: 'Enter the exhibition',
+    hero: {
+      eyebrow: 'MMVI — MMXLVI · The achievements of humanity',
+      titleStart: 'The Museum of',
+      titleMemories: 'Memories',
+      titleFuture: 'of the Future',
+      enterRooms: 'Enter the rooms',
+      today: 'today',
+      relics: [
+        'The cloud',
+        'Paris Agreement',
+        'Webb telescope',
+        'Invisible interface',
+        'Neighbours’ garden',
+        'Shared memory',
+      ],
+      ticketLabel: 'Entry ticket: start the tour',
+      ticketMuseum: 'Museum of Memories of the Future',
+      ticketAdmission: 'Admission',
+      ticketVisit: 'Visit',
+      ticketValid: 'Valid until it fades',
+      ticketStub: 'Entry',
+    },
     tree: {
       eyebrow: 'For the jury',
       title: 'The tree of the 5 challenges',
