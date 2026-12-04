@@ -1,6 +1,6 @@
 # Spec: Refonte visuelle (design de Nour)
 
-Owner: Houssem (+ Claude) · Integration branch: `feat/ui-redesign` · Status: draft
+Owner: Houssem (+ Claude) · Integration branch: `feat/ui-redesign` · Status: done (T0 + T1)
 
 Source of truth: Nour's handoff (`design_handoff_musee_redesign/`: README,
 prototype, `reference/`). When README and `reference/` disagree, `reference/`
@@ -86,19 +86,21 @@ At 07:30 we restart the service for a clean registre, as planned.
 
 ## Acceptance criteria
 
-- [ ] Every page uses the new palette and fonts; no dark-theme leftovers.
-- [ ] Home shows the T1 sections in README §6 order, with the texts from the
+- [x] Every page uses the new palette and fonts; no dark-theme leftovers.
+- [x] Home shows the T1 sections in README §6 order, with the texts from the
       prototype, in `fr.ts` + `en.ts`.
-- [ ] The 5 challenge leaves link to `/verifier`, `/traversee`,
+- [x] The 5 challenge leaves link to `/verifier`, `/traversee`,
       `/expo/regard-webb/enquete` and `/carnet`; the curl leaf shows the
       `curl` command with a copy button (`/aide` has no browser page).
-- [ ] The 3 matrix anomalies can still be found and reported, 3 / 3.
-- [ ] Traversée: `jour` and `tunnel` ambiances still visible; quiz works.
+- [x] The 3 matrix anomalies can still be found and reported, 3 / 3.
+- [x] Traversée: `jour` and `tunnel` ambiances still visible; quiz works.
 - [ ] Offline: home, rooms and 3 unopened exhibits load with the network cut.
-- [ ] 375 px: no horizontal scroll; header fits.
-- [ ] Keyboard-only path through home works; reduced motion = no animation.
-- [ ] curl check 11 / 11 unchanged.
-- [ ] Tests for new pure logic (year → position, period label « 2020 » vs
+      (Precache checked in the built `sw.js`: new fonts + statue image, about
+      1 MB. Checked on the live site after the merge.)
+- [x] 375 px: no horizontal scroll; header fits.
+- [x] Keyboard-only path through home works; reduced motion = no animation.
+- [x] curl check 11 / 11 unchanged.
+- [x] Tests for new pure logic (year → position, period label « 2020 » vs
       « 2020 → 2035 », leaf layout); lint, typecheck, test, build pass.
 
 ## Tasks
