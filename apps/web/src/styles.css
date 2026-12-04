@@ -1380,6 +1380,12 @@ img {
   z-index: 1;
 }
 
+/* The update toast is fixed inside .network-bar, so the bar must sit above
+   .site-main (same z-index, later in the page) or main covers the toast. */
+.network-bar {
+  z-index: 2;
+}
+
 html[data-ambiance='jour'] {
   --ink: #f4efe6;
   --surface: #ffffff;
