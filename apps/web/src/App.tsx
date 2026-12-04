@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
+import './matrice/matrice.css';
 import { Layout } from './components/Layout';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { EphemeralPage } from './pages/EphemeralPage';

@@ -1,0 +1,38 @@
+/* Bug dans la matrice. No animation here on purpose (no flicker). */
+
+.room__stamp {
+  max-width: 40rem;
+  margin: 1.25rem 0 0;
+  padding: 0.35rem 0.8rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-style: italic;
+}
+
+/* The closed sixth room: faded look through colour and a dashed border, never
+   through opacity, so the text keeps its AA contrast in every ambience. */
+.room-card--closed {
+  border-style: dashed;
+  background: transparent;
+  color: var(--muted);
+  cursor: default;
+}
+
+.room-card--closed:hover {
+  border-color: var(--line);
+  transform: none;
+}
+
+.room-card--closed::before {
+  opacity: 0.35;
+}
+
+.room-card--closed .room-card__title {
+  color: var(--muted);
+}
+
+.room-card--closed .room-card__meta {
+  color: var(--muted);
+}
