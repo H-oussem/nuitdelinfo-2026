@@ -80,7 +80,7 @@ function EnqueteView({ id }: { id: string }) {
 
   if (load.kind !== 'ready') {
     return (
-      <article className="enquete">
+      <article className="enquete" lang="fr">
         <p className="enquete__back">
           <Link to={exhibitPath(id)}>{strings.back}</Link>
         </p>
@@ -104,7 +104,7 @@ function EnqueteView({ id }: { id: string }) {
   const scenario = enquete.scenarios.find((s) => s.id === selected) ?? null;
 
   return (
-    <article className="enquete">
+    <article className="enquete" lang="fr">
       <header>
         <p className="enquete__back">
           <Link to={exhibitPath(enquete.exhibit.id)}>{strings.back}</Link>

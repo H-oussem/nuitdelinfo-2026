@@ -34,7 +34,7 @@ docker build -t nuitdelinfo .
 docker run --rm -p 3000:3000 nuitdelinfo
 ```
 
-- Required env vars: none for now (`PORT` is optional; platforms usually set it).
+- Required env var in production: `PUBLIC_URL` (https address of the site, no path, no trailing `/`): the server refuses to start without it. Optional: `PORT`, `ADMIN_TOKEN` (admin resets), `AI_API_KEY` / `AI_MODEL` / `AI_BASE_URL`. See `.env.example`.
 - Health check: `GET /health` returns `{"status":"ok"}`.
 - Content negotiation only uses the `Accept` header, so it also works behind a
   reverse proxy (`trust proxy` is set to 1).
