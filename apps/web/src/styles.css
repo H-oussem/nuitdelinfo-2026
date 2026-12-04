@@ -1,23 +1,32 @@
 /* Le Musée des Mémoires du Futur — an archive of the future, lit by a lamp. */
 
 :root {
-  --ink: #10100f;
-  --surface: #211d19;
-  --surface-2: #302920;
-  --line: #5d4c36;
-  --text: #efe8d8;
-  --muted: #c9bfae;
-  --amber: #e8c486;
-  --cyan: #86d8e4;
-  --documented: #8fd9a8;
-  --projected: #86d8e4;
-  --fictional: #d9a8f0;
-  --unverified: #f2b28c;
+  /* Nour's redesign: light Roman museum. Green = past / today, violet =
+     future. Variable names are kept from the first theme so every page and
+     the Traversée ambiances switch at once. */
+  --ink: #f4f4ef;
+  --surface: #ffffff;
+  --surface-2: #eef1ec;
+  --line: #aeb8b0;
+  --line-soft: #d3d8d1;
+  --text: #0f1a17;
+  --muted: #4f5b55;
+  --amber: #0f7b63;
+  --accent-hover: #0b5e4b;
+  --cyan: #5b3fd0;
+  --violet: #6b4bde;
+  --brass: #b8a06a;
+  --documented: #1e6b3a;
+  --projected: #5b3fd0;
+  --fictional: #a02c8c;
+  --unverified: #a8531a;
+  --marble: linear-gradient(90deg, #bcc5be, #f3f5f0 28%, #ffffff 44%, #dce2dc 74%, #aeb8b0);
 
-  --font-title: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
-  --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-title: 'Young Serif', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
 
-  --radius: 0.2rem;
+  --radius: 0;
   --page: 72rem;
   --fade-opacity: 0.9;
   --fade-blur: 2px;
@@ -30,6 +39,8 @@
 }
 
 html {
+  /* Young Serif ships one weight: never fake a bold. */
+  font-synthesis-weight: none;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -37,7 +48,10 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(ellipse at 50% -10%, #30271d 0%, var(--ink) 60%) fixed;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -5%, #ffffff 0%, transparent 70%),
+    repeating-linear-gradient(115deg, transparent 0 140px, rgba(15, 123, 99, 0.025) 141px 142px, transparent 143px 290px),
+    var(--ink);
   color: var(--text);
   font-family: var(--font-body);
   font-size: 1.125rem;
@@ -70,7 +84,7 @@ a {
 }
 
 a:hover {
-  color: #f6cf8a;
+  color: var(--accent-hover);
 }
 
 img {
@@ -148,7 +162,7 @@ img {
   gap: 0.75rem 1.25rem;
   padding: 1rem clamp(1rem, 4vw, 2.5rem);
   border-bottom: 1px solid var(--line);
-  background: rgba(16, 16, 15, 0.9);
+  background: rgba(244, 244, 239, 0.94);
 }
 
 .site-header__brand {
@@ -169,7 +183,7 @@ img {
   border-radius: 50%;
   border: 1px solid var(--amber);
   background: radial-gradient(circle, var(--amber) 0 18%, transparent 22%);
-  box-shadow: 0 0 1rem rgba(232, 196, 134, 0.3);
+  box-shadow: 0 0 1rem rgba(184, 160, 106, 0.3);
   flex: none;
 }
 
@@ -293,8 +307,8 @@ img {
 }
 
 .button:hover {
-  background: rgba(232, 182, 90, 0.15);
-  color: #f6cf8a;
+  background: rgba(15, 123, 99, 0.08);
+  color: var(--accent-hover);
 }
 
 .button--primary {
@@ -303,7 +317,7 @@ img {
 }
 
 .button--primary:hover {
-  background: #f3c978;
+  background: var(--accent-hover);
   color: var(--ink);
 }
 
@@ -337,7 +351,7 @@ img {
 /* Badge = text + shape + colour, never colour alone. */
 .badge {
   border: 1px solid currentColor;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(15, 26, 23, 0.03);
 }
 
 .badge::before {
@@ -452,10 +466,10 @@ img {
   top: 29%;
   width: 31%;
   aspect-ratio: 1;
-  border: 1px solid rgba(134, 216, 228, 0.7);
+  border: 1px solid rgba(107, 75, 222, 0.7);
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  box-shadow: 0 0 2rem rgba(134, 216, 228, 0.12);
+  box-shadow: 0 0 2rem rgba(107, 75, 222, 0.12);
 }
 
 .hero__orbit::before,
@@ -463,7 +477,7 @@ img {
   content: '';
   position: absolute;
   inset: 18%;
-  border: 1px solid rgba(232, 196, 134, 0.65);
+  border: 1px solid rgba(184, 160, 106, 0.65);
   border-radius: 50%;
   transform: rotateX(65deg);
 }
@@ -491,8 +505,8 @@ img {
   aspect-ratio: 1;
   transform: translate(-50%, -50%) rotate(45deg);
   border: 1px solid var(--cyan);
-  background: radial-gradient(circle, rgba(134, 216, 228, 0.7), rgba(134, 216, 228, 0.06) 70%);
-  box-shadow: 0 0 2rem rgba(134, 216, 228, 0.45), inset 0 0 1rem rgba(134, 216, 228, 0.4);
+  background: radial-gradient(circle, rgba(107, 75, 222, 0.7), rgba(107, 75, 222, 0.06) 70%);
+  box-shadow: 0 0 2rem rgba(107, 75, 222, 0.45), inset 0 0 1rem rgba(107, 75, 222, 0.4);
 }
 
 .hero__dust span {
@@ -522,7 +536,7 @@ img {
   padding: clamp(1.5rem, 4vw, 2.5rem);
   border: 1px solid var(--amber);
   border-radius: var(--radius);
-  background: linear-gradient(135deg, rgba(232, 182, 90, 0.12), rgba(134, 216, 228, 0.05));
+  background: linear-gradient(135deg, rgba(15, 123, 99, 0.12), rgba(107, 75, 222, 0.05));
 }
 
 .banner__kicker {
@@ -572,13 +586,13 @@ img {
   display: block;
   height: 7rem;
   margin-bottom: 1.25rem;
-  border: 1px solid rgba(232, 196, 134, 0.4);
+  border: 1px solid rgba(184, 160, 106, 0.4);
   border-bottom: 0;
   border-radius: 50% 50% 0 0 / 80% 80% 0 0;
   background:
-    radial-gradient(ellipse at 50% 68%, rgba(134, 216, 228, 0.24), transparent 35%),
-    repeating-linear-gradient(90deg, transparent 0 15%, rgba(232, 196, 134, 0.08) 16% 17%, transparent 18% 33%),
-    linear-gradient(180deg, #4a3a29, #191713);
+    radial-gradient(ellipse at 50% 68%, rgba(107, 75, 222, 0.24), transparent 35%),
+    repeating-linear-gradient(90deg, transparent 0 15%, rgba(184, 160, 106, 0.08) 16% 17%, transparent 18% 33%),
+    var(--marble);
 }
 
 .room-card:hover,
@@ -769,12 +783,12 @@ img {
   margin-left: -0.425rem;
   border-radius: 50%;
   background: var(--amber);
-  box-shadow: 0 0 0.8rem rgba(232, 182, 90, 0.7);
+  box-shadow: 0 0 0.8rem rgba(15, 123, 99, 0.7);
 }
 
 .timeline__item.is-future::before {
   background: var(--cyan);
-  box-shadow: 0 0 0.8rem rgba(134, 216, 228, 0.5);
+  box-shadow: 0 0 0.8rem rgba(107, 75, 222, 0.5);
 }
 
 .timeline__today {
@@ -820,8 +834,8 @@ img {
       90deg,
       var(--amber) 0%,
       var(--amber) calc(var(--today, 50) * 1%),
-      rgba(134, 216, 228, 0.5) calc(var(--today, 50) * 1%),
-      rgba(134, 216, 228, 0.15) 100%
+      rgba(107, 75, 222, 0.5) calc(var(--today, 50) * 1%),
+      rgba(107, 75, 222, 0.15) 100%
     );
   }
 
@@ -1000,31 +1014,31 @@ img {
   place-items: center;
   aspect-ratio: 8 / 5;
   background:
-    radial-gradient(circle at 70% 30%, rgba(232, 182, 90, 0.25), transparent 55%),
+    radial-gradient(circle at 70% 30%, rgba(15, 123, 99, 0.25), transparent 55%),
     linear-gradient(160deg, var(--surface-2), var(--surface));
-  color: rgba(239, 232, 216, 0.55);
+  color: rgba(15, 26, 23, 0.45);
   font-family: var(--font-title);
   font-size: clamp(3rem, 12vw, 5.5rem);
 }
 
 .exhibit-image--placeholder[data-room='sante'] {
   background:
-    radial-gradient(circle at 70% 30%, rgba(143, 217, 168, 0.25), transparent 55%),
+    radial-gradient(circle at 70% 30%, rgba(30, 107, 58, 0.25), transparent 55%),
     linear-gradient(160deg, var(--surface-2), var(--surface));
 }
 .exhibit-image--placeholder[data-room='climat'] {
   background:
-    radial-gradient(circle at 70% 30%, rgba(134, 216, 228, 0.25), transparent 55%),
+    radial-gradient(circle at 70% 30%, rgba(107, 75, 222, 0.25), transparent 55%),
     linear-gradient(160deg, var(--surface-2), var(--surface));
 }
 .exhibit-image--placeholder[data-room='espace'] {
   background:
-    radial-gradient(circle at 70% 30%, rgba(217, 168, 240, 0.25), transparent 55%),
+    radial-gradient(circle at 70% 30%, rgba(160, 44, 140, 0.25), transparent 55%),
     linear-gradient(160deg, var(--surface-2), var(--surface));
 }
 .exhibit-image--placeholder[data-room='societe'] {
   background:
-    radial-gradient(circle at 70% 30%, rgba(242, 178, 140, 0.25), transparent 55%),
+    radial-gradient(circle at 70% 30%, rgba(168, 83, 26, 0.25), transparent 55%),
     linear-gradient(160deg, var(--surface-2), var(--surface));
 }
 
@@ -1315,7 +1329,7 @@ img {
 }
 
 .network-banner--compact {
-  border-color: rgba(143, 217, 168, 0.35);
+  border-color: rgba(30, 107, 58, 0.35);
 }
 
 .network-banner--online .network-banner__icon {
@@ -1399,6 +1413,7 @@ html[data-ambiance='jour'] {
   --projected: #0b5c78;
   --fictional: #6d3a8a;
   --unverified: #8a4a12;
+  --accent-hover: #084459;
 }
 
 html[data-ambiance='jour'] body {
@@ -1433,8 +1448,17 @@ html[data-ambiance='tunnel'] {
   --surface: #121110;
   --surface-2: #1c1916;
   --line: #756346;
+  --line-soft: #5d4c36;
   --text: #efe8d8;
+  --muted: #c9bfae;
   --amber: #e8c486;
+  --accent-hover: #f6cf8a;
+  --cyan: #b7a6ff;
+  --violet: #b7a6ff;
+  --documented: #8fd9a8;
+  --projected: #b7a6ff;
+  --fictional: #e0a8f0;
+  --unverified: #f2b28c;
 }
 
 html[data-ambiance='tunnel'] body {
@@ -1690,4 +1714,95 @@ html[data-ambiance='jour'] .quiz-choice--correct {
 html[data-ambiance='jour'] .quiz-choice--incorrect {
   background: #8a4a12;
   color: #fff;
+}
+
+/* ---------- Redesign chrome (Nour) ---------- */
+
+.site-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.site-header__mark {
+  border-radius: 0;
+  transform: rotate(45deg);
+  box-shadow: none;
+}
+
+.jury-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.35rem 1rem 0.35rem 0.4rem;
+  background: var(--violet);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.jury-button:hover,
+.jury-button:focus-visible {
+  background: #5b3fd0;
+  color: #ffffff;
+}
+
+.jury-button__medal {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--violet);
+  font-family: var(--font-title);
+  font-size: 1rem;
+}
+
+@media (max-width: 40rem) {
+  .jury-button__hint {
+    display: none;
+  }
+}
+
+/* Dentil divider: the band of small blocks under a Roman cornice. */
+.dentil {
+  position: relative;
+  height: 12px;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  background: repeating-linear-gradient(90deg, var(--line-soft) 0 12px, transparent 12px 22px);
+}
+
+.dentil--section {
+  margin: 0 0 4rem;
+}
+
+.dentil--section::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  transform: rotate(45deg);
+  border: 2px solid var(--amber);
+  background: var(--ink);
+}
+
+html[data-ambiance='tunnel'] .jury-button {
+  background: #3d2c8a;
+}
+
+html[data-ambiance='tunnel'] .evidence-badge--to-confirm {
+  color: #e8c486;
+}
+
+html[data-ambiance='tunnel'] .site-header {
+  background: rgba(5, 5, 5, 0.92);
 }

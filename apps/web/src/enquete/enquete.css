@@ -18,7 +18,7 @@
   padding: 0.1rem 0.7rem;
   border: 1px solid currentColor;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(15, 26, 23, 0.03);
   font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.6;
@@ -31,25 +31,25 @@
 }
 
 .evidence-badge--documented {
-  color: #8fd9a8;
+  color: var(--documented);
 }
 .evidence-badge--documented::before {
   content: '●';
 }
 .evidence-badge--to-confirm {
-  color: #e8c486;
+  color: #8a7240;
 }
 .evidence-badge--to-confirm::before {
   content: '◐';
 }
 .evidence-badge--to-check {
-  color: #f2b28c;
+  color: var(--unverified);
 }
 .evidence-badge--to-check::before {
   content: '▲';
 }
 .evidence-badge--unverified {
-  color: #c9bfae;
+  color: var(--muted);
 }
 .evidence-badge--unverified::before {
   content: '?';
@@ -208,13 +208,13 @@
 }
 
 .enquete__scenario-button:hover {
-  background: rgba(232, 196, 134, 0.12);
+  background: rgba(15, 123, 99, 0.08);
 }
 
 /* Pressed = filled and marked with a check, not colour only. */
 .enquete__scenario-button[aria-pressed='true'] {
   background: var(--enq-amber);
-  color: #10100f;
+  color: var(--ink);
 }
 
 .enquete__scenario-button[aria-pressed='true']::before {
@@ -366,7 +366,7 @@
 }
 
 .enquete-form__counter.is-over {
-  color: #f2b28c;
+  color: var(--unverified);
   font-weight: 600;
 }
 
@@ -381,7 +381,7 @@
 }
 
 .enquete-form__message.is-error {
-  color: #f2b28c;
+  color: var(--unverified);
 }
 
 /* ---------- Journal ---------- */

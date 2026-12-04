@@ -63,23 +63,28 @@ de la visite. Il ressent : « ce futur se construit, et il part d'aujourd'hui »
 
 ## Visual direction
 
-- Palette (marbre sombre, dorures et lumière de bougie) :
-  - Fond (marbre noir) : `#10100F`
-  - Surface (cartes, panneaux) : `#211D19`
-  - Bordures / filets : `#5D4C36`
-  - Texte (parchemin) : `#EFE8D8`
-  - Texte atténué : `#C9BFAE`
-  - Accent « aujourd'hui » (or chaud) : `#E8C486`
-  - Accent « futur » (cyan pâle) : `#86D8E4`
-  - Statuts : documenté `#8FD9A8`, projeté `#86D8E4`, fiction `#D9A8F0`,
-    non vérifié `#F2B28C` (toujours accompagnés d'un texte)
-- Typography: titres en **Cormorant Garamond** (serif d'exposition, élégant),
-  texte en **Source Sans 3** (lisible), auto-hébergées via `@fontsource`.
-  Corps 18 px minimum, interlignage 1,6, titres fluides (`clamp`).
-- Mood: musée romain réinventé en 2046 : arches, colonnes et sculptures
-  dans une archive feutrée, éclairée à la bougie, traversée de halos
-  holographiques. Les ornements restent discrets et ne cachent jamais le
-  contenu. Références : luxe antique, musée romain et musée du futur.
+Design by Nour (`design_handoff_musee_redesign/`).
+
+- Palette (musée romain lumineux) :
+  - Fond (marbre clair) : `#F4F4EF`
+  - Surface (cartes) : `#FFFFFF`
+  - Encre (texte, fonds sombres) : `#0F1A17`
+  - Texte atténué : `#4F5B55`
+  - Filets : `#D3D8D1`
+  - Passé / aujourd'hui (vert malachite) : `#0F7B63`
+  - Futur (violet) : `#6B4BDE`
+  - Laiton (détails) : `#B8A06A`
+  - Statuts : documenté `#1E6B3A`, projeté `#5B3FD0`, fiction `#A02C8C`,
+    non vérifié `#A8531A` (toujours accompagnés d'un texte)
+- Règle : vert = passé et aujourd'hui, violet = futur. Tout ce qui est daté
+  après 2026 est violet et légèrement estompé, mais toujours lisible.
+- Typography: titres en **Young Serif** (400 seulement), texte en
+  **Hanken Grotesk**, écriture manuscrite en **Caveat**, auto-hébergées via
+  `@fontsource`. Corps 18 px minimum, interlignage 1,6, titres fluides
+  (`clamp`).
+- Mood: musée romain lumineux (temple, colonnes cannelées, cartels, cachets),
+  des objets qui évoluent avec le temps (feuille → parchemin → fiche →
+  écran → lumière), et un futur qui se dissout en particules violettes.
 
 ## Product principles
 

@@ -15,7 +15,7 @@ import { LanguageToggle } from './LanguageToggle';
 import { NetworkBanner } from './NetworkBanner';
 
 export function Layout() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const { isShaking } = useTraversee();
   const t = useT();
   const mainRef = useRef<HTMLElement>(null);
@@ -23,12 +23,22 @@ export function Layout() {
 
   // On client-side navigation, restore the top of the page and move focus to
   // the content so keyboard and screen reader users start from the new page.
+  // A link with a hash (the « Espace jury » button → /#defis) scrolls to that
+  // section instead, even when we are already on the page.
   useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (target) {
+        previousPath.current = pathname;
+        target.scrollIntoView({ block: 'start' });
+        return;
+      }
+    }
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
     window.scrollTo(0, 0);
     mainRef.current?.focus({ preventScroll: true });
-  }, [pathname]);
+  }, [pathname, hash]);
 
   return (
     <>
@@ -64,8 +74,20 @@ export function Layout() {
             </li>
           </ul>
         </nav>
-        <LanguageToggle />
+        <div className="site-header__actions">
+          <Link to={{ pathname: homePath, hash: '#defis' }} className="jury-button">
+            <span aria-hidden="true" className="jury-button__medal">
+              J
+            </span>
+            <span>
+              {t.nav.jury}
+              <span className="jury-button__hint"> · {t.nav.juryHint}</span>
+            </span>
+          </Link>
+          <LanguageToggle />
+        </div>
       </header>
+      <div aria-hidden="true" className="dentil" />
       <NetworkBanner />
       <main
         id="contenu"
