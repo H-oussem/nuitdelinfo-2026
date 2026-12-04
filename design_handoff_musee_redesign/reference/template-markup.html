@@ -1,0 +1,658 @@
+<!-- Markup complet de la maquette (styles inline, {{ }} = valeurs calculées dans logique-interactions.js) -->
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Caveat:wght@500;600&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<script src="./image-slot.js"></script>
+<style>
+html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+body{margin:0;background:#F4F4EF}
+a{color:#0F7B63}a:hover{color:#0B5E4B}
+button{font-family:inherit}
+@keyframes blink{50%{opacity:0}}
+@keyframes sandTop{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(100% 0 0 0)}}
+@keyframes sandBottom{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes drift1{0%{opacity:0;transform:translate(0,0) rotate(0)}18%{opacity:1}100%{opacity:0;transform:translate(70px,-46px) rotate(140deg)}}
+@keyframes drift2{0%{opacity:0;transform:translate(0,0) rotate(0)}18%{opacity:1}100%{opacity:0;transform:translate(96px,10px) rotate(-120deg)}}
+@keyframes drift3{0%{opacity:0;transform:translate(0,0) rotate(0)}18%{opacity:1}100%{opacity:0;transform:translate(52px,70px) rotate(90deg)}}
+@keyframes scan{to{background-position:0 40px}}
+@keyframes dissolve{0%,52%{opacity:1;filter:blur(0);transform:translate(0,0)}66%{opacity:0;filter:blur(8px);transform:translate(26px,-18px) rotate(8deg)}80%{opacity:0;filter:blur(8px);transform:translate(-6px,6px)}94%,100%{opacity:1;filter:blur(0);transform:translate(0,0)}}
+@keyframes bob{to{transform:translateY(-8px)}}
+@keyframes flashOnce{0%,100%{opacity:0}45%{opacity:1}}
+@keyframes shine{0%,30%{left:-60%}70%,100%{left:120%}}
+@keyframes breathe2{50%{box-shadow:0 0 36px rgba(107,75,222,.7),inset 0 0 22px rgba(107,75,222,.45)}}
+@keyframes glitch{0%{transform:translateX(0)}50%{transform:translateX(8px)}100%{transform:translateX(-4px)}}
+@keyframes sway{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+@keyframes sealPulse{0%,100%{box-shadow:inset 0 0 0 6px #0F1A17,inset 0 0 0 7px rgba(127,214,190,.45),0 0 0 0 rgba(127,214,190,.45)}50%{box-shadow:inset 0 0 0 6px #0F1A17,inset 0 0 0 7px rgba(127,214,190,.45),0 0 0 14px rgba(127,214,190,0)}}
+@keyframes seamGlow{50%{opacity:.55}}
+@keyframes portalOut{to{opacity:0;visibility:hidden}}
+@keyframes keyTurn{0%{transform:translateX(0)}35%{transform:translateX(18px)}100%{transform:translateX(18px) scaleY(.18)}}
+@keyframes keyFloat{to{transform:translateY(-5px) rotate(-2deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{to{transform:translateY(-14px);opacity:.3}}
+@keyframes breathe{50%{box-shadow:0 0 70px rgba(107,75,222,.7),inset 0 0 30px rgba(107,75,222,.6)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;overflow-x:clip;padding-left:64px;padding-right:80px;color:#0F1A17;font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:18px;line-height:1.6;background:radial-gradient(ellipse 80% 50% at 50% -5%,#FFFFFF 0%,transparent 70%),repeating-linear-gradient(115deg,transparent 0 140px,rgba(15,123,99,.025) 141px 142px,transparent 143px 290px),#F4F4EF;">
+
+  <!-- PORTAIL D'ENTRÉE -->
+  <sc-if value="{{ portal.show }}" hint-placeholder-val="{{ false }}">
+  <div role="dialog" aria-modal="true" aria-label="Entrée du musée" style="{{ portal.overlay }}">
+    <div style="{{ portal.facade }}">
+      <div aria-hidden="true" style="position:relative;flex-shrink:0;width:100%;height:clamp(64px,12vh,120px);clip-path:polygon(0 100%,50% 0,100% 100%);background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);">
+        <div style="position:absolute;left:3%;right:3%;top:12px;bottom:0;clip-path:polygon(0 100%,50% 0,100% 100%);background:#ECEFEA;"></div>
+        <div style="position:absolute;left:50%;bottom:22%;width:16px;height:16px;margin-left:-8px;transform:rotate(45deg);background:#0F7B63;box-shadow:0 0 0 4px #FFFFFF,0 0 0 5px #0F7B63;"></div>
+      </div>
+      <div style="flex-shrink:0;width:100%;background:#0F1A17;color:#F4F4EF;padding:12px;text-align:center;letter-spacing:.32em;font-size:clamp(11px,1.4vw,14px);font-weight:600;text-transform:uppercase;white-space:nowrap;overflow:hidden;">Museum memoriarum futuri · MMXXVI</div>
+      <div style="display:flex;align-items:stretch;justify-content:center;width:100%;flex:1;min-height:0;">
+        <div aria-hidden="true" style="width:clamp(56px,7vw,110px);display:flex;flex-direction:column;align-items:center;">
+          <div style="width:100%;height:14px;background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border:1px solid #AEB8B0;"></div>
+          <div style="width:76%;flex:1;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(15,26,23,.10) 10px 11px),linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);"></div>
+          <div style="width:100%;height:16px;background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border:1px solid #AEB8B0;"></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;margin:0 clamp(12px,2vw,32px);padding:12px 12px 0;background:linear-gradient(180deg,#E4E8E2,#CFD6CF);box-shadow:inset 0 0 0 1px #AEB8B0;">
+          <div style="position:relative;flex:1;min-height:0;perspective:2200px;background:radial-gradient(ellipse at 50% 55%,#2A4A40 0%,#0C1512 60%,#050807 100%);overflow:visible;">
+            <div aria-hidden="true" style="{{ portal.glow }}"></div>
+            <div style="{{ portal.left }}">
+          <div style="position:absolute;inset:0;padding:22px 20px;display:flex;flex-direction:column;gap:18px;background:linear-gradient(100deg,#22342E 0%,#15221E 45%,#0F1A17 100%);border:1px solid #0A1210;box-shadow:inset -8px 0 18px -8px rgba(0,0,0,.6);">
+            <div style="flex:1;margin:0;border:1px solid rgba(232,240,236,.14);box-shadow:inset 0 0 0 6px rgba(0,0,0,.18),inset 0 0 0 7px rgba(232,240,236,.08),inset 0 18px 30px -12px rgba(0,0,0,.5);background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(0,0,0,.12));"></div><div style="flex:1;margin:0;border:1px solid rgba(232,240,236,.14);box-shadow:inset 0 0 0 6px rgba(0,0,0,.18),inset 0 0 0 7px rgba(232,240,236,.08),inset 0 18px 30px -12px rgba(0,0,0,.5);background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(0,0,0,.12));"></div>
+          </div>
+          <span aria-hidden="true" style="position:absolute;top:80%;right:16px;width:30px;height:30px;margin-top:-15px;border-radius:50%;border:3px solid #B8A06A;box-shadow:0 2px 4px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.3);"></span>
+          <span aria-hidden="true" style="position:absolute;top:calc(80% - 22px);right:26px;width:10px;height:10px;border-radius:50%;background:#B8A06A;"></span>
+        </div>
+            <div style="{{ portal.right }}">
+          <div style="position:absolute;inset:0;padding:22px 20px;display:flex;flex-direction:column;gap:18px;background:linear-gradient(260deg,#22342E 0%,#15221E 45%,#0F1A17 100%);border:1px solid #0A1210;box-shadow:inset 8px 0 18px -8px rgba(0,0,0,.6);">
+            <div style="flex:1;margin:0;border:1px solid rgba(232,240,236,.14);box-shadow:inset 0 0 0 6px rgba(0,0,0,.18),inset 0 0 0 7px rgba(232,240,236,.08),inset 0 18px 30px -12px rgba(0,0,0,.5);background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(0,0,0,.12));"></div><div style="flex:1;margin:0;border:1px solid rgba(232,240,236,.14);box-shadow:inset 0 0 0 6px rgba(0,0,0,.18),inset 0 0 0 7px rgba(232,240,236,.08),inset 0 18px 30px -12px rgba(0,0,0,.5);background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(0,0,0,.12));"></div>
+          </div>
+          <span aria-hidden="true" style="position:absolute;top:80%;left:16px;width:30px;height:30px;margin-top:-15px;border-radius:50%;border:3px solid #B8A06A;box-shadow:0 2px 4px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.3);"></span>
+          <span aria-hidden="true" style="position:absolute;top:calc(80% - 22px);left:26px;width:10px;height:10px;border-radius:50%;background:#B8A06A;"></span>
+        </div>
+            <div aria-hidden="true" style="{{ portal.seam }}"></div>
+            <div style="{{ portal.text }}">
+              <p style="margin:0;flex-shrink:0;white-space:nowrap;font-size:15px;letter-spacing:.24em;text-transform:uppercase;color:#7FD6BE;font-weight:600;">Nuit de l'Info 2026</p>
+              <p style="margin:6px 0 0;font-family:'Young Serif',serif;font-size:clamp(1.1rem,2.2vw,1.6rem);color:#E8EFEA;text-shadow:0 2px 12px rgba(0,0,0,.6);">Bienvenue au</p>
+              <h1 style="margin:0;font-family:'Young Serif',serif;font-size:clamp(1.9rem,4.2vw,3.4rem);line-height:1.04;color:#FFFFFF;text-wrap:balance;text-shadow:0 4px 24px rgba(0,0,0,.7);max-width:14ch;">Musée des Mémoires du Futur</h1>
+              <p style="margin:8px 0 0;color:#E1E9E4;font-size:clamp(15px,1.5vw,18px);max-width:30rem;text-shadow:0 2px 10px rgba(0,0,0,.6);">Les réussites de l'Humanité, de 2006 à 2046.</p>
+              <button onClick="{{ portal.enter }}" aria-label="Tourner la clé pour entrer dans le musée" style="pointer-events:auto;flex-shrink:0;margin-top:26px;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 16px;" style-hover="filter:brightness(1.15)">
+                <span style="{{ portal.key }}">
+                  <span style="position:absolute;left:0;top:50%;width:62px;height:62px;margin-top:-31px;border-radius:50%;background:radial-gradient(circle,transparent 0 12px,#8A7240 13px,#D9C07F 16px,#B8A06A 24px,#8A7240 31px);box-shadow:0 4px 10px rgba(0,0,0,.5);"></span>
+                  <span style="position:absolute;left:24px;top:50%;width:14px;height:14px;margin-top:-7px;transform:rotate(45deg);background:#0F1A17;box-shadow:0 0 0 2px #8A7240;"></span>
+                  <span style="position:absolute;left:58px;top:50%;width:120px;height:10px;margin-top:-5px;border-radius:3px;background:linear-gradient(180deg,#E3CC8E,#B8A06A 45%,#8A7240);box-shadow:0 3px 6px rgba(0,0,0,.45);"></span>
+                  <span style="position:absolute;left:66px;top:50%;width:6px;height:18px;margin-top:-9px;border-radius:2px;background:linear-gradient(180deg,#E3CC8E,#B8A06A 45%,#8A7240);"></span>
+                  <span style="position:absolute;left:148px;top:50%;width:10px;height:24px;margin-top:3px;background:linear-gradient(180deg,#E3CC8E,#B8A06A 45%,#8A7240);"></span>
+                  <span style="position:absolute;left:164px;top:50%;width:10px;height:16px;margin-top:3px;background:linear-gradient(180deg,#E3CC8E,#B8A06A 45%,#8A7240);"></span>
+                </span>
+                <span style="font-family:'Young Serif',serif;font-size:22px;color:#F4F4EF;text-shadow:0 2px 10px rgba(0,0,0,.6);">Tournez la clé</span>
+                <span style="margin-top:-8px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#7FD6BE;">pour ouvrir le musée</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div aria-hidden="true" style="width:clamp(56px,7vw,110px);display:flex;flex-direction:column;align-items:center;">
+          <div style="width:100%;height:14px;background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border:1px solid #AEB8B0;"></div>
+          <div style="width:76%;flex:1;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(15,26,23,.10) 10px 11px),linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);"></div>
+          <div style="width:100%;height:16px;background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border:1px solid #AEB8B0;"></div>
+        </div>
+      </div>
+      <div aria-hidden="true" style="flex-shrink:0;width:100%;height:12px;background:#C9D0CA;border:1px solid #AEB8B0;"></div>
+      <div aria-hidden="true" style="flex-shrink:0;width:100%;height:12px;background:#B9C2BB;border:1px solid #AEB8B0;border-top:0;"></div>
+      <div aria-hidden="true" style="flex-shrink:0;width:100%;height:12px;background:#A9B3AB;"></div>
+    </div>
+    <button onClick="{{ portal.skip }}" style="{{ portal.skipStyle }}">Entrer directement</button>
+  </div>
+  </sc-if>
+
+  <!-- RÈGLE DU TEMPS -->
+  <div aria-hidden="true" style="position:fixed;left:0;top:0;bottom:0;width:64px;z-index:20;background:#F4F4EF;border-right:1px solid #D3D8D1;">
+    <div style="position:absolute;right:0;top:5%;height:45%;width:2px;background:#0F7B63;"></div>
+    <div style="position:absolute;right:0;top:50%;height:45%;width:2px;background:linear-gradient(180deg,#6B4BDE,rgba(107,75,222,.12));"></div>
+    <sc-for list="{{ rulerTicks }}" as="t" hint-placeholder-count="41"><div style="{{ t.style }}"><span style="{{ t.labelStyle }}">{{ t.label }}</span></div></sc-for>
+    <div style="position:absolute;left:0;right:0;top:50%;border-top:2px dashed #0F7B63;"></div>
+    <div style="{{ cursor.style }}"><span style="{{ cursor.dot }}"></span><span style="font-size:13px;font-weight:600;line-height:1;">{{ cursor.year }}</span></div>
+  </div>
+  <!-- PILASTRE -->
+  <div aria-hidden="true" style="position:fixed;right:0;top:0;bottom:0;width:80px;z-index:20;display:flex;flex-direction:column;">
+    <div style="height:20px;margin-left:-8px;background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border:1px solid #AEB8B0;"></div>
+    <div style="height:10px;background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border-bottom:3px solid #0F7B63;"></div>
+    <div style="position:relative;flex:1;margin:0 8px;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(15,26,23,.10) 10px 11px),linear-gradient(180deg,transparent 40%,rgba(107,75,222,.42)),linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);overflow:hidden;">
+      <div style="position:absolute;left:0;right:0;bottom:0;height:45%;background:repeating-linear-gradient(180deg,rgba(107,75,222,.28) 0 2px,transparent 2px 5px);animation:scan 3s linear infinite;-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent);"></div>
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+        <span style="writing-mode:vertical-rl;font-family:'Young Serif',serif;font-size:17px;letter-spacing:.4em;text-transform:uppercase;color:rgba(15,26,23,.38);white-space:nowrap;">Memoria futuri · MMXXVI</span>
+      </div>
+    </div>
+    <div style="height:10px;background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border-top:1px solid #AEB8B0;"></div>
+    <div style="height:22px;margin-left:-8px;background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border:1px solid #AEB8B0;"></div>
+  </div>
+
+  <!-- HEADER -->
+  <header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding:20px clamp(20px,4vw,56px);border-bottom:1px solid #D3D8D1;position:relative;z-index:5;">
+    <a href="#" onClick="{{ goHome }}" style="display:inline-flex;align-items:center;gap:14px;color:#0F1A17;text-decoration:none;white-space:nowrap;font-family:'Young Serif',serif;font-size:26px;line-height:1;">
+      <span style="width:16px;height:16px;transform:rotate(45deg);border:1px solid #0F7B63;box-shadow:0 8px 24px -8px rgba(15,26,23,.3);background:radial-gradient(circle,#0F7B63 0 20%,transparent 24%);"></span>
+      Mémoires du Futur
+    </a>
+    <nav aria-label="Navigation principale" style="display:flex;flex-wrap:wrap;gap:4px 18px;">
+      <a href="#" onClick="{{ goUnderstand }}" style="color:#4F5B55;text-decoration:none;padding:6px 0;letter-spacing:.02em;white-space:nowrap;font-size:17px;" style-hover="color:#0F1A17">Comprendre</a>
+      <a href="#" onClick="{{ goRooms }}" style="color:#4F5B55;text-decoration:none;padding:6px 0;letter-spacing:.02em;white-space:nowrap;font-size:17px;" style-hover="color:#0F1A17">Les salles</a>
+      <a href="#" onClick="{{ goThreads }}" style="color:#4F5B55;text-decoration:none;padding:6px 0;letter-spacing:.02em;white-space:nowrap;font-size:17px;" style-hover="color:#0F1A17">Les fils du temps</a>
+      <a href="#" onClick="{{ goTour }}" style="color:#4F5B55;text-decoration:none;padding:6px 0;letter-spacing:.02em;white-space:nowrap;font-size:17px;" style-hover="color:#0F1A17">Visite guidée</a>
+      <a href="#" onClick="{{ goEphemeral }}" style="color:#4F5B55;text-decoration:none;padding:6px 0;letter-spacing:.02em;white-space:nowrap;font-size:17px;" style-hover="color:#0F1A17">Les hasards heureux</a>
+    </nav>
+    <a href="#" onClick="{{ goDefis }}" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 8px;background:#6B4BDE;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;white-space:nowrap;box-shadow:0 6px 16px -6px rgba(107,75,222,.6);" style-hover="background:#5B3FD0"><span style="width:28px;height:28px;border-radius:50%;background:#FFFFFF;color:#6B4BDE;display:grid;place-items:center;font-family:'Young Serif',serif;font-size:15px;">J</span>Espace jury · Les 5 défis</a>
+  </header>
+
+  <!-- ============ ACCUEIL ============ -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <main style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,56px) 40px;">
+
+    <section style="display:flex;flex-wrap:wrap;align-items:center;gap:48px;padding:clamp(32px,6vw,80px) 0 clamp(48px,7vw,96px);">
+      <div style="flex:1 1 380px;min-width:0;">
+        <p style="display:flex;align-items:center;gap:14px;margin:0 0 20px;color:#0F7B63;font-size:16px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;"><span style="width:40px;height:1px;background:#0F7B63;"></span>MMVI — MMXLVI · Les réussites de l'Humanité</p>
+        <h1 style="font-family:'Young Serif',serif;font-size:clamp(2.6rem,6vw,5rem);line-height:1.06;margin:0 0 28px;text-wrap:balance;">Le Musée des <span style="color:#0F7B63;">Mémoires</span> <span aria-label="du Futur" style="color:#6B4BDE;white-space:nowrap;"><span style="display:inline-block;animation:dissolve 7s ease-in-out 0.00s infinite;">d</span><span style="display:inline-block;animation:dissolve 7s ease-in-out 0.11s infinite;">u</span> <span style="display:inline-block;animation:dissolve 7s ease-in-out 0.33s infinite;">F</span><span style="display:inline-block;animation:dissolve 7s ease-in-out 0.44s infinite;">u</span><span style="display:inline-block;animation:dissolve 7s ease-in-out 0.55s infinite;">t</span><span style="display:inline-block;animation:dissolve 7s ease-in-out 0.66s infinite;">u</span><span style="display:inline-block;animation:dissolve 7s ease-in-out 0.77s infinite;">r</span></span></h1>
+        <p style="max-width:34rem;color:#4F5B55;margin:0 0 14px;">En tapant quelques mots dans le prompt d'une IA obscure, nous avons été envoyés vingt ans dans le futur. Nous y avons vu les inventions de 2046, puis nous sommes revenus en 2026.</p>
+        <p style="max-width:34rem;color:#4F5B55;margin:0 0 24px;">Ce musée partage ce que nous avons vu, pour inspirer celles et ceux qui bâtiront ce futur dès aujourd'hui.</p>
+        <p style="font-family:'Young Serif',serif;font-size:clamp(1.5rem,3.4vw,2rem);color:#6B4BDE;margin:0 0 36px;opacity:.9;">Vos souvenirs du futur s'effacent. Le temps presse.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;">
+          <a href="#" onClick="{{ goTour }}" style="display:inline-flex;align-items:center;min-height:56px;padding:0 34px;background:#0F7B63;color:#F4F4EF;font-weight:600;font-size:19px;text-decoration:none;" style-hover="background:#0B5E4B">Commencer la visite</a>
+          <a href="#" onClick="{{ goRooms }}" style="display:inline-flex;align-items:center;min-height:56px;padding:0 30px;border:1px solid #0F7B63;color:#0F7B63;font-weight:600;font-size:19px;text-decoration:none;" style-hover="background:rgba(15,123,99,.12)">Entrer dans les salles</a>
+        </div>
+      </div>
+
+      <div aria-hidden="true" style="flex:1 1 320px;display:flex;flex-direction:column;align-items:center;">
+        <div style="position:relative;width:min(100%,27rem);aspect-ratio:1;">
+          <div style="position:absolute;left:50%;top:-22px;width:34px;height:26px;margin-left:-17px;background:linear-gradient(90deg,#9AA59D,#F3F5F0,#9AA59D);border:1px solid #9AA59D;border-radius:4px 4px 0 0;"></div>
+          <div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 38%,#FFFFFF,#E8EDE7 72%);border:1px solid #D3D8D1;box-shadow:0 30px 60px -20px rgba(15,26,23,.35),inset 0 0 0 14px #F4F6F2,inset 0 0 0 15px #C9D0CA;-webkit-mask-image:linear-gradient(90deg,#000 50%,rgba(0,0,0,0) 104%);mask-image:linear-gradient(90deg,#000 50%,rgba(0,0,0,0) 104%);"></div>
+          <div style="position:absolute;inset:0;-webkit-mask-image:linear-gradient(90deg,#000 48%,rgba(0,0,0,.28) 100%);mask-image:linear-gradient(90deg,#000 48%,rgba(0,0,0,.28) 100%);">
+            <sc-for list="{{ ticks }}" as="t" hint-placeholder-count="41"><div style="{{ t.style }}"></div></sc-for>
+            <div style="position:absolute;inset:25%;border-radius:50%;border:1px dashed #9AA59D;"></div>
+            <sc-for list="{{ ringDots }}" as="d" hint-placeholder-count="9"><span style="{{ d.style }}"></span></sc-for>
+          </div>
+          <div style="position:absolute;left:50%;top:6%;width:2px;height:44%;margin-left:-1px;transform-origin:50% 100%;background:linear-gradient(180deg,#0F7B63,rgba(15,123,99,.0));animation:spin 60s linear infinite;"></div>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <div style="font-family:'Young Serif',serif;font-size:clamp(3rem,9vw,5rem);line-height:1;color:#0F1A17;">2026</div>
+            <div style="font-size:16px;letter-spacing:.18em;text-transform:uppercase;color:#0F7B63;font-weight:600;margin-top:6px;">aujourd'hui</div>
+          </div>
+          <div style="position:absolute;left:50%;top:-6px;width:2px;height:30px;margin-left:-1px;background:#0F1A17;"></div>
+          <div style="position:absolute;left:7%;bottom:21%;font-size:15px;color:#4F5B55;letter-spacing:.1em;">2006</div>
+          <div style="position:absolute;right:7%;bottom:21%;font-size:15px;font-weight:600;color:#5B3FD0;letter-spacing:.1em;">2046</div>
+          <div style="position:absolute;inset:-6%;border-radius:50%;border:1px dashed rgba(15,123,99,.35);pointer-events:none;"></div>
+          <sc-for list="{{ relics }}" as="r" hint-placeholder-count="6">
+            <div style="{{ r.style }}">
+              <div style="{{ r.frame }}"><image-slot id="{{ r.slot }}" shape="circle" placeholder="{{ r.ph }}"></image-slot></div>
+              <div style="{{ r.labelStyle }}">{{ r.label }}</div>
+            </div>
+          </sc-for>
+          <sc-for list="{{ particles }}" as="p" hint-placeholder-count="22"><span style="{{ p.style }}"></span></sc-for>
+        </div>
+        <a href="#" onClick="{{ goTour }}" onMouseEnter="{{ tearTicket }}" onMouseLeave="{{ mendTicket }}" aria-label="Ticket d'entrée : commencer la visite" style="position:relative;z-index:3;display:flex;margin-top:28px;transform:rotate(-4deg);text-decoration:none;color:#0F1A17;filter:drop-shadow(0 14px 18px rgba(15,26,23,.28));">
+          <div style="width:15.5rem;padding:16px 20px;background:linear-gradient(135deg,#FFFFFF,#EEF3EE);border:0;-webkit-mask:radial-gradient(circle at 100% 0,transparent 10px,#000 11px) top/100% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 10px,#000 11px) bottom/100% 51% no-repeat;mask:radial-gradient(circle at 100% 0,transparent 10px,#000 11px) top/100% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 10px,#000 11px) bottom/100% 51% no-repeat;">
+            <div style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#0F7B63;font-weight:600;">Musée des Mémoires du Futur</div>
+            <div style="font-family:'Young Serif',serif;font-size:34px;line-height:1.05;margin:4px 0 2px;">Admission</div>
+            <div style="font-size:15px;color:#4F5B55;">Visite <strong style="color:#0F7B63;">2006</strong> → <strong style="color:#6B4BDE;">2046</strong></div>
+            <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #C9D0CA;display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#4F5B55;"><span>Valable jusqu'à l'effacement</span><span style="font-family:ui-monospace,Consolas,monospace;">N° MMXXVI·0412</span></div>
+          </div>
+          <div style="width:2px;background:repeating-linear-gradient(180deg,#9AA59D 0 5px,transparent 5px 10px);"></div>
+          <div style="{{ stubStyle }}">
+            <span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;letter-spacing:.3em;text-transform:uppercase;font-weight:600;">Entrée</span>
+            <span style="width:26px;height:60px;background:repeating-linear-gradient(180deg,#F4F4EF 0 2px,transparent 2px 3px,#F4F4EF 3px 6px,transparent 6px 8px);"></span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- VOYAGE -->
+    <section id="comprendre" style="padding:8px 0 80px;">
+      <div style="padding:clamp(28px,4vw,56px);background:#0F1A17;color:#F4F4EF;">
+        <p style="margin:0 0 14px;color:#7FD6BE;font-size:16px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;">Le musée en une phrase</p>
+        <p style="font-family:'Young Serif',serif;font-size:clamp(1.7rem,3.8vw,2.9rem);line-height:1.18;margin:0;max-width:60rem;text-wrap:balance;">Un musée en ligne qui expose <span style="color:#7FD6BE;">les réussites de l'Humanité</span>, d'hier, d'aujourd'hui et de demain, reliées entre elles par des <span style="color:#B7A6FF;">fils du temps</span>.</p>
+      </div>
+      <div style="margin:56px 0 36px;">
+        <p style="margin:0 0 8px;color:#0F7B63;font-size:16px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;">L'histoire derrière le musée</p>
+        <h2 style="font-family:'Young Serif',serif;font-size:clamp(2.1rem,4.6vw,3.2rem);line-height:1.05;margin:0 0 14px;text-wrap:balance;">Un voyage de vingt ans, rapporté en cinq salles</h2>
+        <p style="font-family:'Young Serif',serif;font-size:clamp(1.3rem,2.4vw,1.7rem);color:#4F5B55;margin:0;">Nous avons voyagé. Nous avons rapporté. <span style="color:#6B4BDE;">Nous oublions.</span></p>
+      </div>
+      <div id="voyage-steps" style="position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:20px;">
+        <div aria-hidden="true" style="position:absolute;left:11px;right:0;top:10px;height:3px;background:#E1E5DF;"></div>
+        <div aria-hidden="true" style="{{ v.track }}"></div>
+
+        <div style="{{ v.card1 }}">
+          <div style="position:relative;min-height:72px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:14px;">
+  <span style="{{ v.dot1 }}"></span>
+  <span style="font-size:15px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;color:#0F7B63;">2026 · La nuit du prompt</span></div>
+          <div style="flex:1;display:flex;flex-direction:column;padding:28px;background:#0F1A17;color:#F4F4EF;position:relative;overflow:hidden;">
+            <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:20px;"><span style="font-family:'Young Serif',serif;font-size:46px;line-height:1;color:#7FD6BE;">I</span><h3 style="font-family:'Young Serif',serif;font-size:28px;margin:0;">Le saut</h3></div>
+            <div style="border:1px solid #2A3A35;background:#0A1310;font-family:ui-monospace,Consolas,monospace;font-size:16px;margin-bottom:20px;">
+              <div style="display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid #2A3A35;"><i style="width:9px;height:9px;border-radius:50%;background:#3C4D47;"></i><i style="width:9px;height:9px;border-radius:50%;background:#3C4D47;"></i><i style="width:9px;height:9px;border-radius:50%;background:#3C4D47;"></i></div>
+              <div style="padding:12px 14px;line-height:1.6;"><div style="color:#7FD6BE;">$ prompt</div><div style="display:flex;"><span>&gt;&nbsp;</span><span style="{{ v.typed }}">Montre-nous 2046</span><span style="display:inline-block;width:9px;height:18px;background:#9B84F2;animation:blink 1s steps(1) infinite;align-self:center;"></span></div></div>
+            </div>
+            <div aria-hidden="true" style="{{ v.flash }}"></div>
+            <p style="margin:0;color:#D3D8D1;">Quelques mots tapés dans une IA obscure : <strong style="color:#FFFFFF;">un prompt</strong>, et nous avons traversé vingt ans en une nuit.</p>
+            <a href="#" onClick="{{ goPrompt }}" style="margin-top:auto;padding-top:14px;font-weight:600;text-decoration:none;color:#7FD6BE;" style-hover="text-decoration:underline">Voir l'œuvre « Le prompt » →</a>
+          </div>
+        </div>
+
+        <div style="{{ v.card2 }}">
+          <div style="position:relative;min-height:72px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:14px;">
+  <span style="{{ v.dot2 }}"></span>
+  <span style="font-size:15px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;color:#6B4BDE;">2046 · Le futur</span></div>
+          <div style="flex:1;display:flex;flex-direction:column;padding:28px;background:linear-gradient(180deg,#FFFFFF,#EEF2ED);border:1px solid #D3D8D1;">
+            <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:20px;"><span style="font-family:'Young Serif',serif;font-size:46px;line-height:1;color:#0F7B63;">II</span><h3 style="font-family:'Young Serif',serif;font-size:28px;margin:0;">Le butin</h3></div>
+            <div style="margin-bottom:20px;"><div aria-hidden="true" style="width:100%;max-width:17rem;margin:0 auto;">
+  <div style="height:34px;clip-path:polygon(0 100%,50% 0,100% 100%);background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);"></div>
+  <div style="height:8px;background:#0F1A17;"></div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:0 6px;"><div style="height:104px;background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(15,26,23,.1) 6px 7px),linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border-top:4px solid #0F7B63;display:flex;align-items:center;justify-content:center;"><span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:600;letter-spacing:.08em;color:#0F1A17;">Santé</span></div><div style="height:104px;background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(15,26,23,.1) 6px 7px),linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border-top:4px solid #0F7B63;display:flex;align-items:center;justify-content:center;"><span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:600;letter-spacing:.08em;color:#0F1A17;">Climat</span></div><div style="height:104px;background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(15,26,23,.1) 6px 7px),linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border-top:4px solid #0F7B63;display:flex;align-items:center;justify-content:center;"><span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:600;letter-spacing:.08em;color:#0F1A17;">Espace</span></div><div style="height:104px;background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(15,26,23,.1) 6px 7px),linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border-top:4px solid #0F7B63;display:flex;align-items:center;justify-content:center;"><span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:600;letter-spacing:.08em;color:#0F1A17;">Numérique</span></div><div style="height:104px;background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(15,26,23,.1) 6px 7px),linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border-top:4px solid #0F7B63;display:flex;align-items:center;justify-content:center;"><span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:600;letter-spacing:.08em;color:#0F1A17;">Société</span></div></div>
+  <div style="height:8px;margin:0 -4px;background:#C9D0CA;"></div><div style="height:8px;margin:0 -10px;background:#AEB8B0;"></div></div></div>
+            <p style="margin:0;color:#4F5B55;">Nous avons rapporté les réussites de 2046, rangées en <strong style="color:#0F1A17;">cinq salles</strong> : Santé, Climat, Espace, Numérique, Société.</p>
+            <a href="#" onClick="{{ goRooms }}" style="margin-top:auto;padding-top:14px;font-weight:600;text-decoration:none;color:#0F7B63;" style-hover="text-decoration:underline">Entrer dans les salles →</a>
+          </div>
+        </div>
+
+        <div style="{{ v.card3 }}">
+          <div style="position:relative;min-height:72px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:14px;">
+  <span style="{{ v.dot3 }}"></span>
+  <span style="font-size:15px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;color:#0F7B63;">2026 · Le retour</span></div>
+          <div style="flex:1;display:flex;flex-direction:column;padding:28px;background:radial-gradient(ellipse at 50% 30%,#F1ECFF,#E3DAFF 70%,#D6CAFB);box-shadow:inset 0 0 40px 10px rgba(255,255,255,.8);">
+            <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:20px;"><span style="font-family:'Young Serif',serif;font-size:46px;line-height:1;color:#5B3FD0;">III</span><h3 style="font-family:'Young Serif',serif;font-size:28px;margin:0;">L'effacement</h3></div>
+            <div style="padding:22px 0 30px;"><div aria-hidden="true" style="position:relative;width:64px;height:128px;margin:0 auto;">
+  <div style="position:absolute;left:-10px;right:-10px;top:-12px;height:12px;background:#0F1A17;"></div>
+  <div style="position:absolute;left:-10px;right:-10px;bottom:-12px;height:12px;background:#0F1A17;"></div>
+  <div style="position:absolute;left:0;right:0;top:0;height:50%;clip-path:polygon(0 0,100% 0,50% 100%);background:rgba(15,26,23,.12);"><div style="position:absolute;inset:0;background:#6B4BDE;animation:sandTop 9s linear infinite;"></div></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:50%;clip-path:polygon(50% 0,100% 100%,0 100%);background:rgba(15,26,23,.12);"><div style="position:absolute;inset:0;background:#6B4BDE;animation:sandBottom 9s linear infinite;"></div></div>
+  <div style="position:absolute;left:50%;top:48%;width:2px;height:20%;margin-left:-1px;background:#6B4BDE;"></div></div></div>
+            <p style="margin:0;color:#3B3466;">Nos souvenirs du futur <strong style="color:#5B3FD0;">s'effacent</strong>. À vous de les retenir, et de bâtir ce futur dès aujourd'hui.</p>
+            <a href="#" onClick="{{ goTour }}" style="margin-top:auto;padding-top:14px;font-weight:600;text-decoration:none;color:#5B3FD0;" style-hover="text-decoration:underline">Commencer la visite →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div aria-hidden="true" style="position:relative;margin:0 0 64px;"><div style="height:1px;background:#C9D0CA;"></div><div style="height:10px;margin:4px 0;background:repeating-linear-gradient(90deg,#C9D0CA 0 12px,transparent 12px 22px);"></div><div style="height:1px;background:#C9D0CA;"></div><span style="position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;transform:rotate(45deg);background:#F4F4EF;border:1px solid #0F7B63;"></span></div>
+    <!-- COLONNADE -->
+    <section id="salles" style="padding:32px 0 72px;">
+      <p style="margin:0 0 8px;color:#0F7B63;font-size:16px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;">Plan du musée</p>
+      <h2 style="font-family:'Young Serif',serif;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.05;margin:0 0 12px;">Un temple pour cinq salles</h2>
+      <p style="max-width:40rem;color:#4F5B55;margin:0 0 48px;">Chaque colonne soutient une famille de réussites humaines. Dans chaque salle, un fil du temps relie le passé, le présent et le futur : une œuvre vient d'une autre et mène à la suivante.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end;justify-content:center;">
+    <figure style="flex:0 1 12.5rem;min-width:10rem;margin:0;">
+      <div style="position:relative;height:22rem;border-radius:6rem 6rem 0 0;background:linear-gradient(180deg,#DDE3DC,#F4F6F2);box-shadow:inset 0 14px 30px -10px rgba(15,26,23,.35);padding:10px 10px 0;">
+    <div style="position:relative;width:100%;height:100%;">
+      <image-slot id="statue-passe" shape="rect" fit="cover" src="https://commons.wikimedia.org/wiki/Special:FilePath/Victoire_de_Samothrace_-_Musee_du_Louvre_-_20190812.jpg?width=700" credit="Wikimedia Commons · CC0" credit-href="https://commons.wikimedia.org/wiki/File:Victoire_de_Samothrace_-_Musee_du_Louvre_-_20190812.jpg" mask="inset(0 round 5.4rem 5.4rem 0 0)" placeholder="Statue antique en marbre — ex. Victoire de Samothrace (Wikimedia Commons)"></image-slot>
+      
+    </div></div>
+      <div style="height:12px;margin:0 -6px;background:linear-gradient(90deg,#BCC5BE,#F3F5F0 30%,#DCE2DC 75%,#AEB8B0);border:1px solid #AEB8B0;"></div><div style="height:26px;margin:0 6px;background:linear-gradient(90deg,#AEB8B0,#E8EDE7 35%,#C9D0CA);"></div>
+      <div style="margin-top:14px;padding:10px 12px;background:#FFFFFF;border:1px solid #D3D8D1;font-size:15px;line-height:1.4;box-shadow:0 6px 14px -10px rgba(15,26,23,.4);">
+  <div style="font-family:'Young Serif',serif;font-size:17px;color:#0F1A17;">Victoire de Samothrace</div>
+  <div style="color:#4F5B55;">vers 190 av. J.-C. · marbre de Paros</div>
+  <div style="color:#0F7B63;font-weight:600;margin-top:4px;">Passé · gardienne du temple</div></div>
+    </figure>
+    <div style="flex:1 1 520px;min-width:0;">
+        <div aria-hidden="true" style="position:relative;height:110px;clip-path:polygon(0 100%,50% 0,100% 100%);background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);"><div style="position:absolute;left:3%;right:3%;top:14px;bottom:0;clip-path:polygon(0 100%,50% 0,100% 100%);background:#F4F4EF;"></div><div style="position:absolute;left:50%;top:52px;width:18px;height:18px;margin-left:-9px;transform:rotate(45deg);background:#0F7B63;box-shadow:0 0 0 4px #FFFFFF,0 0 0 5px #0F7B63;"></div></div>
+        <div style="background:#0F1A17;color:#F4F4EF;padding:14px 12px;text-align:center;letter-spacing:.34em;font-size:15px;font-weight:600;text-transform:uppercase;">Les réussites de l'Humanité · MMVI — MMXLVI</div>
+        <div style="height:10px;"></div>
+        <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.6vw,20px);align-items:end;">
+        <sc-for list="{{ rooms }}" as="room" hint-placeholder-count="5">
+          <a href="#" onClick="{{ room.go }}" style="display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#0F1A17;" style-hover="filter:drop-shadow(0 10px 24px rgba(15,123,99,.35))">
+            <div style="width:100%;height:16px;background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border:1px solid #AEB8B0;"></div>
+            <div style="width:84%;height:20px;background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border:1px solid #AEB8B0;border-top:0;border-radius:0 0 50% 50% / 0 0 100% 100%;"></div>
+            <div style="width:74%;height:5px;background:#0F7B63;"></div>
+            <div style="position:relative;width:74%;height:{{ room.h }};background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(15,26,23,.10) 10px 11px),linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 0 22px;">
+              <span style="width:46px;height:46px;border-radius:50%;background:#FFFFFF;border:1px solid #0F7B63;display:grid;place-items:center;font-family:'Young Serif',serif;font-size:20px;color:#0F7B63;box-shadow:0 2px 8px rgba(15,26,23,.2);">{{ room.num }}</span>
+              <div style="width:calc(100% + 24px);margin:0 -12px;background:#0F1A17;color:#F4F4EF;padding:12px 4px;text-align:center;box-shadow:0 8px 18px -6px rgba(15,26,23,.5);">
+                <div style="font-family:'Young Serif',serif;font-size:clamp(14px,1.6vw,24px);line-height:1.05;hyphens:auto;" lang="fr">{{ room.name }}</div>
+                <div style="color:#9FE0CC;font-size:16px;margin-top:4px;">{{ room.period }}</div>
+                <div style="color:#D3D8D1;font-size:16px;">{{ room.count }}</div>
+              </div>
+            </div>
+            <div style="width:84%;height:14px;background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border:1px solid #AEB8B0;border-bottom:0;border-radius:50% 50% 0 0 / 100% 100% 0 0;"></div>
+            <div style="width:100%;height:18px;background:linear-gradient(90deg,#BCC5BE,#F3F5F0 28%,#FFFFFF 44%,#DCE2DC 74%,#AEB8B0);border:1px solid #AEB8B0;"></div>
+          </a>
+        </sc-for>
+      </div>
+        <div aria-hidden="true" style="margin-top:0;"><div style="height:12px;background:#C9D0CA;margin:0 -1%;border:1px solid #AEB8B0;"></div><div style="height:12px;background:#B9C2BB;margin:0 -2%;border:1px solid #AEB8B0;border-top:0;"></div><div style="height:12px;background:#A9B3AB;margin:0 -3%;"></div></div>
+        <div aria-hidden="true" style="height:70px;margin:0 -3%;background:conic-gradient(#E4E8E2 25%,#F7F8F4 0 50%,#E4E8E2 0 75%,#F7F8F4 0) 0 0/56px 56px;transform:perspective(380px) rotateX(52deg);transform-origin:top;-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent);"></div>
+      </div>
+    <figure style="flex:0 1 12.5rem;min-width:10rem;margin:0;">
+      <div style="position:relative;height:22rem;border-radius:6rem 6rem 0 0;background:linear-gradient(180deg,#DDE3DC,#F4F6F2);box-shadow:inset 0 14px 30px -10px rgba(15,26,23,.35);padding:10px 10px 0;">
+    <div style="position:relative;width:100%;height:100%;">
+      <image-slot id="statue-futur" shape="rect" fit="cover" src="assets/victoire-2046.jpeg" mask="inset(0 round 5.4rem 5.4rem 0 0)" placeholder="La même statue, en version hologramme 2046"></image-slot>
+      <div style="position:absolute;inset:0;pointer-events:none;border-radius:5.4rem 5.4rem 0 0;overflow:hidden;"><div style="position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);mix-blend-mode:soft-light;animation:shine 5s ease-in-out infinite;"></div></div>
+    </div></div>
+      <div style="height:12px;margin:0 -6px;background:linear-gradient(90deg,#BCC5BE,#F3F5F0 30%,#DCE2DC 75%,#AEB8B0);border:1px solid #AEB8B0;"></div><div style="height:26px;margin:0 6px;background:linear-gradient(90deg,#AEB8B0,#E8EDE7 35%,#C9D0CA);"></div>
+      <div style="margin-top:14px;padding:10px 12px;background:#FFFFFF;border:1px dashed #6B4BDE;font-size:15px;line-height:1.4;box-shadow:0 6px 14px -10px rgba(15,26,23,.4);">
+  <div style="font-family:'Young Serif',serif;font-size:17px;color:#0F1A17;">Victoire, version 2046</div>
+  <div style="color:#4F5B55;">2046 · aluminium brossé</div>
+  <div style="color:#6B4BDE;font-weight:600;margin-top:4px;">Futur · souvenir qui s'efface</div></div>
+    </figure>
+    </div>
+    </section>
+
+    <div aria-hidden="true" style="position:relative;margin:0 0 64px;"><div style="height:1px;background:#C9D0CA;"></div><div style="height:10px;margin:4px 0;background:repeating-linear-gradient(90deg,#C9D0CA 0 12px,transparent 12px 22px);"></div><div style="height:1px;background:#C9D0CA;"></div><span style="position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;transform:rotate(45deg);background:#F4F4EF;border:1px solid #0F7B63;"></span></div>
+    <!-- LIRE -->
+    <section id="lire" style="padding:8px 0 80px;">
+      <p style="margin:0 0 8px;color:#0F7B63;font-size:16px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;">Comment lire une œuvre</p><h2 style="font-family:'Young Serif',serif;font-size:clamp(2.1rem,4.6vw,3.2rem);line-height:1.05;margin:0 0 14px;text-wrap:balance;">Trois temps, trois états visuels</h2>
+      <p style="max-width:44rem;color:#4F5B55;margin:0 0 36px;">Dans chaque salle, le temps se lit à l'œil : ce qui est net est arrivé, ce qui est pâle est un souvenir du futur. Rien n'est jamais caché, seulement estompé.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;">
+        <div style="flex:1 1 15rem;padding:22px 24px;background:#FFFFFF;border:1px solid #0F7B63;"><p style="margin:0;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#0F7B63;font-weight:600;">Passé · 2006 → 2025</p><div style="font-family:'Young Serif',serif;font-size:46px;line-height:1.1;margin:6px 0;">Net</div><p style="margin:0 0 14px;color:#4F5B55;">L'histoire, sourcée et documentée.</p><span style="display:inline-block;padding:1px 14px;border:1px solid #1E6B3A;border-radius:999px;color:#1E6B3A;font-size:16px;font-weight:600;">● Documenté</span></div>
+        <div aria-hidden="true" style="flex:0 0 36px;display:grid;place-items:center;color:#0F7B63;font-size:28px;">→</div>
+        <div style="flex:1 1 15rem;padding:22px 24px;background:#FFFFFF;border:1px solid #0F7B63;box-shadow:0 0 0 4px #F4F4EF,0 0 0 5px #0F7B63;"><p style="margin:0;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#0F7B63;font-weight:600;">Présent · 2026</p><div style="font-family:'Young Serif',serif;font-size:46px;line-height:1.1;margin:6px 0;">Aujourd'hui</div><p style="margin:0 0 14px;color:#4F5B55;">Le point de départ de tous les fils.</p><span style="display:inline-block;padding:1px 14px;border:1px solid #A8531A;border-radius:999px;color:#A8531A;font-size:16px;font-weight:600;">? Non vérifié</span></div>
+        <div aria-hidden="true" style="flex:0 0 36px;display:grid;place-items:center;color:#0F7B63;font-size:28px;">→</div>
+        <div style="flex:1 1 15rem;padding:22px 24px;background:#FFFFFF;border:1px solid #6B4BDE;opacity:.78;border-style:dashed;"><p style="margin:0;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#6B4BDE;font-weight:600;">Futur · 2027 → 2046</p><div style="font-family:'Young Serif',serif;font-size:46px;line-height:1.1;margin:6px 0;">Estompé</div><p style="margin:0 0 14px;color:#4F5B55;">Un souvenir du futur : pâle, mais toujours lisible.</p><span style="display:inline-block;padding:1px 14px;border:1px solid #5B3FD0;border-radius:999px;color:#5B3FD0;font-size:16px;font-weight:600;">◐ Projeté</span> <span style="display:inline-block;padding:1px 14px;border:1px solid #A02C8C;border-radius:999px;color:#A02C8C;font-size:16px;font-weight:600;">✦ Fiction</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:20px;margin-top:28px;">
+        <div style="padding:22px 24px;border:1px solid #D3D8D1;background:#FFFFFF;"><h3 style="font-family:'Young Serif',serif;font-size:24px;margin:0 0 8px;">Un fil, pas une liste</h3><p style="margin:0;color:#4F5B55;">Chaque œuvre porte deux boutons : <strong>« D'où ça vient »</strong> et <strong>« Où ça mène »</strong>. On suit une invention de 2006 à 2046 comme une visite guidée.</p></div>
+        <div style="padding:22px 24px;border:1px solid #D3D8D1;background:#FFFFFF;"><h3 style="font-family:'Young Serif',serif;font-size:24px;margin:0 0 8px;">Honnêteté radicale</h3><p style="margin:0;color:#4F5B55;">Chaque œuvre affiche son statut, ses sources et son origine : savant un peu fou, concours Lépine, hasard heureux. Aucune fausse certitude sur le futur.</p></div>
+      </div>
+    
+      <div id="lire-stamps" style="margin-top:44px;padding:32px clamp(20px,3vw,40px);background:#FFFFFF;border:1px solid #D3D8D1;">
+        <p style="margin:0 0 6px;color:#0F7B63;font-size:15px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;">Les cachets du musée</p>
+        <p style="margin:0 0 28px;color:#4F5B55;max-width:40rem;">Chaque œuvre porte un cachet. Il dit honnêtement d'où vient ce que vous lisez.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:28px 20px;">
+          <sc-for list="{{ stamps }}" as="st" hint-placeholder-count="4">
+            <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;">
+              <div style="{{ st.style }}">
+                <div style="{{ st.inner }}">
+                  <span style="font-size:30px;line-height:1;">{{ st.glyph }}</span>
+                  <span style="font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.1;">{{ st.label }}</span>
+                  <span style="font-size:11px;letter-spacing:.2em;">MMXXVI</span>
+                </div>
+              </div>
+              <p style="margin:0;color:#4F5B55;font-size:16px;max-width:14rem;">{{ st.text }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <div aria-hidden="true" style="position:relative;margin:0 0 64px;"><div style="height:1px;background:#C9D0CA;"></div><div style="height:10px;margin:4px 0;background:repeating-linear-gradient(90deg,#C9D0CA 0 12px,transparent 12px 22px);"></div><div style="height:1px;background:#C9D0CA;"></div><span style="position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;transform:rotate(45deg);background:#F4F4EF;border:1px solid #0F7B63;"></span></div>
+    <!-- LES FILS -->
+    <section id="fils" style="padding:24px 0 72px;height:300vh;">
+      <p style="margin:0 0 8px;color:#0F7B63;font-size:16px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;">Tous les fils</p>
+      <h2 style="font-family:'Young Serif',serif;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.05;margin:0 0 12px;">Ce qui est net, puis ce qui s'efface</h2>
+      <p style="max-width:40rem;color:#4F5B55;margin:0 0 40px;">Chaque ligne est une salle, chaque étiquette une invention. Faites défiler la page : le temps avance avec vous. Après 2026, les souvenirs du futur apparaissent… et se brouillent.</p>
+      <div id="fils-inner" style="position:sticky;top:max(16px, calc(50vh - 260px));padding:0 12px 8px;background:#F4F4EF;">
+      <div style="position:relative;padding:44px 0 12px;margin-left:clamp(92px,11vw,128px);">
+        <div style="position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed #0F7B63;"></div>
+        <div style="position:absolute;left:calc(50% + 12px);top:0;color:#0F7B63;font-family:'Young Serif',serif;font-size:22px;white-space:nowrap;">2026, aujourd'hui</div>
+        <div style="{{ tl.cursor }}"><span style="{{ tl.tag }}">{{ tl.year }}</span></div>
+        <sc-for list="{{ lanes }}" as="lane" hint-placeholder-count="5">
+          <div style="position:relative;height:84px;">
+            <span style="position:absolute;right:calc(100% + 16px);top:30px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#4F5B55;font-weight:600;white-space:nowrap;">{{ lane.name }}</span>
+            <div style="position:absolute;left:0;right:0;top:40px;height:2px;background:#E1E5DF;"></div>
+            <div style="{{ tl.track }}"></div>
+            <sc-for list="{{ lane.chips }}" as="c" hint-placeholder-count="1">
+              <div style="{{ c.wrap }}">
+                <span style="{{ c.stem }}"></span>
+                <a href="#" onClick="{{ c.go }}" aria-label="{{ c.label }}" style="{{ c.dot }}"></a>
+                <div style="{{ c.card }}">
+                  
+                  <a href="#" onClick="{{ c.go }}" title="{{ c.label }}" style="display:block;line-height:1.2;text-decoration:none;color:#0F1A17;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    <span style="{{ c.yearStyle }}">{{ c.year }}</span>
+                    <span style="font-weight:600;">{{ c.title }}</span>
+                  </a>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+        <div style="position:relative;height:24px;margin-top:6px;color:#4F5B55;font-size:16px;">
+          <span style="position:absolute;left:0;">2006</span><span style="position:absolute;left:25%;transform:translateX(-50%);">2016</span><span style="position:absolute;left:75%;transform:translateX(-50%);color:#5B3FD0;">2036</span><span style="position:absolute;right:0;color:#5B3FD0;">2046</span>
+        </div>
+      </div>
+
+            </div>
+    </section>
+
+    <div aria-hidden="true" style="position:relative;margin:0 0 64px;"><div style="height:1px;background:#C9D0CA;"></div><div style="height:10px;margin:4px 0;background:repeating-linear-gradient(90deg,#C9D0CA 0 12px,transparent 12px 22px);"></div><div style="height:1px;background:#C9D0CA;"></div><span style="position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;transform:rotate(45deg);background:#F4F4EF;border:1px solid #0F7B63;"></span></div>
+    <!-- DEFIS -->
+    <section id="defis" style="padding:8px 0 80px;">
+      <p style="margin:0 0 8px;color:#0F7B63;font-size:16px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;">Pour le jury</p>
+      <h2 style="font-family:'Young Serif',serif;font-size:clamp(2.1rem,4.6vw,3.2rem);line-height:1.05;margin:0 0 14px;text-wrap:balance;">L'arbre des 5 défis</h2>
+      <p style="max-width:44rem;color:#4F5B55;margin:0 0 8px;">Chaque feuille est un défi de la Nuit de l'Info. Suivez la branche de <strong style="color:#0F7B63;">I</strong> à <strong style="color:#6B4BDE;">V</strong> : la feuille vivante devient parchemin, fiche, écran, puis lumière.</p>
+      <div style="padding:24px 0 8px;">
+      <div style="position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:400px 56px 400px;column-gap:0;">
+        <div aria-hidden="true" style="grid-column:1 / -1;grid-row:2;position:relative;">
+          <div id="defis-branch" style="{{ branchStyle }}"></div>
+          <span style="position:absolute;left:0;top:-6px;transform:translateY(-100%);font-family:'Caveat',cursive;font-size:20px;color:#5B4A2E;">commencez ici →</span>
+          <span style="position:absolute;right:0;bottom:-6px;transform:translateY(100%);font-family:'Caveat',cursive;font-size:20px;color:#6B4BDE;">→ 2046</span>
+        </div>
+        <div style="grid-column:1 / span 2;grid-row:1;position:relative;height:400px;display:flex;justify-content:center;animation:sway 6s ease-in-out -1s infinite alternate;transform-origin:50% 100%;">
+      <span aria-hidden="true" style="position:absolute;left:50%;bottom:-34px;width:3px;height:44px;margin-left:-1.5px;background:#0F7B63;border-radius:2px;"></span>
+      <div style="{{ anim.l1.shape }}"><div aria-hidden="true" style="position:absolute;left:50%;top:10px;width:220px;height:380px;margin-left:-110px;filter:drop-shadow(0 16px 16px rgba(15,26,23,.28));"><div style="position:absolute;inset:0;background:#0F7B63;clip-path:path('M110 0 C250 80, 265 290, 110 380 C-45 290, -30 80, 110 0 Z');"></div><div style="position:absolute;inset:0;background:linear-gradient(160deg,#E6F2E4,#B7D9BE);clip-path:path('M110 5 C245 83, 259 289, 110 374 C-39 289, -25 83, 110 5 Z');"></div><div style="{{ anim.l1.tint }}"></div></div>
+      <span aria-hidden="true" style="position:absolute;left:50%;top:24px;bottom:24px;width:1px;background:#0F7B63;opacity:.22;"></span>
+      
+      </div><div style="{{ anim.l1.text }}"><article style="position:relative;z-index:1;width:160px;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:#0F1A17;">
+        <span style="font-family:'Young Serif',serif;font-size:18px;color:#0F7B63;">I</span>
+        <span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#0F7B63;line-height:1.3;">Info ou intox ?</span>
+        <h3 style="font-family:'Young Serif',serif;font-size:19px;line-height:1.12;margin:2px 0 0;">Le Vérificateur</h3>
+        
+        <p style="margin:0;font-size:14px;line-height:1.35;color:#0F1A17;opacity:.88;">Collez un souvenir de 2046 : des règles explicables mesurent sa fiabilité.</p>
+        <a href="#" style="margin-top:8px;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#0F7B63;color:#FFFFFF;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;" style-hover="filter:brightness(1.12)">Tester&nbsp;→</a>
+      </article></div>
+    </div>
+        <div style="grid-column:2 / span 2;grid-row:3;position:relative;height:400px;display:flex;justify-content:center;animation:sway 7s ease-in-out -2s infinite alternate;transform-origin:50% 0;">
+      <span aria-hidden="true" style="position:absolute;left:50%;top:-34px;width:3px;height:44px;margin-left:-1.5px;background:#7A5A22;border-radius:2px;"></span>
+      <div style="{{ anim.l2.shape }}"><div aria-hidden="true" style="position:absolute;left:50%;top:10px;width:220px;height:380px;margin-left:-110px;filter:drop-shadow(0 16px 16px rgba(15,26,23,.28));"><div style="position:absolute;inset:0;background:#8A6A2E;clip-path:path('M110 0 C250 80, 265 290, 110 380 C-45 290, -30 80, 110 0 Z');"></div><div style="position:absolute;inset:0;background:linear-gradient(160deg,#F7EFD9,#E3D0A0);clip-path:path('M110 5 C245 83, 259 289, 110 374 C-39 289, -25 83, 110 5 Z');"></div><div style="{{ anim.l2.tint }}"></div></div>
+      <span aria-hidden="true" style="position:absolute;left:50%;top:24px;bottom:24px;width:1px;background:#7A5A22;opacity:.22;"></span>
+      
+      </div><div style="{{ anim.l2.text }}"><article style="position:relative;z-index:1;width:160px;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:#3E2E10;">
+        <span style="font-family:'Young Serif',serif;font-size:18px;color:#7A5A22;">II</span>
+        <span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#7A5A22;line-height:1.3;">Getlink</span>
+        <h3 style="font-family:'Young Serif',serif;font-size:19px;line-height:1.12;margin:2px 0 0;">La Traversée</h3>
+        <span style="font-family:'Caveat',cursive;font-size:19px;line-height:1;color:#7A5A22;">Il était une fois…</span>
+        <p style="margin:0;font-size:14px;line-height:1.35;color:#3E2E10;opacity:.88;">35 minutes sous la Manche, racontées en 3. Le musée reste ouvert hors ligne.</p>
+        <a href="#" style="margin-top:8px;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#7A5A22;color:#FFFFFF;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;" style-hover="filter:brightness(1.12)">Lancer&nbsp;→</a>
+      </article></div>
+    </div>
+        <div style="grid-column:3 / span 2;grid-row:1;position:relative;height:400px;display:flex;justify-content:center;animation:sway 8s ease-in-out -3s infinite alternate;transform-origin:50% 100%;">
+      <span aria-hidden="true" style="position:absolute;left:50%;bottom:-34px;width:3px;height:44px;margin-left:-1.5px;background:#4F5B55;border-radius:2px;"></span>
+      <div style="{{ anim.l3.shape }}"><div aria-hidden="true" style="position:absolute;left:50%;top:10px;width:220px;height:380px;margin-left:-110px;filter:drop-shadow(0 16px 16px rgba(15,26,23,.28));"><div style="position:absolute;inset:0;background:#9AA59D;clip-path:path('M110 0 C250 80, 265 290, 110 380 C-45 290, -30 80, 110 0 Z');"></div><div style="position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 21px,#DCE3DD 21px 22px),#FFFFFF;clip-path:path('M110 5 C245 83, 259 289, 110 374 C-39 289, -25 83, 110 5 Z');"></div><div style="{{ anim.l3.tint }}"></div></div>
+      <span aria-hidden="true" style="position:absolute;left:50%;top:24px;bottom:24px;width:1px;background:#4F5B55;opacity:.22;"></span>
+      
+      </div><div style="{{ anim.l3.text }}"><article style="position:relative;z-index:1;width:160px;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:#0F1A17;">
+        <span style="font-family:'Young Serif',serif;font-size:18px;color:#4F5B55;">III</span>
+        <span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#4F5B55;line-height:1.3;">Data Detective</span>
+        <h3 style="font-family:'Young Serif',serif;font-size:19px;line-height:1.12;margin:2px 0 0;">Pourquoi ce statut ?</h3>
+        
+        <p style="margin:0;font-size:14px;line-height:1.35;color:#0F1A17;opacity:.88;">Sur une œuvre du musée, on rejoue les règles de preuve, pas à pas.</p>
+        <a href="#" style="margin-top:8px;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#0F1A17;color:#FFFFFF;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;" style-hover="filter:brightness(1.12)">Enquêter&nbsp;→</a>
+      </article></div>
+    </div>
+        <div style="grid-column:4 / span 2;grid-row:3;position:relative;height:400px;display:flex;justify-content:center;animation:sway 7s ease-in-out -2s infinite alternate;transform-origin:50% 0;">
+      <span aria-hidden="true" style="position:absolute;left:50%;top:-34px;width:3px;height:44px;margin-left:-1.5px;background:#5B3FD0;border-radius:2px;"></span>
+      <div style="{{ anim.l4.shape }}"><div aria-hidden="true" style="position:absolute;left:50%;top:10px;width:220px;height:380px;margin-left:-110px;filter:drop-shadow(0 16px 16px rgba(15,26,23,.28));"><div style="position:absolute;inset:0;background:#6B4BDE;clip-path:path('M110 0 C250 80, 265 290, 110 380 C-45 290, -30 80, 110 0 Z');"></div><div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(107,75,222,.07) 0 1px,transparent 1px 12px),repeating-linear-gradient(0deg,rgba(107,75,222,.07) 0 1px,transparent 1px 12px),#F2EFFC;clip-path:path('M110 5 C245 83, 259 289, 110 374 C-39 289, -25 83, 110 5 Z');"></div><div style="{{ anim.l4.tint }}"></div></div>
+      <span aria-hidden="true" style="position:absolute;left:50%;top:24px;bottom:24px;width:1px;background:#5B3FD0;opacity:.22;"></span>
+      <span aria-hidden="true" style="position:absolute;left:38%;right:36%;top:9%;height:5px;background:#6B4BDE;opacity:.35;animation:glitch 2.6s steps(2) infinite;"></span><span aria-hidden="true" style="position:absolute;left:40%;right:38%;top:89%;height:4px;background:#0F7B63;opacity:.35;animation:glitch 3.2s steps(2) -1s infinite;"></span>
+      </div><div style="{{ anim.l4.text }}"><article style="position:relative;z-index:1;width:160px;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:#1E1640;">
+        <span style="font-family:'Young Serif',serif;font-size:18px;color:#5B3FD0;">IV</span>
+        <span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#5B3FD0;line-height:1.3;">Bug dans la matrice</span>
+        <h3 style="font-family:'Young Serif',serif;font-size:19px;line-height:1.12;margin:2px 0 0;">Les anomalies de 2046</h3>
+        
+        <p style="margin:0;font-size:14px;line-height:1.35;color:#1E1640;opacity:.88;">Des failles se cachent dans le musée. Trouvez-les toutes.</p>
+        <a href="#" style="margin-top:8px;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#6B4BDE;color:#FFFFFF;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;" style-hover="filter:brightness(1.12)">Ouvrir le carnet&nbsp;→</a>
+      </article></div>
+    </div>
+        <div style="grid-column:5 / span 2;grid-row:1;position:relative;height:400px;display:flex;justify-content:center;animation:sway 6s ease-in-out -1s infinite alternate;transform-origin:50% 100%;">
+      <span aria-hidden="true" style="position:absolute;left:50%;bottom:-34px;width:3px;height:44px;margin-left:-1.5px;background:#7FD6BE;border-radius:2px;"></span>
+      <div style="{{ anim.l5.shape }}"><div aria-hidden="true" style="position:absolute;left:50%;top:10px;width:220px;height:380px;margin-left:-110px;filter:drop-shadow(0 0 18px rgba(127,214,190,.45));"><div style="position:absolute;inset:0;background:#7FD6BE;clip-path:path('M110 0 C250 80, 265 290, 110 380 C-45 290, -30 80, 110 0 Z');"></div><div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#1B2B26,#0A1310 75%);clip-path:path('M110 5 C245 83, 259 289, 110 374 C-39 289, -25 83, 110 5 Z');"></div><div style="{{ anim.l5.tint }}"></div></div>
+      <span aria-hidden="true" style="position:absolute;left:50%;top:24px;bottom:24px;width:1px;background:#7FD6BE;opacity:.22;"></span>
+      
+      </div><div style="{{ anim.l5.text }}"><article style="position:relative;z-index:1;width:160px;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:#E8F4EF;">
+        <span style="font-family:'Young Serif',serif;font-size:18px;color:#7FD6BE;">V</span>
+        <span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#7FD6BE;line-height:1.3;">curl-moi ça</span>
+        <h3 style="font-family:'Young Serif',serif;font-size:19px;line-height:1.12;margin:2px 0 0;">Le musée en texte brut</h3>
+        
+        <p style="margin:0;font-size:14px;line-height:1.35;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#E8F4EF;opacity:.88;">curl &lt;site&gt; : tout le musée se visite depuis un terminal.</p>
+        <a href="#" style="margin-top:8px;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#7FD6BE;color:#0A1310;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;" style-hover="filter:brightness(1.12)">Voir en curl&nbsp;→</a>
+      </article></div>
+    </div>
+      </div>
+      </div>
+    </section>
+
+    <div aria-hidden="true" style="position:relative;margin:0 0 64px;"><div style="height:1px;background:#C9D0CA;"></div><div style="height:10px;margin:4px 0;background:repeating-linear-gradient(90deg,#C9D0CA 0 12px,transparent 12px 22px);"></div><div style="height:1px;background:#C9D0CA;"></div><span style="position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;transform:rotate(45deg);background:#F4F4EF;border:1px solid #0F7B63;"></span></div>
+    <!-- ÉPHÉMÈRE -->
+    <section id="ephemere" style="padding:8px 0 24px;">
+      <div style="position:relative;padding:clamp(28px,4vw,56px);border:1px dashed #0F7B63;background:linear-gradient(135deg,rgba(15,123,99,.1),rgba(107,75,222,.04));display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:space-between;">
+        <div style="flex:1 1 320px;">
+          <p style="margin:0 0 8px;color:#0F7B63;font-size:16px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;">Exposition éphémère</p>
+          <h2 style="font-family:'Young Serif',serif;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.05;margin:0 0 12px;">Les hasards heureux</h2>
+          <p style="max-width:34rem;color:#4F5B55;margin:0;">Des découvertes que personne n'avait prévues. Elles ne resteront pas longtemps : les souvenirs s'effacent.</p>
+        </div>
+        <div style="flex:1 1 280px;display:grid;gap:12px;">
+          <sc-for list="{{ lucky }}" as="l" hint-placeholder-count="2">
+            <a href="#" onClick="{{ l.go }}" style="display:flex;align-items:baseline;gap:18px;padding:16px 20px;background:#FFFFFF;border:1px solid #D3D8D1;color:#0F1A17;text-decoration:none;" style-hover="border-color:#0F7B63">
+              <span style="font-family:'Young Serif',serif;font-size:32px;color:#0F7B63;line-height:1;">{{ l.year }}</span>
+              <span style="font-family:'Young Serif',serif;font-size:24px;line-height:1.15;">{{ l.title }}</span>
+            </a>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+  <section style="margin-top:72px;padding:clamp(32px,5vw,64px);background:#0F1A17;color:#F4F4EF;display:flex;flex-wrap:wrap;gap:40px;align-items:center;justify-content:center;">
+        <div style="flex:0 0 auto;width:90px;padding:14px 0;"><div aria-hidden="true" style="position:relative;width:70px;height:140px;margin:0 auto;">
+  <div style="position:absolute;left:-8px;right:-8px;top:-10px;height:10px;background:#0F1A17;"></div>
+  <div style="position:absolute;left:-8px;right:-8px;bottom:-10px;height:10px;background:#0F1A17;"></div>
+  <div style="position:absolute;left:0;right:0;top:0;height:50%;clip-path:polygon(0 0,100% 0,50% 100%);background:rgba(15,26,23,.14);"><div style="position:absolute;inset:0;background:#9B84F2;animation:sandTop 9s linear infinite;"></div></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:50%;clip-path:polygon(50% 0,100% 100%,0 100%);background:rgba(15,26,23,.14);"><div style="position:absolute;inset:0;background:#9B84F2;animation:sandBottom 9s linear infinite;"></div></div>
+  <div style="position:absolute;left:50%;top:48%;width:2px;height:20%;margin-left:-1px;background:#9B84F2;"></div>
+</div></div>
+        <div style="flex:1 1 320px;max-width:40rem;"><h2 style="font-family:'Young Serif',serif;font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.05;margin:0 0 14px;">Le temps presse.</h2><p style="color:#D3D8D1;margin:0 0 24px;">Ce que nous avons vu en 2046 s'efface déjà. Ce qui existera dépend de ce que vous construirez maintenant.</p><a href="#" onClick="{{ goTour }}" style="display:inline-flex;align-items:center;min-height:56px;padding:0 32px;background:#9B84F2;color:#0F1A17;font-weight:600;text-decoration:none;">Commencer la visite</a></div>
+      </section>
+  </main>
+  </sc-if>
+
+  <!-- ============ SALLE ============ -->
+  <sc-if value="{{ isSalle }}" hint-placeholder-val="{{ false }}">
+  <main style="max-width:1200px;margin:0 auto;padding:clamp(24px,4vw,48px) clamp(20px,4vw,56px) 40px;">
+    <a href="#" onClick="{{ goRooms }}" style="color:#4F5B55;text-decoration:none;">← Plan du musée</a>
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px 56px;margin:28px 0 12px;">
+      <div style="font-family:'Young Serif',serif;font-size:clamp(6rem,16vw,12rem);line-height:.8;color:#D3D8D1;">{{ room.num }}</div>
+      <div style="flex:1 1 320px;">
+        <p style="margin:0 0 6px;color:#0F7B63;font-size:16px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;">Salle · {{ room.period }}</p>
+        <h1 style="font-family:'Young Serif',serif;font-size:clamp(3rem,8vw,5.5rem);line-height:.95;margin:0 0 12px;">{{ room.name }}</h1>
+        <p style="max-width:36rem;color:#4F5B55;margin:0;">{{ room.blurb }}</p>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 32px;margin:28px 0 8px;font-size:16px;color:#4F5B55;">
+      <span style="display:inline-flex;align-items:center;gap:10px;"><span style="width:12px;height:12px;border-radius:50%;background:#0F7B63;"></span>Avant 2026 : l'histoire, nette et documentée</span>
+      <span style="display:inline-flex;align-items:center;gap:10px;"><span style="width:12px;height:12px;border-radius:50%;background:#6B4BDE;opacity:.55;"></span>Après 2026 : des souvenirs qui s'effacent</span>
+    </div>
+
+    <!-- frise -->
+    <div style="overflow-x:auto;border-top:1px solid #D3D8D1;border-bottom:1px solid #D3D8D1;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(244,244,239,.2));">
+      <div style="position:relative;min-width:1500px;height:520px;">
+        <div style="position:absolute;left:0;right:0;top:50%;height:3px;background:linear-gradient(90deg,#0F7B63 0,#0F7B63 50%,rgba(107,75,222,.6) 50%,rgba(107,75,222,.08) 100%);"></div>
+        <div style="position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed #0F7B63;"></div>
+        <div style="position:absolute;left:calc(50% + 14px);top:14px;font-family:'Young Serif',serif;font-size:26px;color:#0F7B63;white-space:nowrap;">2026, aujourd'hui</div>
+        <div style="position:absolute;left:3%;top:calc(50% + 12px);color:#4F5B55;font-size:16px;">2006</div>
+        <div style="position:absolute;right:3%;top:calc(50% + 12px);color:#4F5B55;font-size:16px;">2046</div>
+        <sc-for list="{{ plaques }}" as="p" hint-placeholder-count="2">
+          <div style="{{ p.posStyle }}">
+            <a href="#" onClick="{{ p.go }}" style="{{ p.cardStyle }}" style-hover="border-color:#0F7B63;opacity:1;transform:translateY(-4px)">
+              <span style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;">
+                <span style="font-family:'Young Serif',serif;font-size:42px;line-height:1;color:{{ p.accent }};">{{ p.year }}</span>
+                <span style="font-family:'Young Serif',serif;font-size:18px;letter-spacing:.12em;color:#4F5B55;">{{ p.roman }}</span>
+              </span>
+              <span style="display:block;font-family:'Young Serif',serif;font-size:25px;line-height:1.1;margin:8px 0 12px;">{{ p.title }}</span>
+              <span style="{{ p.badge.style }}">{{ p.badge.glyph }} {{ p.badge.label }}</span>
+            </a>
+            <span style="{{ p.stemStyle }}"></span>
+            <span style="{{ p.dotStyle }}"></span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:36px;">
+      <a href="#" onClick="{{ startThread }}" style="display:inline-flex;align-items:center;min-height:56px;padding:0 32px;background:#0F7B63;color:#F4F4EF;font-weight:600;text-decoration:none;">Suivre le fil depuis le début</a>
+      <sc-if value="{{ hasNextRoom }}" hint-placeholder-val="{{ true }}">
+        <a href="#" onClick="{{ goNextRoom }}" style="display:inline-flex;align-items:center;min-height:56px;padding:0 28px;border:1px solid #0F7B63;color:#0F7B63;font-weight:600;text-decoration:none;">Salle suivante : {{ nextRoomName }}</a>
+      </sc-if>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ============ ŒUVRE ============ -->
+  <sc-if value="{{ isOeuvre }}" hint-placeholder-val="{{ false }}">
+  <main style="max-width:1200px;margin:0 auto;padding:clamp(24px,4vw,48px) clamp(20px,4vw,56px) 40px;">
+    <div style="margin-bottom:36px;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#4F5B55;font-size:16px;margin-bottom:12px;">
+        <a href="#" onClick="{{ backToRoom }}" style="color:#4F5B55;text-decoration:none;">← Voir toute la salle {{ ex.roomName }}</a>
+        <span>{{ ex.stepLabel }}</span>
+      </div>
+      <div role="progressbar" aria-label="Progression de la visite" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ ex.pct }}" style="position:relative;height:3px;background:#D3D8D1;">
+        <div style="{{ ex.barStyle }}"></div>
+        <div style="{{ ex.todayStyle }}"></div>
+      </div>
+    </div>
+
+    <article style="display:flex;flex-wrap:wrap;gap:40px 64px;align-items:flex-start;">
+      <div style="flex:0 1 280px;min-width:0;">
+        <div style="font-family:'Young Serif',serif;font-size:clamp(5rem,13vw,9rem);line-height:.85;color:{{ ex.accent }};">{{ ex.year }}</div>
+        <div style="font-family:'Young Serif',serif;font-size:26px;letter-spacing:.2em;color:#4F5B55;margin-top:12px;">{{ ex.roman }}</div>
+        <div style="margin-top:20px;"><span style="{{ ex.badge.style }}">{{ ex.badge.glyph }} {{ ex.badge.label }}</span></div>
+        <div style="margin-top:24px;padding:14px 16px;background:#FFFFFF;border:1px solid #D3D8D1;box-shadow:0 8px 18px -12px rgba(15,26,23,.45);font-size:16px;line-height:1.45;">
+          <div style="font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#4F5B55;margin-bottom:6px;">Cartel</div>
+          <div style="font-family:'Young Serif',serif;font-size:19px;">{{ ex.title }}</div>
+          <div style="color:#4F5B55;">{{ ex.year }} · {{ ex.material }}</div>
+          <div style="color:#4F5B55;">Salle {{ ex.roomName }} · origine : {{ ex.origin }}</div>
+        </div>
+        <sc-if value="{{ ex.future }}" hint-placeholder-val="{{ false }}">
+          <p style="margin:16px 0 0;font-family:'Young Serif',serif;font-size:24px;color:#6B4BDE;">Un souvenir du futur : il s'estompe.</p>
+        </sc-if>
+      </div>
+
+      <div style="flex:1 1 420px;min-width:0;">
+        <h1 style="font-family:'Young Serif',serif;font-size:clamp(2.4rem,5.5vw,4rem);line-height:1;margin:0 0 24px;">{{ ex.title }}</h1>
+        <p style="font-size:21px;line-height:1.7;max-width:38rem;margin:0 0 32px;">{{ ex.text }}</p>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:20px;margin-bottom:40px;">
+          <div style="padding:20px 24px;background:#FFFFFF;border:1px solid #D3D8D1;">
+            <h2 style="font-family:'Young Serif',serif;font-size:26px;margin:0 0 10px;color:#0F7B63;">Sources</h2>
+            <sc-if value="{{ ex.hasSources }}" hint-placeholder-val="{{ true }}">
+              <ul style="margin:0;padding:0;list-style:none;display:grid;gap:10px;">
+                <sc-for list="{{ ex.sources }}" as="s" hint-placeholder-count="1">
+                  <li><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.label }}</a><span style="display:block;color:#4F5B55;font-size:16px;">{{ s.kind }} · consulté le {{ s.date }}</span></li>
+                </sc-for>
+              </ul>
+            </sc-if>
+            <sc-if value="{{ ex.noSources }}" hint-placeholder-val="{{ false }}"><p style="margin:0;color:#4F5B55;">Aucune source : ce souvenir du futur n'est pas encore documenté.</p></sc-if>
+          </div>
+          <sc-if value="{{ ex.hasWitness }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:20px 24px;background:#FFFFFF;border:1px solid #D3D8D1;">
+              <h2 style="font-family:'Young Serif',serif;font-size:26px;margin:0 0 10px;color:#0F7B63;">Témoignage</h2>
+              <p style="margin:0 0 8px;color:#4F5B55;font-size:16px;">{{ ex.witnessName }} raconte</p>
+              <p style="margin:0;font-family:'Young Serif',serif;font-size:24px;line-height:1.35;color:#6B4BDE;">{{ ex.witnessText }}</p>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:16px;">
+          <sc-if value="{{ ex.hasPrev }}" hint-placeholder-val="{{ true }}">
+            <a href="#" onClick="{{ ex.prev.go }}" style="flex:1 1 240px;display:block;padding:18px 22px;border:1px solid #D3D8D1;color:#0F1A17;text-decoration:none;" style-hover="border-color:#0F7B63">
+              <span style="display:block;color:#4F5B55;font-size:16px;">← D'où ça vient</span>
+              <span style="font-family:'Young Serif',serif;font-size:26px;line-height:1.1;">{{ ex.prev.year }} · {{ ex.prev.title }}</span>
+            </a>
+          </sc-if>
+          <sc-if value="{{ ex.hasNext }}" hint-placeholder-val="{{ true }}">
+            <a href="#" onClick="{{ ex.next.go }}" style="flex:1 1 240px;display:block;padding:18px 22px;background:#0F7B63;color:#F4F4EF;text-decoration:none;text-align:right;" style-hover="background:#0B5E4B">
+              <span style="display:block;font-size:16px;font-weight:600;">Où ça mène →</span>
+              <span style="font-family:'Young Serif',serif;font-size:26px;line-height:1.1;">{{ ex.next.year }} · {{ ex.next.title }}</span>
+            </a>
+          </sc-if>
+          <sc-if value="{{ ex.isEnd }}" hint-placeholder-val="{{ false }}">
+            <a href="#" onClick="{{ ex.endGo }}" style="flex:1 1 240px;display:block;padding:18px 22px;border:1px solid #0F7B63;color:#0F7B63;text-decoration:none;text-align:right;font-weight:600;">{{ ex.endLabel }}</a>
+          </sc-if>
+        </div>
+      </div>
+    </article>
+  </main>
+  </sc-if>
+
+  <!-- FOOTER -->
+  <footer style="margin-top:40px;padding:48px clamp(20px,4vw,56px);border-top:1px solid #D3D8D1;text-align:center;background:linear-gradient(180deg,transparent,rgba(255,255,255,.5));">
+    <div aria-hidden="true" style="width:56px;height:1px;background:#0F7B63;margin:0 auto 20px;"></div>
+    <p style="font-family:'Young Serif',serif;font-size:28px;margin:0 0 6px;">Vos souvenirs du futur s'effacent. Le temps presse.</p>
+    <p style="margin:0;color:#4F5B55;font-size:16px;">Nuit de l'Info 2026</p>
+  </footer>
+</div>
