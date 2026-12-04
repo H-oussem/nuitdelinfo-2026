@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { useT } from '../i18n/LanguageContext';
 import { carnetPath, exhibitPath, traverseePath, verifierPath } from '../routes';
 import { curlCommand } from './time';
+import { useInView } from './useInView';
 import './home.css';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'] as const;
@@ -21,6 +22,7 @@ const TARGETS: readonly (string | null)[] = [
 export function ChallengeTree() {
   const t = useT().home.tree;
   const [copyStatus, setCopyStatus] = useState('');
+  const [gridRef, on] = useInView<HTMLDivElement>();
 
   const copyCurl = async () => {
     const command = curlCommand(window.location.origin);
@@ -46,7 +48,7 @@ export function ChallengeTree() {
         {t.introAfter}
       </p>
 
-      <div className="tree__grid">
+      <div ref={gridRef} className="tree__grid" data-on={on}>
         <div aria-hidden="true" className="tree__branch">
           <span className="tree__start">{t.start}</span>
           <span className="tree__end">{t.end}</span>
@@ -59,6 +61,7 @@ export function ChallengeTree() {
               <div aria-hidden="true" className="leaf__shape">
                 <div className="leaf__edge" />
                 <div className="leaf__fill" />
+                {index > 0 ? <div className="leaf__tint" /> : null}
               </div>
               <span aria-hidden="true" className="leaf__vein" />
               {index === 3 ? (

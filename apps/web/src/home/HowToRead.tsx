@@ -1,8 +1,10 @@
 // « Comment lire une œuvre »: past / present / future looks, and the four
 // museum stamps (one per status), always with text, never colour alone.
+import type { CSSProperties } from 'react';
 import type { Status } from '@app/shared';
 import { StatusBadge } from '../components/StatusBadge';
 import { useT } from '../i18n/LanguageContext';
+import { useInView } from './useInView';
 import './home.css';
 
 const STAMPS: readonly { status: Status; glyph: string; tilt: number }[] = [
@@ -17,6 +19,7 @@ const STATE_BADGES: readonly Status[][] = [['documented'], ['unverified'], ['pro
 export function HowToRead() {
   const t = useT();
   const r = t.home.read;
+  const [stampsRef, stampsOn] = useInView<HTMLUListElement>();
   return (
     <section id="lire" className="home-section" aria-labelledby="titre-lire">
       <p className="home-eyebrow">{r.eyebrow}</p>
@@ -61,10 +64,13 @@ export function HowToRead() {
       <div className="stamps">
         <p className="stamps__title">{r.stampsTitle}</p>
         <p className="stamps__intro">{r.stampsIntro}</p>
-        <ul className="stamps__list">
-          {STAMPS.map(({ status, glyph, tilt }) => (
+        <ul ref={stampsRef} className="stamps__list" data-on={stampsOn}>
+          {STAMPS.map(({ status, glyph, tilt }, index) => (
             <li key={status} className={`stamp stamp--${status}`}>
-              <div className="stamp__seal" style={{ transform: `rotate(${tilt}deg)` }}>
+              <div
+                className="stamp__seal"
+                style={{ '--tilt': `${tilt}deg`, '--i': index } as CSSProperties}
+              >
                 <div className="stamp__inner">
                   <span aria-hidden="true" className="stamp__glyph">
                     {glyph}

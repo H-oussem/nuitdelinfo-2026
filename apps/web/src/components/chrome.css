@@ -1,0 +1,681 @@
+/* Nour's design: entrance portal, time ruler, pilaster (README §4, §5).
+   Values copied from reference/template-markup.html. */
+
+/* ---------- Shell: room for the two fixed bands (≥ 900 px only) ---------- */
+
+@media (min-width: 900px) {
+  .site-shell {
+    padding-left: 64px;
+    padding-right: 80px;
+  }
+
+  html {
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.site-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+/* ---------- Time ruler ---------- */
+
+.ruler {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 20;
+  display: none;
+  width: 64px;
+  background: var(--ink);
+  border-right: 1px solid #d3d8d1;
+}
+
+.ruler__axis {
+  position: absolute;
+  right: 0;
+  width: 2px;
+  height: 45%;
+}
+
+.ruler__axis--past {
+  top: 5%;
+  background: #0f7b63;
+}
+
+.ruler__axis--future {
+  top: 50%;
+  background: linear-gradient(180deg, #6b4bde, rgba(107, 75, 222, 0.12));
+}
+
+.ruler__tick {
+  position: absolute;
+  right: 0;
+  background: #0f7b63;
+}
+
+.ruler__tick--future {
+  background: #6b4bde;
+}
+
+.ruler__label {
+  position: absolute;
+  right: 22px;
+  top: -8px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.ruler__tick--future .ruler__label {
+  color: #5b3fd0;
+}
+
+.ruler__today {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 2px dashed #0f7b63;
+}
+
+.ruler__cursor {
+  position: absolute;
+  left: 4px;
+  right: -12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 4px;
+  background: #0f7b63;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 4px 12px -4px rgba(15, 26, 23, 0.5);
+  clip-path: polygon(0 0, 82% 0, 100% 50%, 82% 100%, 0 100%);
+  transition: top 0.12s linear;
+}
+
+.ruler__cursor--future {
+  background: #6b4bde;
+}
+
+.ruler__cursor-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+/* ---------- Pilaster ---------- */
+
+.pilaster {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 20;
+  display: none;
+  flex-direction: column;
+  width: 80px;
+}
+
+@media (min-width: 900px) {
+  .ruler {
+    display: block;
+  }
+
+  .pilaster {
+    display: flex;
+  }
+}
+
+.pilaster__capital,
+.pilaster__plinth {
+  margin-left: -8px;
+  background: var(--marble);
+  border: 1px solid #aeb8b0;
+}
+
+.pilaster__capital { height: 20px; }
+.pilaster__plinth { height: 22px; }
+
+.pilaster__echinus {
+  height: 10px;
+  background: var(--marble);
+  border-bottom: 3px solid #0f7b63;
+}
+
+.pilaster__torus {
+  height: 10px;
+  background: var(--marble);
+  border-top: 1px solid #aeb8b0;
+}
+
+.pilaster__shaft {
+  position: relative;
+  flex: 1;
+  margin: 0 8px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(15, 26, 23, 0.1) 10px 11px),
+    linear-gradient(180deg, transparent 40%, rgba(107, 75, 222, 0.42)),
+    var(--marble);
+}
+
+.pilaster__scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 45%;
+  background: repeating-linear-gradient(180deg, rgba(107, 75, 222, 0.28) 0 2px, transparent 2px 5px);
+  animation: scan 3s linear infinite;
+  -webkit-mask-image: linear-gradient(0deg, #000, transparent);
+  mask-image: linear-gradient(0deg, #000, transparent);
+}
+
+.pilaster__inscription {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pilaster__inscription span {
+  writing-mode: vertical-rl;
+  color: rgba(15, 26, 23, 0.38);
+  font-family: var(--font-title);
+  font-size: 17px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@keyframes scan {
+  to { background-position: 0 40px; }
+}
+
+/* ---------- Entrance portal ---------- */
+
+.portal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse 90% 70% at 50% 40%, #ffffff, #eceFea 60%, #dde3dc);
+  transition: opacity 0.45s ease;
+}
+
+.portal--fading {
+  opacity: 0;
+}
+
+.portal--opening {
+  animation: portalOut 0.8s ease 2.3s forwards;
+}
+
+.portal__facade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(90vw, 1080px);
+  height: min(96vh, 900px);
+  max-height: 100vh;
+  transform-origin: 50% 55%;
+  transition: transform 2.2s cubic-bezier(0.6, 0, 0.3, 1) 1.1s;
+}
+
+.portal--opening .portal__facade {
+  transform: scale(1.35);
+}
+
+.portal__pediment {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  height: clamp(64px, 12vh, 120px);
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  background: var(--marble);
+}
+
+.portal__pediment-inner {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 12px;
+  bottom: 0;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  background: #eceFea;
+}
+
+.portal__pediment-gem {
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  transform: rotate(45deg);
+  background: #0f7b63;
+  box-shadow: 0 0 0 4px #ffffff, 0 0 0 5px #0f7b63;
+}
+
+.portal__architrave {
+  flex-shrink: 0;
+  width: 100%;
+  overflow: hidden;
+  padding: 12px;
+  background: #0f1a17;
+  color: #f4f4ef;
+  font-size: clamp(11px, 1.4vw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.portal__row {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.portal__column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(56px, 7vw, 110px);
+}
+
+.portal__capital,
+.portal__base {
+  width: 100%;
+  background: var(--marble);
+  border: 1px solid #aeb8b0;
+}
+
+.portal__capital { height: 14px; }
+.portal__base { height: 16px; }
+
+.portal__shaft {
+  flex: 1;
+  width: 76%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(15, 26, 23, 0.1) 10px 11px),
+    var(--marble);
+}
+
+.portal__frame {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 0 clamp(12px, 2vw, 32px);
+  padding: 12px 12px 0;
+  background: linear-gradient(180deg, #e4e8e2, #cfd6cf);
+  box-shadow: inset 0 0 0 1px #aeb8b0;
+}
+
+.portal__doorway {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  perspective: 2200px;
+  background: radial-gradient(ellipse at 50% 55%, #2a4a40 0%, #0c1512 60%, #050807 100%);
+}
+
+.portal__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 55%, rgba(127, 214, 190, 0.55), rgba(155, 132, 242, 0.25) 45%, transparent 75%);
+  opacity: 0.35;
+  transition: opacity 1.2s ease 0.9s;
+}
+
+.portal--opening .portal__glow {
+  opacity: 1;
+}
+
+.portal__door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+  transition: transform 1.7s cubic-bezier(0.55, 0, 0.2, 1) 0.95s;
+}
+
+.portal__door--left {
+  left: 0;
+  transform-origin: left center;
+}
+
+.portal__door--right {
+  right: 0;
+  transform-origin: right center;
+}
+
+.portal--opening .portal__door--left { transform: rotateY(-108deg); }
+.portal--opening .portal__door--right { transform: rotateY(108deg); }
+
+.portal__leaf {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 20px;
+  border: 1px solid #0a1210;
+}
+
+.portal__door--left .portal__leaf {
+  background: linear-gradient(100deg, #22342e 0%, #15221e 45%, #0f1a17 100%);
+  box-shadow: inset -8px 0 18px -8px rgba(0, 0, 0, 0.6);
+}
+
+.portal__door--right .portal__leaf {
+  background: linear-gradient(260deg, #22342e 0%, #15221e 45%, #0f1a17 100%);
+  box-shadow: inset 8px 0 18px -8px rgba(0, 0, 0, 0.6);
+}
+
+.portal__panel {
+  flex: 1;
+  border: 1px solid rgba(232, 240, 236, 0.14);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.12));
+  box-shadow:
+    inset 0 0 0 6px rgba(0, 0, 0, 0.18),
+    inset 0 0 0 7px rgba(232, 240, 236, 0.08),
+    inset 0 18px 30px -12px rgba(0, 0, 0, 0.5);
+}
+
+.portal__ring {
+  position: absolute;
+  top: 80%;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  border: 3px solid #b8a06a;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+}
+
+.portal__stud {
+  position: absolute;
+  top: calc(80% - 22px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #b8a06a;
+}
+
+.portal__door--left .portal__ring { right: 16px; }
+.portal__door--left .portal__stud { right: 26px; }
+.portal__door--right .portal__ring { left: 16px; }
+.portal__door--right .portal__stud { left: 26px; }
+
+.portal__seam {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(180deg, transparent, #7fd6be 30%, #b7a6ff 70%, transparent);
+  box-shadow: 0 0 14px 3px rgba(127, 214, 190, 0.6);
+  animation: seamGlow 3s ease-in-out infinite;
+  transition: opacity 0.4s;
+}
+
+.portal--opening .portal__seam {
+  opacity: 0;
+  animation: none;
+}
+
+.portal__text {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+  text-align: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse 60% 55% at 50% 48%, rgba(8, 14, 12, 0.82), rgba(8, 14, 12, 0.35) 70%, transparent 100%);
+  transition: opacity 0.45s ease 0.55s, transform 0.45s ease 0.55s;
+}
+
+.portal--opening .portal__text {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.portal__event {
+  flex-shrink: 0;
+  margin: 0;
+  color: #7fd6be;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.portal__welcome {
+  margin: 6px 0 0;
+  color: #e8efea;
+  font-family: var(--font-title);
+  font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+.portal__title {
+  max-width: 14ch;
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--font-title);
+  font-size: clamp(1.9rem, 4.2vw, 3.4rem);
+  line-height: 1.04;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.7);
+  text-wrap: balance;
+}
+
+.portal__tagline {
+  max-width: 30rem;
+  margin: 8px 0 0;
+  color: #e1e9e4;
+  font-size: clamp(15px, 1.5vw, 18px);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.portal__key-button {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.portal__key-button:hover {
+  filter: brightness(1.15);
+}
+
+.portal__key-button:focus-visible {
+  outline: 3px solid #7fd6be;
+  outline-offset: 4px;
+}
+
+.portal__key {
+  position: relative;
+  display: block;
+  width: 180px;
+  height: 66px;
+  transform-origin: 31px 50%;
+  animation: keyFloat 3s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 8px rgba(227, 204, 142, 0.55));
+}
+
+.portal--opening .portal__key {
+  animation: keyTurn 0.8s cubic-bezier(0.5, 0, 0.3, 1) forwards;
+  filter: drop-shadow(0 0 18px rgba(227, 204, 142, 0.55));
+}
+
+.portal__key > span {
+  position: absolute;
+  top: 50%;
+}
+
+.portal__key-bow {
+  left: 0;
+  width: 62px;
+  height: 62px;
+  margin-top: -31px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 0 12px, #8a7240 13px, #d9c07f 16px, #b8a06a 24px, #8a7240 31px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.portal__key-gem {
+  left: 24px;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  transform: rotate(45deg);
+  background: #0f1a17;
+  box-shadow: 0 0 0 2px #8a7240;
+}
+
+.portal__key-shaft,
+.portal__key-collar,
+.portal__key-bit {
+  background: linear-gradient(180deg, #e3cc8e, #b8a06a 45%, #8a7240);
+}
+
+.portal__key-shaft {
+  left: 58px;
+  width: 120px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 3px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+}
+
+.portal__key-collar {
+  left: 66px;
+  width: 6px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 2px;
+}
+
+.portal__key-bit {
+  width: 10px;
+  margin-top: 3px;
+}
+
+.portal__key-bit--a { left: 148px; height: 24px; }
+.portal__key-bit--b { left: 164px; height: 16px; }
+
+.portal__key-title {
+  color: #f4f4ef;
+  font-family: var(--font-title);
+  font-size: 22px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.portal__key-hint {
+  margin-top: -8px;
+  color: #7fd6be;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.portal__step {
+  flex-shrink: 0;
+  width: 100%;
+  height: 12px;
+}
+
+.portal__step--1 { background: #c9d0ca; border: 1px solid #aeb8b0; }
+.portal__step--2 { background: #b9c2bb; border: 1px solid #aeb8b0; border-top: 0; }
+.portal__step--3 { background: #a9b3ab; }
+
+.portal__skip {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  padding: 8px 14px;
+  border: 1px solid #d3d8d1;
+  background: rgba(255, 255, 255, 0.8);
+  color: #4f5b55;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+
+.portal__skip:focus-visible {
+  outline: 3px solid #0f7b63;
+  outline-offset: 2px;
+}
+
+.portal--opening .portal__skip {
+  opacity: 0;
+}
+
+@keyframes seamGlow { 50% { opacity: 0.55; } }
+@keyframes portalOut { to { opacity: 0; visibility: hidden; } }
+@keyframes keyTurn {
+  0% { transform: translateX(0); }
+  35% { transform: translateX(18px); }
+  100% { transform: translateX(18px) scaleY(0.18); }
+}
+@keyframes keyFloat { to { transform: translateY(-5px) rotate(-2deg); } }
+
+/* On a phone the façade keeps its proportions but the columns slim down. */
+@media (max-width: 40rem) {
+  .portal__column { width: 28px; }
+  .portal__frame { margin: 0 6px; padding: 8px 8px 0; }
+  .portal__event { font-size: 12px; letter-spacing: 0.16em; }
+  .portal__skip { top: 8px; right: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pilaster__scan,
+  .portal__key,
+  .portal__seam {
+    animation: none;
+  }
+}

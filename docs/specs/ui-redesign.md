@@ -45,6 +45,19 @@ At 07:30 we restart the service for a clean registre, as planned.
 - Do not touch `apps/api`, `packages/shared`, `VerifierPage.tsx`, the matrice
   glitch logic or the Traversée engine.
 
+## Decisions (06:20, Houssem: « conform to Nour's design »)
+
+- **T2 is back in**: entrance portal (key + doors, 3.15 s; « Entrer
+  directement », Escape and reduced motion fade it in 0.45 s), time ruler +
+  pilaster (≥ 900 px), Voyage block (#comprendre) and the scroll replays
+  (thread, cards, typed prompt, tree growth, leaf bloom, stamps), « Tous les
+  fils » sticky timeline (#fils, 300vh ≥ 900 px; on a phone every year is
+  shown and the board scrolls sideways).
+- The portal shows only on `/` without a hash: a deep link (`/verifier`,
+  `/#defis` from the jury button) goes straight in.
+- The header keeps the real routes (Plan du musée, La Traversée, Le
+  Vérificateur) so `/salles` and the challenges stay one click away.
+
 ## What must not break (checked before the merge)
 
 1. **Bug dans la matrice (3 anomalies).** They live in the UI:

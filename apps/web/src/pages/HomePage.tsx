@@ -4,6 +4,8 @@ import { LuckyFinds, TimePressesBand } from '../home/Closing';
 import { Hero } from '../home/Hero';
 import { HowToRead } from '../home/HowToRead';
 import { Temple } from '../home/Temple';
+import { Threads } from '../home/Threads';
+import { Voyage } from '../home/Voyage';
 import { useT } from '../i18n/LanguageContext';
 
 export function HomePage() {
@@ -13,11 +15,14 @@ export function HomePage() {
     <>
       <Hero />
       <div aria-hidden="true" className="dentil dentil--section" />
-
+      <Voyage />
+      <div aria-hidden="true" className="dentil dentil--section" />
       <Temple />
 
       <div aria-hidden="true" className="dentil dentil--section" />
       <HowToRead />
+      <div aria-hidden="true" className="dentil dentil--section" />
+      <Threads />
       <div aria-hidden="true" className="dentil dentil--section" />
       <ChallengeTree />
 

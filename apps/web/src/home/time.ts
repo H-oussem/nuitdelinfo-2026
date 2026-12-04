@@ -33,3 +33,33 @@ export function timelineYears(): number[] {
 export function curlCommand(origin: string): string {
   return `curl -s ${origin}`;
 }
+
+/** Position of a year on the 2006 → 2046 line, 0 → 1. */
+export function yearToPct(year: number): number {
+  return (year - 2006) / 40;
+}
+
+export interface ChipPlacement {
+  up: boolean;
+  /** CSS translateX so a label near an edge stays inside the line. */
+  anchor: '0' | '-50%' | '-100%';
+}
+
+/**
+ * Labels on one room line, years sorted ascending: each label takes about
+ * 30 % of the line, so a label goes above or below the line to avoid the
+ * previous one (Nour's design, « Tous les fils »).
+ */
+export function placeChips(years: readonly number[]): ChipPlacement[] {
+  const width = 0.3;
+  const last = { up: -9, down: -9 };
+  return years.map((year) => {
+    const p = yearToPct(year);
+    const extent = p < 0.12 ? [p, p + width] : p > 0.88 ? [p - width, p] : [p - width / 2, p + width / 2];
+    const start = extent[0] ?? p;
+    const end = extent[1] ?? p;
+    const up = start >= last.up || (start < last.down ? last.up <= last.down : false);
+    last[up ? 'up' : 'down'] = end;
+    return { up, anchor: p < 0.12 ? '0' : p > 0.88 ? '-100%' : '-50%' };
+  });
+}
