@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useT } from '../i18n/LanguageContext';
 import {
@@ -11,6 +11,8 @@ import {
 } from '../routes';
 import { useTraversee } from '../traversee/TraverseeContext';
 import { CarnetFooter } from '../matrice/CarnetDialog';
+import { EntrancePortal } from './EntrancePortal';
+import { Pilaster, TimeRuler } from './TimeChrome';
 import { LanguageToggle } from './LanguageToggle';
 import { NetworkBanner } from './NetworkBanner';
 
@@ -20,6 +22,9 @@ export function Layout() {
   const t = useT();
   const mainRef = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
+  // The portal greets visitors who land on the home page; a deep link
+  // (/verifier, /#defis…) goes straight to its content.
+  const [portalOnLoad] = useState(() => pathname === homePath && !hash);
 
   // On client-side navigation, restore the top of the page and move focus to
   // the content so keyboard and screen reader users start from the new page.
@@ -41,7 +46,10 @@ export function Layout() {
   }, [pathname, hash]);
 
   return (
-    <>
+    <div className="site-shell">
+      <EntrancePortal show={portalOnLoad} />
+      <TimeRuler />
+      <Pilaster />
       <a className="skip-link" href="#contenu">
         {t.skipToContent}
       </a>
@@ -102,6 +110,6 @@ export function Layout() {
         <p className="site-footer__credit">{t.footer.credit}</p>
         <CarnetFooter />
       </footer>
-    </>
+    </div>
   );
 }
