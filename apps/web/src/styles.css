@@ -1798,3 +1798,11 @@ html[data-ambiance='jour'] .quiz-choice--incorrect {
 html[data-ambiance='tunnel'] .jury-button {
   background: #3d2c8a;
 }
+
+html[data-ambiance='tunnel'] .evidence-badge--to-confirm {
+  color: #e8c486;
+}
+
+html[data-ambiance='tunnel'] .site-header {
+  background: rgba(5, 5, 5, 0.92);
+}
