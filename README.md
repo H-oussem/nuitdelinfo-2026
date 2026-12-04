@@ -199,6 +199,12 @@ anomalies rejouées sur une copie des données, et un journal des décisions.
    nettoyée (e-mails et téléphones masqués) et le journal est public.
 5. Recharger : la décision est toujours dans le journal.
 
+Trois captures légendées (résultat, incohérence, décision enregistrée) :
+[PDF](docs/rendus/data-detective/data-detective-captures.pdf),
+[1](docs/rendus/data-detective/1-resultat.png),
+[2](docs/rendus/data-detective/2-incoherence.png),
+[3](docs/rendus/data-detective/3-decision.png).
+
 ## Développer
 
 ### Lancer en local
