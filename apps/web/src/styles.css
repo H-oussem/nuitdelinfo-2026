@@ -1370,6 +1370,16 @@ html[data-ambiance='jour'] body {
   background: #f4efe6;
 }
 
+/* The header is dark by default; in the light ambience its text used the dark
+   palette and vanished (1.1:1 to 1.6:1). A light header keeps AA (about 8:1). */
+html[data-ambiance='jour'] .site-header {
+  background: rgba(244, 239, 230, 0.94);
+}
+
+html[data-ambiance='jour'] .site-header__mark {
+  box-shadow: none;
+}
+
 html[data-ambiance='jour'] a:hover {
   color: #084459;
 }
@@ -1483,6 +1493,25 @@ html[data-ambiance='tunnel'] .hero__dust {
   background: var(--surface-2);
   color: var(--text);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  /* A message, not a control: taps and clicks go through to the page. */
+  pointer-events: none;
+}
+
+/* While a toast shows (it stays on every page after a crossing event), the
+   page ends with room for it: the last controls scroll above the toast. */
+body:has(.traversee-toast) .site-footer {
+  padding-bottom: 7rem;
+}
+
+@media (max-width: 40rem) {
+  .traversee-toast {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    max-width: none;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+  }
 }
 
 .pause-dialog {
