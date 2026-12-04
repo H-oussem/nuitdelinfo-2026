@@ -1612,3 +1612,11 @@
     clip-path: inset(50% 0 0 0);
   }
 }
+
+/* Decoration (watch particles, temple floor, tilted cards) must never
+   create a horizontal scroll on a phone. */
+.hero2,
+.temple,
+#lire {
+  overflow-x: clip;
+}
