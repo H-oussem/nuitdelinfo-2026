@@ -88,6 +88,28 @@ img {
   outline: none;
 }
 
+.lang-toggle {
+  flex: none;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang-toggle:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.lang-toggle:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -123,7 +145,7 @@ img {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 2rem;
+  gap: 0.75rem 1.25rem;
   padding: 1rem clamp(1rem, 4vw, 2.5rem);
   border-bottom: 1px solid var(--line);
   background: rgba(16, 16, 15, 0.9);
@@ -154,7 +176,7 @@ img {
 .site-nav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
+  gap: 0.25rem 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -935,6 +957,13 @@ img {
   margin: 0.5rem 0 0;
 }
 
+.exhibit__why {
+  align-self: center;
+  margin-left: 0.25rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
 .exhibit__future-note {
   margin: 1rem 0 0;
   color: var(--cyan);
@@ -1370,6 +1399,16 @@ html[data-ambiance='jour'] body {
   background: #f4efe6;
 }
 
+/* The header is dark by default; in the light ambience its text used the dark
+   palette and vanished (1.1:1 to 1.6:1). A light header keeps AA (about 8:1). */
+html[data-ambiance='jour'] .site-header {
+  background: rgba(244, 239, 230, 0.94);
+}
+
+html[data-ambiance='jour'] .site-header__mark {
+  box-shadow: none;
+}
+
 html[data-ambiance='jour'] a:hover {
   color: #084459;
 }
@@ -1483,6 +1522,25 @@ html[data-ambiance='tunnel'] .hero__dust {
   background: var(--surface-2);
   color: var(--text);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  /* A message, not a control: taps and clicks go through to the page. */
+  pointer-events: none;
+}
+
+/* While a toast shows (it stays on every page after a crossing event), the
+   page ends with room for it: the last controls scroll above the toast. */
+body:has(.traversee-toast) .site-footer {
+  padding-bottom: 7rem;
+}
+
+@media (max-width: 40rem) {
+  .traversee-toast {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    max-width: none;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+  }
 }
 
 .pause-dialog {

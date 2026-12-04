@@ -52,6 +52,11 @@ export function ExhibitPage() {
         <h1 className="page-title">{exhibit.title[lang]}</h1>
         <p className="exhibit__badges">
           <StatusBadge status={exhibit.status} /> <OriginTag origin={exhibit.origin} withLabel />
+          {hasEnquete(exhibit.id) && (
+            <Link className="exhibit__why" to={enquetePath(exhibit.id)}>
+              {t.exhibit.enqueteLink}
+            </Link>
+          )}
         </p>
         {future && <p className="exhibit__future-note">{t.exhibit.futureNote}</p>}
       </header>
