@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import './matrice/matrice.css';
 import { CarnetPage } from './matrice/CarnetPage';
 import { Layout } from './components/Layout';
@@ -13,6 +13,7 @@ import { RoomPage } from './pages/RoomPage';
 import { RoomsPage } from './pages/RoomsPage';
 import { TourEndPage } from './pages/TourEndPage';
 import { TraverseePage } from './pages/TraverseePage';
+import { tourStartPath } from './routes';
 import { TraverseeProvider } from './traversee/TraverseeContext';
 import { MethodePage } from './verificateur/MethodePage';
 import { RegistrePage } from './verificateur/RegistrePage';
@@ -30,6 +31,8 @@ export function App() {
             <Route path="expo/:id" element={<ExhibitPage />} />
             <Route path="expo/:id/enquete" element={<EnquetePage />} />
             <Route path="ephemere" element={<EphemeralPage />} />
+            {/* curl prints /visite: a juror may paste it in a browser. */}
+            <Route path="visite" element={<Navigate to={tourStartPath()} replace />} />
             <Route path="visite/fin" element={<TourEndPage />} />
             <Route path="traversee" element={<TraverseePage />} />
             <Route path="traversee/quiz" element={<QuizPage />} />
