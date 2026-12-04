@@ -34,6 +34,9 @@ export const fr = {
     verifier: 'Le Vérificateur',
     traversee: 'La Traversée',
   },
+  langToggle: {
+    hint: 'passer le site en anglais',
+  },
   footer: {
     line: "Vos souvenirs du futur s'effacent. Le temps presse.",
     credit: 'Nuit de l\'Info 2026',

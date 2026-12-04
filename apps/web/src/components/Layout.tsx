@@ -11,6 +11,7 @@ import {
 } from '../routes';
 import { useTraversee } from '../traversee/TraverseeContext';
 import { CarnetFooter } from '../matrice/CarnetDialog';
+import { LanguageToggle } from './LanguageToggle';
 import { NetworkBanner } from './NetworkBanner';
 
 export function Layout() {
@@ -63,6 +64,7 @@ export function Layout() {
             </li>
           </ul>
         </nav>
+        <LanguageToggle />
       </header>
       <NetworkBanner />
       <main

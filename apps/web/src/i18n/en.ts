@@ -34,6 +34,9 @@ export const en: Messages = {
     verifier: 'The Verifier',
     traversee: 'The Crossing',
   },
+  langToggle: {
+    hint: 'switch the site to French',
+  },
   footer: {
     line: 'Your memories of the future are fading. Time is running out.',
     credit: "Nuit de l'Info 2026",
