@@ -1,13 +1,15 @@
 import { RoomList } from '../components/RoomList';
 import { useDocumentTitle } from '../components/useDocumentTitle';
-import { fr } from '../i18n/fr';
+import { useT } from '../i18n/LanguageContext';
 
 export function RoomsPage() {
-  useDocumentTitle(fr.rooms.title);
+  const t = useT();
+  useDocumentTitle(t.rooms.title);
   return (
     <section className="section">
-      <h1 className="page-title">{fr.rooms.title}</h1>
-      <p className="section__intro">{fr.rooms.intro}</p>
+      <h1 className="page-title">{t.rooms.title}</h1>
+      <p className="section__intro">{t.rooms.intro}</p>
+      <p className="section__intro">{t.rooms.mapCount}</p>
       <RoomList headingLevel={2} />
     </section>
   );

@@ -1,14 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { DEMOS } from './demos.js';
-import { explainTemplate, renderMethodText, renderVerdictText } from './explain.js';
+import {
+  explainTemplate,
+  renderMethodText,
+  renderRegistreText,
+  renderVerdictText,
+} from './explain.js';
 import { evaluate } from './rules.js';
 import { extract } from './extract.js';
+import { createClaim } from './registre.js';
 import { getMethodInfo } from './method.js';
 import {
   DISCLAIMER,
   HIGH_LEVEL_SENTENCE,
   WARNING_SENTENCE,
 } from './wording.js';
+
+const BASE = 'https://museum.example';
 
 const maxLine = (text: string) =>
   Math.max(...text.split('\n').map((line) => line.length));
@@ -80,17 +88,43 @@ describe('renderVerdictText', () => {
   });
 });
 
+describe('renderRegistreText', () => {
+  it('never exceeds 80 columns and shows the excerpt only', () => {
+    const text = `Le 9 janvier 2007, ${'x'.repeat(300)}`;
+    const entry = createClaim({
+      id: 'identifiant',
+      at: new Date('2026-12-03T10:00:00Z'),
+      text,
+      verdict: evaluate(extract(text)),
+      channel: 'curl',
+    });
+    const rendered = renderRegistreText([entry]);
+    expect(maxLine(rendered)).toBeLessThanOrEqual(80);
+    expect(rendered).toContain('Registre temporaire');
+    expect(rendered).toContain('aucun lien vers /expo');
+    expect(rendered).toContain('curl');
+    expect(rendered).not.toContain('x'.repeat(121));
+  });
+
+  it('says when the registre is empty', () => {
+    const rendered = renderRegistreText([]);
+    expect(rendered).toContain("Aucune analyse enregistrée pour l'instant");
+    expect(maxLine(rendered)).toBeLessThanOrEqual(80);
+  });
+});
+
 describe('renderMethodText', () => {
   it('never exceeds 80 columns', () => {
-    expect(maxLine(renderMethodText(getMethodInfo()))).toBeLessThanOrEqual(80);
+    const text = renderMethodText(getMethodInfo(), BASE);
+    expect(maxLine(text)).toBeLessThanOrEqual(80);
   });
 
   it('lists the rules, the thresholds and the curl command', () => {
-    const text = renderMethodText(getMethodInfo());
+    const text = renderMethodText(getMethodInfo(), BASE);
     expect(text).toContain('E1');
     expect(text).toContain('Passé : faible ≤ 0 points, moyen 1 à 3 points');
     expect(text).toContain('1 sur le web');
-    expect(text).toContain('/verifier');
+    expect(text).toContain(`${BASE}/verifier`);
     expect(text).toContain('Limites connues');
   });
 });

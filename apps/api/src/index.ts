@@ -17,10 +17,10 @@ try {
 }
 
 createApp({
-  routes: (app) => {
+  routes: (app, logs) => {
     registerMuseumRoutes(app);
     registerEnqueteRoutes(app);
-    registerVerificateurRoutes(app);
+    registerVerificateurRoutes(app, { logs });
     registerCurlRoutes(app, { publicUrl });
   },
 }).listen(port, '0.0.0.0', () => {
