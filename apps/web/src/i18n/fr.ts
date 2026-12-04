@@ -7,6 +7,7 @@ import type {
   RoomId,
   Status,
 } from '@app/shared';
+import type { EventId, Lang } from '../traversee/engine';
 
 // All UI text lives here (French). English will be added later.
 
@@ -18,7 +19,7 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', {
 });
 
 export const fr = {
-  lang: 'fr',
+  lang: 'fr' as Lang,
   siteName: 'Le Musée des Mémoires du Futur',
   siteShort: 'Mémoires du Futur',
   skipToContent: 'Aller au contenu',
@@ -30,10 +31,94 @@ export const fr = {
     tour: 'Visite guidée',
     ephemeral: 'Exposition éphémère',
     verifier: 'Le Vérificateur',
+    traversee: 'La Traversée',
   },
   footer: {
     line: "Vos souvenirs du futur s'effacent. Le temps presse.",
     credit: 'Nuit de l\'Info 2026',
+  },
+  network: {
+    online: 'Connecté · Le serveur est accessible',
+    slow: 'Connexion lente',
+    offline: 'Hors ligne : le musée reste ouvert',
+    simulatedSuffix: ' (simulation)',
+  },
+  pwa: {
+    preparing: 'Préparation du mode hors ligne…',
+    ready: 'Prêt pour le hors-ligne',
+    unsupported: 'Mode hors ligne indisponible sur ce navigateur',
+    updateAvailable: 'Une nouvelle version du musée est disponible',
+    reload: 'Recharger',
+  },
+  traversee: {
+    title: 'La Traversée',
+    intro:
+      'Une famille traverse la Manche en Shuttle : 35 minutes sous la mer résumées en 3 minutes. Le tunnel est un passage dans le temps : même sans réseau, le musée reste ouvert.',
+    start: 'Lancer la traversée',
+    stop: 'Arrêter la traversée',
+    restart: 'Recommencer',
+    progressLabel: 'Progression de la traversée',
+    tunnelIndicator: '🌑 Mode tunnel',
+    logTitle: 'Journal de bord',
+    logEmpty: 'Aucun événement pour l’instant. Lancez la traversée pour commencer.',
+    summaryTitle: 'Traversée terminée',
+    summaryText:
+      'Vous êtes revenus en 2026. Ce que vous avez vu en 2046 dépend de ce que nous construirons dès aujourd’hui.',
+    quizLink: 'Jouer au quiz en famille',
+    pauseTitle: 'Pause en famille',
+    pauseClose: 'Fermer',
+    events: {
+      depart:
+        'La traversée commence : 35 minutes sous la Manche… et vingt ans de souvenirs.',
+      remous: '🌊 Remous ! Accrochez-vous : les souvenirs tanguent.',
+      tunnel:
+        '🌑 Entrée dans le tunnel. Les lumières baissent. Si le réseau disparaît, le musée continue.',
+      pause:
+        '🎲 Pause en famille ! Combien de souvenirs du futur avez-vous retenus ?',
+      controle: '🇬🇧 British border control. Le musée passe en anglais.',
+      retour: '🇫🇷 Retour côté français. Le musée reparle français.',
+      sortie:
+        'Sortie du tunnel. Vous revenez en 2026 : à vous de construire la suite.',
+    },
+    demo: {
+      title: 'Démo',
+      events: {
+        depart: 'Simuler le départ',
+        remous: 'Simuler les remous',
+        tunnel: 'Simuler l’entrée dans le tunnel',
+        pause: 'Simuler la pause en famille',
+        controle: 'Simuler le contrôle britannique',
+        retour: 'Simuler le retour côté français',
+        sortie: 'Simuler la sortie du tunnel',
+      } satisfies Record<EventId, string>,
+      slow: 'Simuler une connexion lente (simulation)',
+      offline: 'Simuler le mode hors ligne (simulation)',
+      real: 'Réseau réel',
+      reset: 'Réinitialiser la traversée',
+      help:
+        'La simulation ne change que la bannière réseau. Pour tester le vrai mode hors ligne : mode avion ou DevTools → Offline.',
+    },
+  },
+  quiz: {
+    title: 'Quiz en famille',
+    intro: 'Dix questions pour garder vivants les souvenirs du musée.',
+    back: 'Retour à La Traversée',
+    questionYear: (title: string) => `En quelle année situe-t-on « ${title} » ?`,
+    questionRoom: (title: string) => `Dans quelle salle se trouve « ${title} » ?`,
+    questionEra: (title: string) => `« ${title} » : déjà arrivé ou souvenir du futur ?`,
+    past: "Jusqu’à 2026 : déjà arrivé",
+    future: 'Après 2026 : souvenir du futur',
+    progress: (current: number, total: number) => `Question ${current} / ${total}`,
+    correct: 'Bravo !',
+    incorrect: (answer: string) => `Presque : c’était ${answer}.`,
+    next: 'Question suivante',
+    score: (score: number, total: number) => `Votre score : ${score} / ${total}`,
+    badgeApprentice: 'Apprenti·e du temps',
+    badgeKeeper: 'Gardien·ne des souvenirs',
+    badgeMemory: 'Mémoire du futur',
+    bestScore: (score: number) => `Votre meilleur score : ${score}`,
+    replay: 'Rejouer',
+    empty: 'Le musée est vide pour le moment. Revenez bientôt.',
   },
   home: {
     title: 'Accueil',
@@ -63,6 +148,13 @@ export const fr = {
     periodLabel: 'Période',
     mapLabel: 'Liste des salles',
   },
+  roomNames: {
+    sante: 'Santé',
+    climat: 'Climat',
+    espace: 'Espace',
+    numerique: 'Numérique',
+    societe: 'Société',
+  } satisfies Record<RoomId, string>,
   roomBlurb: {
     sante: "Soigner, comprendre le vivant, réparer les corps et les esprits.",
     climat: "Habiter la Terre sans l'épuiser : les gestes, les accords, les rêves.",
@@ -132,6 +224,7 @@ export const fr = {
     map: 'Voir le plan du musée',
   },
   verificateur: {
+    colon: ' : ',
     navTitle: 'Le Vérificateur',
     intro:
       'Certains souvenirs rapportés de 2046 sont vrais, d\'autres non. Collez ' +
@@ -186,7 +279,17 @@ export const fr = {
       limits: 'Limites connues',
       dashboard: 'Tableau de bord',
       noModel: 'aucun pour l\'instant',
+      detectionText:
+        "Une année après 2026 = futur, quelle que soit la conjugaison. Sans année, seuls les marqueurs de futur comptent (sera, va, d'ici, prévu, devrait, -ra / -ront) : le conditionnel (-rait) n'en est pas un. Une année avant 2020 et une phrase au futur : le texte mélange les deux. Les années 2020–2026 comptent comme une étape d'aujourd'hui.",
+      thresholdsPast: (low: string | number, medium: string | number, high: string | number) =>
+        `Passé : faible ${low}, moyen ${medium}, élevé ${high}.`,
+      thresholdsFuture: (low: string | number, medium: string | number, high: string | number) =>
+        `Futur : faible ${low}, moyen ${medium}, élevé ${high}.`,
+      aiText: (model: string, web: number, curl: number) =>
+        `L'IA propose seulement des affirmations à vérifier, dans un panneau séparé : elle ne lit jamais le verdict et ne le change jamais. Modèle : ${model}. Appels par analyse : ${web} sur le web, ${curl} en curl.`,
+      errorFallback: 'Erreur',
     },
+    registreBlurb: "les analyses en attente, sous forme d'extrait.",
     levelLabels: {
       low: 'faible',
       medium: 'moyen',

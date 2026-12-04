@@ -3,37 +3,37 @@ import { ExhibitImage } from '../components/ExhibitImage';
 import { OriginTag } from '../components/OriginTag';
 import { StatusBadge } from '../components/StatusBadge';
 import { useDocumentTitle } from '../components/useDocumentTitle';
-import { getExhibit, getRoom, getTourStep, isFutureMemory } from '../data/museum';
-import { fr } from '../i18n/fr';
+import { getExhibit, getTourStep, isFutureMemory } from '../data/museum';
+import { useLang, useT } from '../i18n/LanguageContext';
 import { exhibitPath, roomPath, tourEndPath } from '../routes';
 import { NotFoundPage } from './NotFoundPage';
 
 export function ExhibitPage() {
   const { id = '' } = useParams();
+  const lang = useLang();
+  const t = useT();
   const exhibit = getExhibit(id);
-  useDocumentTitle(exhibit ? exhibit.title.fr : fr.notFound.title);
+  useDocumentTitle(exhibit ? exhibit.title[lang] : t.notFound.title);
   if (!exhibit) return <NotFoundPage />;
 
-  const room = getRoom(exhibit.room);
   const step = getTourStep(exhibit.id);
   const future = isFutureMemory(exhibit);
   // At the end of a chain, the tour continues in the next room.
   const nextRoomExhibit = exhibit.next === null ? (step?.next ?? null) : null;
-  const nextRoom = nextRoomExhibit ? getRoom(nextRoomExhibit.room) : undefined;
 
   return (
     <article className={`exhibit${future ? ' exhibit--future' : ''}`} data-room={exhibit.room}>
       {step && (
         <div className="tour">
-          <p className="tour__step">{fr.exhibit.tourStep(step.index, step.total)}</p>
+          <p className="tour__step">{t.exhibit.tourStep(step.index, step.total)}</p>
           <div
             className="progress"
             role="progressbar"
-            aria-label={fr.exhibit.tourProgress}
+            aria-label={t.exhibit.tourProgress}
             aria-valuemin={0}
             aria-valuemax={step.total}
             aria-valuenow={step.index}
-            aria-valuetext={fr.exhibit.tourStep(step.index, step.total)}
+            aria-valuetext={t.exhibit.tourStep(step.index, step.total)}
           >
             <span className="progress__bar" style={{ width: `${(step.index / step.total) * 100}%` }} />
           </div>
@@ -42,22 +42,22 @@ export function ExhibitPage() {
 
       <header className="exhibit__header">
         <p className="eyebrow">
-          <Link to={roomPath(exhibit.room)}>{fr.exhibit.room(room?.name ?? '')}</Link>
+          <Link to={roomPath(exhibit.room)}>{t.exhibit.room(t.roomNames[exhibit.room])}</Link>
         </p>
         <p className="exhibit__year">
-          <span className="sr-only">{fr.exhibit.year} : </span>
+          <span className="sr-only">{t.exhibit.year} : </span>
           {exhibit.year}
         </p>
-        <h1 className="page-title">{exhibit.title.fr}</h1>
+        <h1 className="page-title">{exhibit.title[lang]}</h1>
         <p className="exhibit__badges">
           <StatusBadge status={exhibit.status} /> <OriginTag origin={exhibit.origin} withLabel />
         </p>
-        {future && <p className="exhibit__future-note">{fr.exhibit.futureNote}</p>}
+        {future && <p className="exhibit__future-note">{t.exhibit.futureNote}</p>}
       </header>
 
       <div className="exhibit__body">
         <div className="exhibit__text">
-          <p>{exhibit.text.fr}</p>
+          <p>{exhibit.text[lang]}</p>
         </div>
         <figure className="exhibit__figure">
           <ExhibitImage exhibit={exhibit} />
@@ -67,35 +67,37 @@ export function ExhibitPage() {
       {exhibit.witness && (
         <section className="panel" aria-labelledby="titre-temoin">
           <h2 id="titre-temoin" className="panel__title">
-            {fr.exhibit.witness}
+            {t.exhibit.witness}
           </h2>
-          <p className="panel__lead">{fr.exhibit.witnessBy(exhibit.witness.name)}</p>
+          <p className="panel__lead">{t.exhibit.witnessBy(exhibit.witness.name)}</p>
           {exhibit.witness.audio && (
             <audio controls src={exhibit.witness.audio} className="audio">
-              {fr.exhibit.audioFallback}
+              {t.exhibit.audioFallback}
             </audio>
           )}
-          <h3 className="panel__subtitle">{fr.exhibit.transcript}</h3>
-          <blockquote className="transcript">{exhibit.witness.transcript}</blockquote>
+          <h3 className="panel__subtitle">{t.exhibit.transcript}</h3>
+          <blockquote className="transcript" lang="fr">
+            {exhibit.witness.transcript}
+          </blockquote>
         </section>
       )}
 
       <section className="panel" aria-labelledby="titre-sources">
         <h2 id="titre-sources" className="panel__title">
-          {fr.exhibit.sources}
+          {t.exhibit.sources}
         </h2>
         {exhibit.sources.length === 0 ? (
-          <p>{fr.exhibit.noSources}</p>
+          <p>{t.exhibit.noSources}</p>
         ) : (
-          <ul className="sources">
+          <ul className="sources" lang="fr">
             {exhibit.sources.map((source) => (
               <li key={source.url}>
                 <a href={source.url} target="_blank" rel="noopener noreferrer">
                   {source.label}
-                  <span className="sr-only"> {fr.exhibit.sourceNewTab}</span>
+                  <span className="sr-only"> {t.exhibit.sourceNewTab}</span>
                 </a>
                 <span className="sources__meta">
-                  {source.kind} · <time dateTime={source.date}>{fr.formatDate(source.date)}</time>
+                  {source.kind} · <time dateTime={source.date}>{t.formatDate(source.date)}</time>
                 </span>
               </li>
             ))}
@@ -103,17 +105,17 @@ export function ExhibitPage() {
         )}
       </section>
 
-      <nav className="exhibit-nav" aria-label={fr.exhibit.navLabel}>
+      <nav className="exhibit-nav" aria-label={t.exhibit.navLabel}>
         {exhibit.previous ? (
           <Link to={exhibitPath(exhibit.previous)} className="button exhibit-nav__previous" rel="prev">
-            {fr.exhibit.previous}
+            {t.exhibit.previous}
           </Link>
         ) : (
-          <span className="exhibit-nav__end">{fr.exhibit.startOfThread}</span>
+          <span className="exhibit-nav__end">{t.exhibit.startOfThread}</span>
         )}
         {exhibit.next ? (
           <Link to={exhibitPath(exhibit.next)} className="button button--primary exhibit-nav__next" rel="next">
-            {fr.exhibit.next}
+            {t.exhibit.next}
           </Link>
         ) : nextRoomExhibit ? (
           <Link
@@ -121,12 +123,12 @@ export function ExhibitPage() {
             className="button button--primary exhibit-nav__next"
             rel="next"
           >
-            {fr.exhibit.nextRoom}
-            <span className="button__hint">{fr.exhibit.nextRoomHint(nextRoom?.name ?? '')}</span>
+            {t.exhibit.nextRoom}
+            <span className="button__hint">{t.exhibit.nextRoomHint(t.roomNames[nextRoomExhibit.room])}</span>
           </Link>
         ) : (
           <Link to={tourEndPath} className="button button--primary exhibit-nav__next">
-            {fr.exhibit.endTour}
+            {t.exhibit.endTour}
           </Link>
         )}
       </nav>

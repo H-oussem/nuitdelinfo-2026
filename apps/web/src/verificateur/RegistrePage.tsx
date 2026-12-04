@@ -3,15 +3,14 @@
 import { useEffect, useState } from 'react';
 import type { RegistreEntry } from '@app/shared';
 import { useDocumentTitle } from '../components/useDocumentTitle';
-import { fr } from '../i18n/fr';
-
-const strings = fr.verificateur;
-const page = strings.registre;
+import { useT } from '../i18n/LanguageContext';
 
 export function RegistrePage() {
+  const strings = useT().verificateur;
+  const page = strings.registre;
   useDocumentTitle(page.navTitle);
   const [entries, setEntries] = useState<RegistreEntry[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -24,7 +23,7 @@ export function RegistrePage() {
         if (live) setEntries(list);
       })
       .catch(() => {
-        if (live) setError(page.loadError);
+        if (live) setError(true);
       });
     return () => {
       live = false;
@@ -41,7 +40,7 @@ export function RegistrePage() {
       <div aria-live="polite">
         {error ? (
           <p role="alert" className="notice">
-            {error}
+            {page.loadError}
           </p>
         ) : null}
         {!error && entries === null ? <p>{page.loading}</p> : null}
@@ -50,7 +49,9 @@ export function RegistrePage() {
           <ul className="exhibit-grid">
             {entries.map((entry) => (
               <li key={entry.id} className="panel">
-                <p className="panel__lead">« {entry.excerpt} »</p>
+                <p className="panel__lead" lang="fr">
+                  « {entry.excerpt} »
+                </p>
                 <p>
                   {page.date(entry.createdAt)} · {strings.modeLabels[entry.mode]}{' '}
                   · {strings.levelLabels[entry.level]} ·{' '}
@@ -60,7 +61,7 @@ export function RegistrePage() {
                 <p>{page.pending}</p>
                 {entry.ruleIds.length > 0 ? (
                   <p>
-                    {page.rules} : {entry.ruleIds.join(', ')}
+                    {page.rules}{strings.colon}{entry.ruleIds.join(', ')}
                   </p>
                 ) : null}
               </li>

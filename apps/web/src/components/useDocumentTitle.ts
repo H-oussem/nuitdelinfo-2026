@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { fr } from '../i18n/fr';
+import { useT } from '../i18n/LanguageContext';
 
 export function useDocumentTitle(title: string) {
+  const t = useT();
   useEffect(() => {
-    document.title = fr.pageTitle(title);
-  }, [title]);
+    document.title = t.pageTitle(title);
+  }, [t, title]);
 }
