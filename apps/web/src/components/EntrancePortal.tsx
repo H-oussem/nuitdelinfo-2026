@@ -13,6 +13,7 @@ type PortalState = 'closed' | 'opening' | 'fading' | 'gone';
 export function EntrancePortal({ show }: { show: boolean }) {
   const t = useT().portal;
   const [state, setState] = useState<PortalState>(show ? 'closed' : 'gone');
+  const dialogRef = useRef<HTMLDivElement>(null);
   const keyRef = useRef<HTMLButtonElement>(null);
   const skipRef = useRef<HTMLButtonElement>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -30,7 +31,9 @@ export function EntrancePortal({ show }: { show: boolean }) {
   }, [visible]);
 
   useEffect(() => {
-    if (state === 'closed') keyRef.current?.focus();
+    // Focus the dialog itself: screen readers announce it, Tab reaches the
+    // key, and no focus ring is drawn around the key before anyone acts.
+    if (state === 'closed') dialogRef.current?.focus();
   }, [state]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -64,6 +67,8 @@ export function EntrancePortal({ show }: { show: boolean }) {
       role="dialog"
       aria-modal="true"
       aria-label={t.label}
+      ref={dialogRef}
+      tabIndex={-1}
       className={`portal portal--${state}`}
       onKeyDown={onKeyDown}
     >

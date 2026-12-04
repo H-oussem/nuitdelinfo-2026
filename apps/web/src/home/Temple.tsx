@@ -69,16 +69,6 @@ export function Temple() {
                 </Link>
               </li>
             ))}
-            <li className="column column--closed">
-              <span aria-hidden="true" className="column__abacus" />
-              <span className="column__shaft">
-                <span className="column__plate">
-                  <span className="column__name">{t.matrice.closedRoom.title}</span>
-                  <span className="column__count">{t.matrice.closedRoom.meta}</span>
-                </span>
-              </span>
-              <span aria-hidden="true" className="column__plinth" />
-            </li>
           </ul>
           <div aria-hidden="true" className="temple__steps">
             <span />

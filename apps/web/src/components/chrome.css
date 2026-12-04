@@ -679,3 +679,8 @@
     animation: none;
   }
 }
+
+/* The dialog takes the focus on load: no ring around the whole portal. */
+.portal:focus {
+  outline: none;
+}
