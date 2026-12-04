@@ -204,6 +204,10 @@ export const en: Messages = {
         unverified: 'Brought back from 2046, with no proof yet.',
       },
     },
+    band: {
+      title: 'Time is running out.',
+      text: 'What we saw in 2046 is already fading. What will exist depends on what you build now.',
+    },
     tree: {
       eyebrow: 'For the jury',
       title: 'The tree of the 5 challenges',

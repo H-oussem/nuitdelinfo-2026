@@ -203,6 +203,10 @@ export const fr = {
         unverified: 'Rapporté de 2046, sans preuve pour l’instant.',
       },
     },
+    band: {
+      title: 'Le temps presse.',
+      text: "Ce que nous avons vu en 2046 s'efface déjà. Ce qui existera dépend de ce que vous construirez maintenant.",
+    },
     tree: {
       eyebrow: 'Pour le jury',
       title: "L'arbre des 5 défis",

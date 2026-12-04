@@ -1407,3 +1407,208 @@
   color: #4f5b55;
   font-size: 16px;
 }
+
+/* ---------- Les hasards heureux ---------- */
+
+.lucky {
+  padding: 0.5rem 0 1.5rem;
+  scroll-margin-top: 1rem;
+}
+
+.lucky__frame {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(28px, 4vw, 56px);
+  border: 1px dashed #0f7b63;
+  background: linear-gradient(135deg, rgba(15, 123, 99, 0.1), rgba(107, 75, 222, 0.04));
+}
+
+.lucky__copy {
+  flex: 1 1 320px;
+}
+
+.lucky__text {
+  max-width: 34rem;
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+}
+
+.lucky__list {
+  display: grid;
+  flex: 1 1 280px;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lucky__item {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 16px 20px;
+  border: 1px solid #d3d8d1;
+  background: #ffffff;
+  color: #0f1a17;
+  text-decoration: none;
+}
+
+.lucky__item:hover,
+.lucky__item:focus-visible {
+  border-color: #0f7b63;
+  color: #0f1a17;
+}
+
+.lucky__year {
+  color: #0f7b63;
+  font-family: var(--font-title);
+  font-size: 32px;
+  line-height: 1;
+}
+
+.lucky__item--future .lucky__year {
+  color: #6b4bde;
+}
+
+.lucky__title {
+  font-family: var(--font-title);
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+/* ---------- Le temps presse ---------- */
+
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  align-items: center;
+  justify-content: center;
+  margin: 4.5rem 0 2rem;
+  padding: clamp(32px, 5vw, 64px);
+  background: #0f1a17;
+  color: #f4f4ef;
+}
+
+.band__copy {
+  flex: 1 1 320px;
+  max-width: 40rem;
+}
+
+.band__title {
+  margin: 0 0 14px;
+  font-family: var(--font-title);
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.band__text {
+  margin: 0 0 24px;
+  color: #d3d8d1;
+}
+
+.band__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 32px;
+  background: #9b84f2;
+  color: #0f1a17;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.band__cta:hover,
+.band__cta:focus-visible {
+  background: #b7a6ff;
+  color: #0f1a17;
+}
+
+.band__cta:focus-visible {
+  outline: 3px solid #f4f4ef;
+  outline-offset: 3px;
+}
+
+.hourglass {
+  position: relative;
+  flex: none;
+  width: 70px;
+  height: 140px;
+  margin: 14px 10px;
+}
+
+.hourglass__cap {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  height: 10px;
+  background: #b8a06a;
+}
+
+.hourglass__cap--top { top: -10px; }
+.hourglass__cap--bottom { bottom: -10px; }
+
+.hourglass__bulb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: rgba(244, 244, 239, 0.14);
+}
+
+.hourglass__bulb--top {
+  top: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.hourglass__bulb--bottom {
+  bottom: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.hourglass__sand {
+  position: absolute;
+  inset: 0;
+  background: #9b84f2;
+}
+
+.hourglass__sand--top { animation: sandTop 9s linear infinite; }
+.hourglass__sand--bottom { animation: sandBottom 9s linear infinite; }
+
+.hourglass__stream {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 2px;
+  height: 20%;
+  margin-left: -1px;
+  background: #9b84f2;
+}
+
+@keyframes sandTop {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(100% 0 0 0); }
+}
+
+@keyframes sandBottom {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hourglass__sand {
+    animation: none;
+  }
+
+  .hourglass__sand--top {
+    clip-path: inset(50% 0 0 0);
+  }
+
+  .hourglass__sand--bottom {
+    clip-path: inset(50% 0 0 0);
+  }
+}

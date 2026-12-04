@@ -1,11 +1,10 @@
-import { Link } from 'react-router-dom';
 import { useDocumentTitle } from '../components/useDocumentTitle';
 import { ChallengeTree } from '../home/ChallengeTree';
+import { LuckyFinds, TimePressesBand } from '../home/Closing';
 import { Hero } from '../home/Hero';
 import { HowToRead } from '../home/HowToRead';
 import { Temple } from '../home/Temple';
 import { useT } from '../i18n/LanguageContext';
-import { ephemeralPath } from '../routes';
 
 export function HomePage() {
   const t = useT();
@@ -22,16 +21,9 @@ export function HomePage() {
       <div aria-hidden="true" className="dentil dentil--section" />
       <ChallengeTree />
 
-      <section className="banner" aria-labelledby="titre-ephemere">
-        <p className="banner__kicker">{t.home.ephemeralKicker}</p>
-        <h2 id="titre-ephemere" className="banner__title">
-          {t.home.ephemeralTitle}
-        </h2>
-        <p>{t.home.ephemeralText}</p>
-        <Link to={ephemeralPath} className="button">
-          {t.home.ephemeralCta}
-        </Link>
-      </section>
+      <div aria-hidden="true" className="dentil dentil--section" />
+      <LuckyFinds />
+      <TimePressesBand />
     </>
   );
 }
