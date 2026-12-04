@@ -64,7 +64,7 @@ export const ENQUETE_SCREEN = {
   corrected: (rule: number): string => `Après correction (règle ${rule})`,
   proposed: 'Correction proposée :',
   journal: (n: number): string =>
-    `JOURNAL DES DÉCISIONS (${n} dernières, conservées jusqu'au prochain redéploiement)`,
+    `JOURNAL DES DÉCISIONS (${n} dernières, partagées par tous, jusqu'au redéploiement)`,
   noDecision: "Aucune décision pour l'instant.",
   choices: {
     accept: 'Accepter la correction proposée',

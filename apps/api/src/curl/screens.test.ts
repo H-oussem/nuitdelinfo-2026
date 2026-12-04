@@ -160,13 +160,13 @@ describe('renderExpo edge cases', () => {
     if (!last) throw new Error('empty tour');
     const lastExhibit = exhibits.find((e) => e.id === last.id);
     if (!lastExhibit) throw new Error('missing');
-    expect(stripAnsi(show(lastExhibit))).toContain('Terminer la visite →');
+    expect(stripAnsi(show(lastExhibit))).toContain('Revoir toutes les étapes →');
     for (const e of exhibits.filter((x) => x.next === null)) {
       const nav = expoNav(e);
       expect(nav.next).toBeNull();
       const text = stripAnsi(show(e));
       if (nav.nextRoom) expect(text).toContain('Salle suivante →');
-      else expect(text).toContain('Terminer la visite →');
+      else expect(text).toContain('Revoir toutes les étapes →');
     }
   });
 

@@ -276,6 +276,9 @@ export const en: Messages = {
       'Rule-based assessment, not a probability of truth.',
     method: {
       title: 'How does the Verifier work?',
+      offline:
+        'The method page needs the network the first time. Try again when ' +
+        'you are back online.',
       intro:
         'A level of evidence, never a truth: the rules alone decide, ' +
         'the AI never influences the result.',

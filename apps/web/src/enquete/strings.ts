@@ -61,7 +61,8 @@ export const strings = {
   saveFailed: "La décision n'a pas pu être enregistrée.",
 
   journalHeading: 'Journal des décisions',
-  journalNote: "Décisions conservées jusqu'au prochain redéploiement.",
+  journalNote:
+    "Décisions partagées avec tous les visiteurs, conservées jusqu'au prochain redéploiement.",
   journalEmpty: "Aucune décision pour l'instant.",
   journalNeedsNetwork: 'Le journal a besoin du réseau.',
   journalLoading: 'Chargement du journal…',
