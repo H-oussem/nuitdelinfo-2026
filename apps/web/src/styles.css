@@ -935,6 +935,13 @@ img {
   margin: 0.5rem 0 0;
 }
 
+.exhibit__why {
+  align-self: center;
+  margin-left: 0.25rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
 .exhibit__future-note {
   margin: 1rem 0 0;
   color: var(--cyan);
