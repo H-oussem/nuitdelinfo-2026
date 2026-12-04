@@ -232,6 +232,10 @@ export const fr = {
     intro:
       'Certains souvenirs rapportés de 2046 sont vrais, d\'autres non. Collez ' +
       'un texte : nous cherchons les indices.',
+    methodIntro:
+      'Méthode : des règles explicables (sources, dates, mots absolus, ton…) ' +
+      "donnent un niveau de preuve ; l'IA aide seulement à découper le texte. " +
+      "Ce n'est pas une probabilité de vérité.",
     label: 'Le texte à vérifier',
     placeholder: 'Collez ici le souvenir à vérifier (20 à 2000 caractères).',
     submit: 'Vérifier',

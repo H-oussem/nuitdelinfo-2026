@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEMOS } from './demos.js';
 import {
   explainTemplate,
+  frPlural,
   renderMethodText,
   renderRegistreText,
   renderVerdictText,
@@ -85,6 +86,24 @@ describe('renderVerdictText', () => {
   it('says "aucune" when no rule fired', () => {
     const text = renderVerdictText(evaluate(extract('La mer monte.')));
     expect(text).toContain('Règles déclenchées : aucune');
+  });
+
+  it('writes 0 point and 0 règle in the singular', () => {
+    const verdict = evaluate(extract('La mer monte.'));
+    expect(verdict.score).toBe(0);
+    expect(verdict.hits).toHaveLength(0);
+    expect(explainTemplate(verdict)).toContain('(0 point, 0 règle)');
+    expect(renderVerdictText(verdict)).toContain('(0 point)');
+  });
+});
+
+describe('frPlural', () => {
+  it('uses the singular for 0, 1 and -1, the plural otherwise', () => {
+    expect(frPlural(0, 'point')).toBe('point');
+    expect(frPlural(1, 'point')).toBe('point');
+    expect(frPlural(-1, 'point')).toBe('point');
+    expect(frPlural(2, 'point')).toBe('points');
+    expect(frPlural(-3, 'règle')).toBe('règles');
   });
 });
 

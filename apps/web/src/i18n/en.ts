@@ -233,6 +233,10 @@ export const en: Messages = {
     intro:
       'Some memories brought back from 2046 are true, others are not. Paste ' +
       'a text: we look for clues.',
+    methodIntro:
+      'Method: explainable rules (sources, dates, absolute words, tone…) ' +
+      'give a level of evidence; the AI only helps to split up the text. ' +
+      'This is not a probability of truth.',
     label: 'The text to check',
     placeholder: 'Paste the memory to check here (20 to 2000 characters).',
     submit: 'Check',

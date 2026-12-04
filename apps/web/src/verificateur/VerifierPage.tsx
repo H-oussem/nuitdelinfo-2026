@@ -142,19 +142,27 @@ function Result({ analysis, mode, onMode }: ResultProps) {
         </ul>
       )}
 
-      <h3>{strings.toHelp}</h3>
-      <ul>
-        {analysis.toHelp.map((item) => (
-          <li key={item} lang="fr">{item}</li>
-        ))}
-      </ul>
+      {analysis.toHelp.length > 0 ? (
+        <>
+          <h3>{strings.toHelp}</h3>
+          <ul>
+            {analysis.toHelp.map((item) => (
+              <li key={item} lang="fr">{item}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
 
-      <h3>{strings.notChecked}</h3>
-      <ul>
-        {analysis.notChecked.map((item) => (
-          <li key={item} lang="fr">{item}</li>
-        ))}
-      </ul>
+      {analysis.notChecked.length > 0 ? (
+        <>
+          <h3>{strings.notChecked}</h3>
+          <ul>
+            {analysis.notChecked.map((item) => (
+              <li key={item} lang="fr">{item}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
 
       <p className="panel__lead" lang="fr">
         {analysis.explanation}
@@ -255,6 +263,10 @@ export function VerifierPage() {
     <section className="section verifier-page">
       <h1 className="page-title">{strings.navTitle}</h1>
       <p className="section__intro">{strings.intro}</p>
+      <p className="section__intro">
+        {strings.methodIntro}{' '}
+        <Link to={methodePath}>{strings.methodLink}</Link>
+      </p>
 
       <form onSubmit={submit} className="verifier-form">
         <label htmlFor="verificateur-texte" className="verifier-label">

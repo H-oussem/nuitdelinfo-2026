@@ -379,7 +379,7 @@ describe('what every verdict always shows', () => {
       );
       // No percentage of truth: the level and the score are points only.
       expect(verdict.explanation).toMatch(
-        /Niveau de preuve \S+ \(-?\d+ points, \d+ règles\)/,
+        /Niveau de preuve \S+ \(-?\d+ points?, \d+ règles?\)/,
       );
       expect(verdict.explanation).not.toMatch(/Niveau de preuve [^.]*%/);
     }
