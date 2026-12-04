@@ -8,6 +8,7 @@ import { RoomPage } from './pages/RoomPage';
 import { RoomsPage } from './pages/RoomsPage';
 import { TourEndPage } from './pages/TourEndPage';
 import { MethodePage } from './verificateur/MethodePage';
+import { RegistrePage } from './verificateur/RegistrePage';
 import { VerifierPage } from './verificateur/VerifierPage';
 
 export function App() {
@@ -22,6 +23,7 @@ export function App() {
         <Route path="visite/fin" element={<TourEndPage />} />
         <Route path="verifier" element={<VerifierPage />} />
         <Route path="methode" element={<MethodePage />} />
+        <Route path="registre" element={<RegistrePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

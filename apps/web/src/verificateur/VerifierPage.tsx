@@ -4,11 +4,17 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import type { Analysis, DemoExample, Level, Mode } from '@app/shared';
+import type {
+  AiAssistance,
+  Analysis,
+  DemoExample,
+  Level,
+  Mode,
+} from '@app/shared';
 import { StatusBadge } from '../components/StatusBadge';
 import { useDocumentTitle } from '../components/useDocumentTitle';
 import { fr } from '../i18n/fr';
-import { methodePath } from '../routes';
+import { methodePath, registrePath } from '../routes';
 
 const strings = fr.verificateur;
 
@@ -41,6 +47,41 @@ interface ResultProps {
   analysis: Analysis;
   mode: Mode | null;
   onMode: (mode: Mode) => void;
+}
+
+/** The separate "Assistance IA" panel: never influences the result. */
+function AiPanel({ ai }: { ai: AiAssistance }) {
+  const strings = fr.verificateur.ai;
+  return (
+    <aside className="panel verifier-ai" aria-live="polite">
+      <h2 className="panel__title">{strings.title}</h2>
+      <p className="verifier-ai-label">{strings.label}</p>
+      {aiNotice(ai)}
+      {ai.claims.length > 0 ? (
+        <ul>
+          {ai.claims.map((claim) => (
+            <li key={`${claim.kind}-${claim.text}`}>
+              <p className="panel__lead">
+                <strong>{strings.kind[claim.kind]}</strong> — {claim.text}
+              </p>
+              <p>
+                {strings.toCheck} : {claim.toCheck.join(' · ')}
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </aside>
+  );
+}
+
+function aiNotice(ai: AiAssistance) {
+  const strings = fr.verificateur.ai;
+  if (ai.state === 'off') return <p>{strings.off}</p>;
+  if (ai.state === 'cached') return <p>{strings.cached}</p>;
+  if (ai.state === 'unavailable') return <p role="status">{strings.unavailable}</p>;
+  if (ai.claims.length === 0) return <p>{strings.none}</p>;
+  return null;
 }
 
 function Result({ analysis, mode, onMode }: ResultProps) {
@@ -133,6 +174,8 @@ export function VerifierPage() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The offline notice comes with a « Réessayer » button that resends `asked`.
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -152,11 +195,15 @@ export function VerifierPage() {
   const run = async (source: Source, chosen: Mode | null): Promise<void> => {
     setBusy(true);
     setError(null);
+    setOffline(false);
     try {
+      // Always try the real request (navigator.onLine is never trusted) and
+      // give up after 10 s, so the button never stays busy forever.
       const res = await fetch('/api/verifier', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...source, ...(chosen ? { mode: chosen } : {}) }),
+        signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) {
         setError(
@@ -170,7 +217,8 @@ export function VerifierPage() {
       }
       setAnalysis((await res.json()) as Analysis);
     } catch {
-      setError(strings.unavailable);
+      setOffline(true);
+      setError(strings.offline);
     } finally {
       setBusy(false);
     }
@@ -224,6 +272,11 @@ export function VerifierPage() {
         </button>
       </form>
 
+      <p className="section__intro">
+        <Link to={registrePath}>{fr.verificateur.registre.navTitle}</Link> : les
+        analyses en attente, sous forme d'extrait.
+      </p>
+
       <h2 className="panel__subtitle">{strings.examples}</h2>
       <div className="actions verifier-examples">
         {examples.map((demo) => (
@@ -245,8 +298,27 @@ export function VerifierPage() {
             {error}
           </p>
         ) : null}
+        {offline && asked ? (
+          <p>
+            <button
+              type="button"
+              className="button button--ghost"
+              disabled={busy}
+              onClick={() => {
+                setOffline(false);
+                setError(null);
+                void run(asked, mode);
+              }}
+            >
+              {strings.retry}
+            </button>
+          </p>
+        ) : null}
         {analysis ? (
-          <Result analysis={analysis} mode={mode} onMode={chooseMode} />
+          <>
+            <Result analysis={analysis} mode={mode} onMode={chooseMode} />
+            <AiPanel ai={analysis.ai} />
+          </>
         ) : null}
       </div>
     </section>

@@ -1,6 +1,6 @@
 // The template explanation (the only explanation, web and curl) and the plain
 // text renderers. Every produced line is wrapped to `width` (80 by default).
-import type { MethodInfo, Verdict } from '@app/shared';
+import type { MethodInfo, RegistreEntry, Verdict } from '@app/shared';
 import { wrap } from '../render-text.js';
 import {
   DISCLAIMER,
@@ -158,5 +158,51 @@ export function renderMethodText(method: MethodInfo, width = 80): string {
   );
   for (const line of method.limits) lines.push(...wrapIndented(line, width, '  - '));
   lines.push('', ...wrap(WARNING_SENTENCE, width), ...wrap(HIGH_LEVEL_SENTENCE, width));
+  return `${lines.join('\n')}\n`;
+}
+
+/** GET /registre without Accept: text/html: the pending claims, 80 columns. */
+export function renderRegistreText(
+  entries: RegistreEntry[],
+  width = 80,
+): string {
+  const title = 'LE VÉRIFICATEUR · Registre';
+  const lines: string[] = [
+    ...wrap(title, width),
+    '='.repeat(Math.min(title.length, width)),
+    ...wrap('Registre temporaire (non conservé au redémarrage).', width),
+    ...wrap(
+      `En attente, les plus récentes d'abord (${entries.length}, max 50).`,
+      width,
+    ),
+    ...wrap('Séparé des œuvres du musée : aucun lien vers /expo.', width),
+  ];
+  if (entries.length === 0) {
+    lines.push('', ...wrap("Aucune analyse enregistrée pour l'instant.", width));
+  }
+  for (const entry of entries) {
+    lines.push(
+      '',
+      ...wrap(
+        `${entry.createdAt} · ${MODE_LABELS[entry.mode]} · ` +
+          `${LEVEL_LABELS[entry.level]} · ${STATUS_LABELS[entry.status]} · ` +
+          `${entry.channel} · ${entry.count} fois`,
+        width,
+      ),
+    );
+    if (entry.ruleIds.length > 0) {
+      lines.push(
+        ...wrapIndented(`Règles : ${entry.ruleIds.join(', ')}`, width, '  '),
+      );
+    }
+    lines.push(...wrapIndented(`« ${entry.excerpt} »`, width, '  '));
+  }
+  lines.push(
+    '',
+    ...wrap(
+      'Effacement administrateur : DELETE /api/registre avec ADMIN_TOKEN.',
+      width,
+    ),
+  );
   return `${lines.join('\n')}\n`;
 }

@@ -1,4 +1,12 @@
-import type { Level, Mode, Origin, RoomId, Status } from '@app/shared';
+import type {
+  AiClaim,
+  AnalysisStatus,
+  Level,
+  Mode,
+  Origin,
+  RoomId,
+  Status,
+} from '@app/shared';
 
 // All UI text lives here (French). English will be added later.
 
@@ -150,6 +158,10 @@ export const fr = {
     required: 'Le texte doit faire entre 20 et 2000 caractères.',
     tooMany: 'Trop de vérifications : réessayez dans une minute.',
     unavailable: 'Le serveur ne répond pas pour l\'instant. Réessayez.',
+    offline:
+      'La vérification a besoin du réseau. Réessayez quand la connexion ' +
+      'revient.',
+    retry: 'Réessayer',
     loading: 'Chargement…',
     warningSentence:
       'Un niveau de preuve faible ne veut pas dire faux : cela veut dire que ' +
@@ -184,6 +196,46 @@ export const fr = {
       past: 'passé',
       future: 'futur',
     } satisfies Record<Mode, string>,
+    registre: {
+      navTitle: 'Registre',
+      intro:
+        'Chaque analyse non-démonstration est en attente, sous forme ' +
+        "d'extrait : jamais le texte complet.",
+      temporary: 'Registre temporaire (non conservé au redémarrage).',
+      separate: 'Séparé des œuvres du musée : aucun lien vers /expo.',
+      empty: "Aucune analyse enregistrée pour l'instant.",
+      pending: 'En attente',
+      channel: { web: 'web', curl: 'curl' },
+      times: (count: number) => (count > 1 ? `${count} fois` : '1 fois'),
+      date: (iso: string) => {
+        const date = new Date(iso);
+        return Number.isNaN(date.getTime()) ? iso : date.toLocaleString('fr-FR');
+      },
+      rules: 'Règles',
+      resetHint:
+        'Effacement administrateur : DELETE /api/registre avec ADMIN_TOKEN.',
+      loadError: "Le registre ne répond pas pour l'instant.",
+      loading: 'Chargement du registre…',
+      statusLabels: {
+        unverified: 'Non vérifié',
+        projected: 'Projeté',
+      } satisfies Record<AnalysisStatus, string>,
+    },
+    ai: {
+      title: 'Assistance IA',
+      label: "Proposé par l'IA, n'influence pas le résultat",
+      off: "L'assistance IA n'est pas configurée : analyse par règles seules.",
+      cached: "Proposé par l'IA (exemple, mis en cache).",
+      unavailable: 'IA indisponible : analyse par règles uniquement',
+      busy: "L'IA réfléchit…",
+      none: "Aucune affirmation proposée pour l'instant.",
+      toCheck: 'À vérifier',
+      kind: {
+        fact: 'fait',
+        forecast: 'prévision',
+        opinion: 'opinion',
+      } satisfies Record<AiClaim['kind'], string>,
+    },
   },
   status: {
     documented: 'Documenté',

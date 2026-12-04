@@ -7,7 +7,7 @@ in `AGENTS.md`). Status: todo | in progress | blocked | done.
 | ------- | ----- | ------ | ------ | --------- | ----- |
 | Skeleton (API + web + deploy) | Houssem | main | done | Wait for the challenge subject | Deployed on Northflank |
 | Museum UI | Nour | feat/museum-ui | in progress | Verify SPA fallback, wire Vérificateur pages, open PR to main | Spec: `docs/specs/museum-ui.md`. Roman-futurist UI uses mock data (5 rooms, 9-step tour). Does not touch `apps/api`. |
-| Le Vérificateur (Info ou intox) | Houssem | `feat/verificateur` | in progress | Wire the 3 route lines + nav link after `feat/museum-ui` is merged, move `strings.ts` into `i18n/fr.ts` | MVP tasks 0a–6 done on the branch (135 tests, lint/typecheck/test/build green); extensions 7–12 not started; never pushed |
+| Le Vérificateur (Info ou intox) | Houssem | `feat/verificateur-ext` | in progress | Task 10 (demo cache), the cache being generated with the real key; 7–8 now owned by someone else | MVP merged to `main` (PR #2). Main merged into the extension branch: `strings.ts` deleted, registre strings moved into `fr.verificateur.registre`. Task 11 done and wired: in-memory registre, `/api/registre`, `/registre` text + `RegistrePage.tsx`, `registrePath`, App route, link from `/verifier`, admin DELETE. Offline + encoding: the web always tries its 10 s fetch and shows the network notice with « Réessayer » (same text resent); `POST /verifier` reads body bytes and falls back to windows-1252 when they are not UTF-8 (as Git Bash sends it). Task 9 done: Groq via `fetch` (JSON mode; `llama-3.3-70b-versatile` retired 2026-08-16, so `openai/gpt-oss-120b`), `AI_API_KEY`/`AI_MODEL`/`AI_BASE_URL`, zod, 6 s, guard on vrai/faux/probab/%, `IA indisponible` fallback logged to `/api/logs`, separate "Assistance IA" panel — the verdict is proved identical with AI ok, failing and off — 186 tests, lint/typecheck/test/build green; never pushed |
 
 ## Shared contract changes
 
@@ -16,6 +16,8 @@ module, `AGENTS.md`, CI config), newest first.
 
 | Date | Who | Change |
 | ---- | --- | ------ |
+| 2026-12-03 | Houssem | `AppOptions.routes` now also receives the `LogStore`, so an AI failure reaches `GET /api/logs`; existing `(app) => ...` callbacks are unchanged |
+| 2026-12-03 | Houssem | Extension endpoints `GET /api/registre`, `DELETE /api/registre`, `GET /registre` (text) and web `RegistrePage.tsx`; no shared type changed (`RegistreEntry` reused as-is), `ClaimStore` stays inside `apps/api` |
 | 2026-12-03 | Houssem | `MethodInfo.thresholds` typed as `Thresholds` (was `unknown` in the spec snippet) |
 | 2026-12-03 | Houssem | `packages/shared/src/verificateur.ts` (re-exported from `index.ts`): `Mode`, `Level`, `AnalysisStatus`, `RuleCategory`, `RuleHit`, `Verdict`, `RuleDefinition`, `Thresholds`, `MethodInfo`, `AiClaim`, `AiAssistance`, `Analysis`, `RegistreEntry`, `DemoExample` |
 | 2026-12-03 | Houssem | Cherry-picked Nour's museum types from `feat/museum-ui` (`a75a345` → `e386190`): `RoomId`, `Status`, `Origin`, `Exhibit`, `Room` |
