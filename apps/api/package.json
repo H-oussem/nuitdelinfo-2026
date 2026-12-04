@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-demo-cache.mjs",
+    "demo:cache": "node --env-file-if-exists=../../.env --import tsx scripts/demo-cache.ts",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit"
   },

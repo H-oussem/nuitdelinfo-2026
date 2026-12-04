@@ -589,7 +589,7 @@ describe('AI assistance', () => {
     }
   });
 
-  it('never calls the AI on curl or for a demo example', async () => {
+  it('answers every example from the committed cache, no live call', async () => {
     const calls: Calls = { count: 0 };
     const running = await start({
       rateLimit: { limit: 100 },
@@ -599,13 +599,33 @@ describe('AI assistance', () => {
       expect((await curlPost(running.base, { texte: AI_TEXT })).status).toBe(
         200,
       );
-      const demo = (await (
-        await post(running.base, { exemple: 'fiable' })
-      ).json()) as Analysis;
+      for (const demo of DEMOS) {
+        const analysis = (await (
+          await post(running.base, { exemple: demo.id })
+        ).json()) as Analysis;
+        expect(analysis.ai.state).toBe('cached');
+        expect(analysis.ai.claims.length).toBeGreaterThan(0);
+      }
       expect(calls.count).toBe(0);
-      // The committed cache arrives at task 10: never a live call here.
-      expect(demo.ai.state).not.toBe('ok');
-      expect(demo.ai.state).not.toBe('unavailable');
+    } finally {
+      await running.close();
+    }
+  });
+
+  it('reads the cache even when the network would fail', async () => {
+    const calls: Calls = { count: 0 };
+    const running = await start({
+      rateLimit: { limit: 100 },
+      ai: { apiKey: 'clé', model: 'modèle', fetch: aiFetch(calls, true) },
+    });
+    try {
+      for (const demo of DEMOS) {
+        const analysis = (await (
+          await post(running.base, { exemple: demo.id })
+        ).json()) as Analysis;
+        expect(analysis.ai.state).toBe('cached');
+      }
+      expect(calls.count).toBe(0);
     } finally {
       await running.close();
     }

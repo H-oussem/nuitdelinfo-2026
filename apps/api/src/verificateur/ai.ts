@@ -8,7 +8,8 @@ import type { AiAssistance, AiClaim, DemoExample } from '@app/shared';
 import { fold } from './extract.js';
 
 export const AI_NOTICE = 'IA indisponible : analyse par règles uniquement';
-export const AI_DEFAULT_MODEL = 'llama-3.3-70b-versatile';
+// gpt-oss-120b replaced llama-3.3-70b-versatile, retired on 2026-08-16.
+export const AI_DEFAULT_MODEL = 'openai/gpt-oss-120b';
 export const AI_TIMEOUT_MS = 6_000;
 export const AI_MAX_CHARS = 2_000;
 
