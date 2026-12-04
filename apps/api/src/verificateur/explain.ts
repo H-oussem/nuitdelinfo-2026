@@ -18,6 +18,14 @@ function list(reasons: string[]): string {
   return reasons.map((reason) => reason.replace(/\.$/, '')).join('; ');
 }
 
+/**
+ * French plural of `word` for a count: singular when |n| < 2 (« 0 point »,
+ * « -1 point », « 1 point »), plural otherwise (« 2 points », « -3 points »).
+ */
+export function frPlural(n: number, word: string): string {
+  return Math.abs(n) < 2 ? word : `${word}s`;
+}
+
 /** "Mode passé (détecté). Niveau de preuve faible (-6 points, 4 règles). …" */
 export function explainTemplate(verdict: Verdict): string {
   const mode = MODE_LABELS[verdict.mode];
@@ -34,7 +42,8 @@ export function explainTemplate(verdict: Verdict): string {
     .map((hit) => hit.reason);
   const parts = [
     `Mode ${mode} (${source}). Niveau de preuve ${level} ` +
-      `(${verdict.score} points, ${verdict.hits.length} règles).`,
+      `(${verdict.score} ${frPlural(verdict.score, 'point')}, ` +
+        `${verdict.hits.length} ${frPlural(verdict.hits.length, 'règle')}).`,
     `Points forts : ${list(positives)}.`,
     `Points faibles : ${list(negatives)}.`,
   ];
@@ -71,7 +80,7 @@ export function renderVerdictText(verdict: Verdict, width = 80): string {
     ),
     ...wrap(
       `Niveau de preuve : ${LEVEL_LABELS[verdict.level]} ` +
-        `(${verdict.score} points)`,
+        `(${verdict.score} ${frPlural(verdict.score, 'point')})`,
       width,
     ),
     ...wrap(`Statut : ${STATUS_LABELS[verdict.status]}`, width),
@@ -89,11 +98,21 @@ export function renderVerdictText(verdict: Verdict, width = 80): string {
       ...wrapIndented(hit.reason, width, `  [${signed(hit.points)}] ${hit.id}  `),
     );
   }
-  lines.push('', ...wrap('Ce qui aiderait', width), ...bullets(verdict.toHelp, width));
+  if (verdict.toHelp.length > 0) {
+    lines.push(
+      '',
+      ...wrap('Ce qui aiderait', width),
+      ...bullets(verdict.toHelp, width),
+    );
+  }
+  if (verdict.notChecked.length > 0) {
+    lines.push(
+      '',
+      ...wrap("Ce que nous n'avons pas pu vérifier", width),
+      ...bullets(verdict.notChecked, width),
+    );
+  }
   lines.push(
-    '',
-    ...wrap("Ce que nous n'avons pas pu vérifier", width),
-    ...bullets(verdict.notChecked, width),
     '',
     ...wrap(verdict.explanation, width),
     '',
