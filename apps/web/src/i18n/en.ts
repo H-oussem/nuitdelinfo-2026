@@ -166,6 +166,19 @@ export const en: Messages = {
       ticketValid: 'Valid until it fades',
       ticketStub: 'Entry',
     },
+    temple: {
+      title: 'A temple for five rooms',
+      intro:
+        'Each column holds up a family of human achievements. In each room, a thread of time links past, present and future: each exhibit comes from another and leads to the next.',
+      architrave: 'The achievements of humanity · MMVI — MMXLVI',
+      pastName: 'Winged Victory of Samothrace',
+      pastMeta: 'around 190 BC · Parian marble',
+      pastRole: 'Past · guardian of the temple',
+      futureName: 'Victory, 2046 version',
+      futureMeta: '2046 · brushed aluminium',
+      futureRole: 'Future · a fading memory',
+      futureAlt: 'The Winged Victory of Samothrace in brushed aluminium, as imagined in 2046.',
+    },
     tree: {
       eyebrow: 'For the jury',
       title: 'The tree of the 5 challenges',

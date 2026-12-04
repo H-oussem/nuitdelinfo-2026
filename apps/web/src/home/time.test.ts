@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   curlCommand,
   futureOpacity,
-  periodLabel,
   polar,
   timelineYears,
   watchAngle,
@@ -31,18 +30,6 @@ describe('home watch geometry', () => {
     expect(years).toHaveLength(41);
     expect(years[0]).toBe(2006);
     expect(years.at(-1)).toBe(2046);
-  });
-});
-
-describe('periodLabel', () => {
-  it('shows a single year once', () => {
-    expect(periodLabel([2020])).toBe('2020');
-  });
-  it('shows a span with an arrow', () => {
-    expect(periodLabel([2046, 2006, 2017])).toBe('2006 → 2046');
-  });
-  it('is empty without exhibits', () => {
-    expect(periodLabel([])).toBe('');
   });
 });
 

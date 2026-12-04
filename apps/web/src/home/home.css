@@ -854,3 +854,363 @@
     transition: none;
   }
 }
+
+/* ---------- Un temple pour cinq salles ---------- */
+
+.temple-section {
+  padding: 2rem 0 4.5rem;
+  scroll-margin-top: 1rem;
+}
+
+.temple-section__intro {
+  margin-bottom: 3rem;
+}
+
+.temple-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 28px;
+}
+
+.statue {
+  flex: 0 1 12.5rem;
+  min-width: 10rem;
+  margin: 0;
+}
+
+.statue__niche {
+  position: relative;
+  height: 22rem;
+  padding: 10px 10px 0;
+  overflow: hidden;
+  border-radius: 6rem 6rem 0 0;
+  background: linear-gradient(180deg, #dde3dc, #f4f6f2);
+  box-shadow: inset 0 14px 30px -10px rgba(15, 26, 23, 0.35);
+}
+
+.statue__photo--marble {
+  transform: scaleX(-1);
+  filter: grayscale(1) sepia(0.12) brightness(1.15) contrast(0.9);
+}
+
+.statue__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5.4rem 5.4rem 0 0;
+}
+
+.statue__shine {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  mix-blend-mode: soft-light;
+  animation: shine 5s ease-in-out infinite;
+}
+
+.statue__plinth {
+  height: 12px;
+  margin: 0 -6px;
+  border: 1px solid #aeb8b0;
+  background: linear-gradient(90deg, #bcc5be, #f3f5f0 30%, #dce2dc 75%, #aeb8b0);
+}
+
+.statue__plinth::after {
+  content: '';
+  display: block;
+  height: 26px;
+  margin: 11px 6px 0;
+  background: linear-gradient(90deg, #aeb8b0, #e8ede7 35%, #c9d0ca);
+}
+
+.statue__cartel {
+  display: flex;
+  flex-direction: column;
+  margin-top: 40px;
+  padding: 10px 12px;
+  border: 1px solid #d3d8d1;
+  background: #ffffff;
+  box-shadow: 0 6px 14px -10px rgba(15, 26, 23, 0.4);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.statue--future .statue__cartel {
+  border: 1px dashed #6b4bde;
+}
+
+.statue__name {
+  color: #0f1a17;
+  font-family: var(--font-title);
+  font-size: 17px;
+}
+
+.statue__meta {
+  color: #4f5b55;
+}
+
+.statue__role {
+  margin-top: 4px;
+  color: #0f7b63;
+  font-weight: 600;
+}
+
+.statue--future .statue__role {
+  color: #5b3fd0;
+}
+
+.temple {
+  flex: 1 1 520px;
+  min-width: 0;
+}
+
+.temple__pediment {
+  position: relative;
+  height: 110px;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  background: var(--marble);
+}
+
+.temple__tympanum {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 14px;
+  bottom: 0;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  background: #f4f4ef;
+}
+
+.temple__jewel {
+  position: absolute;
+  left: 50%;
+  top: 52px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  transform: rotate(45deg);
+  background: #0f7b63;
+  box-shadow: 0 0 0 4px #ffffff, 0 0 0 5px #0f7b63;
+}
+
+.temple__architrave {
+  margin-bottom: 10px;
+  padding: 14px 12px;
+  background: #0f1a17;
+  color: #f4f4ef;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.temple__columns {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(8px, 1.6vw, 20px);
+  align-items: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #0f1a17;
+  text-decoration: none;
+}
+
+.column:hover,
+.column:focus-visible {
+  color: #0f1a17;
+  filter: drop-shadow(0 10px 24px rgba(15, 123, 99, 0.35));
+}
+
+.column__abacus,
+.column__plinth {
+  width: 100%;
+  height: 16px;
+  border: 1px solid #aeb8b0;
+  background: var(--marble);
+}
+
+.column__plinth {
+  height: 18px;
+}
+
+.column__echinus {
+  width: 84%;
+  height: 20px;
+  border: 1px solid #aeb8b0;
+  border-top: 0;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: var(--marble);
+}
+
+.column__band {
+  width: 74%;
+  height: 5px;
+  background: #0f7b63;
+}
+
+.column__shaft {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 74%;
+  height: 17rem;
+  padding: 18px 0 22px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(15, 26, 23, 0.1) 10px 11px),
+    var(--marble);
+}
+
+.column__num {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #0f7b63;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 26, 23, 0.2);
+  color: #0f7b63;
+  font-family: var(--font-title);
+  font-size: 20px;
+}
+
+.column__plate {
+  display: flex;
+  flex-direction: column;
+  width: calc(100% + 24px);
+  margin: 0 -12px;
+  padding: 12px 4px;
+  background: #0f1a17;
+  box-shadow: 0 8px 18px -6px rgba(15, 26, 23, 0.5);
+  color: #f4f4ef;
+  text-align: center;
+}
+
+.column__name {
+  font-family: var(--font-title);
+  font-size: clamp(12px, 1.05vw, 18px);
+  line-height: 1.05;
+}
+
+.column__period {
+  margin-top: 4px;
+  color: #9fe0cc;
+  font-size: 16px;
+}
+
+.column__count {
+  color: #d3d8d1;
+  font-size: 16px;
+}
+
+.column__torus {
+  width: 84%;
+  height: 14px;
+  border: 1px solid #aeb8b0;
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--marble);
+}
+
+/* The sixth column: closed, broken, half erased. */
+.column--closed {
+  opacity: 0.6;
+}
+
+.column--closed .column__abacus {
+  width: 70%;
+  transform: rotate(-6deg) translate(-4px, 4px);
+}
+
+.column--closed .column__shaft {
+  height: 12rem;
+  border: 1px dashed #6b4bde;
+  background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(107, 75, 222, 0.12) 10px 11px), #eeeaf9;
+  clip-path: polygon(0 6%, 30% 0, 55% 5%, 80% 0, 100% 4%, 100% 100%, 0 100%);
+}
+
+.column--closed .column__plate {
+  background: #2a2150;
+}
+
+.column--closed .column__count {
+  font-size: 13px;
+}
+
+.temple__steps span {
+  display: block;
+  height: 12px;
+  border: 1px solid #aeb8b0;
+  background: #c9d0ca;
+}
+
+.temple__steps span:nth-child(1) { margin: 0 -1%; }
+.temple__steps span:nth-child(2) { margin: 0 -2%; border-top: 0; background: #b9c2bb; }
+.temple__steps span:nth-child(3) { margin: 0 -3%; border: 0; background: #a9b3ab; }
+
+.temple__floor {
+  height: 70px;
+  margin: 0 -3%;
+  background: conic-gradient(#e4e8e2 25%, #f7f8f4 0 50%, #e4e8e2 0 75%, #f7f8f4 0) 0 0 / 56px 56px;
+  transform: perspective(380px) rotateX(52deg);
+  transform-origin: top;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent);
+  mask-image: linear-gradient(180deg, #000, transparent);
+}
+
+/* On a phone: the columns become two rows, the statues sit side by side. */
+@media (max-width: 40rem) {
+  .temple__columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 1.5rem;
+  }
+
+  .column__shaft {
+    height: 13rem;
+  }
+
+  .column__name {
+    font-size: 15px;
+  }
+
+  .temple__architrave {
+    letter-spacing: 0.16em;
+    font-size: 13px;
+  }
+
+  .statue {
+    flex: 1 1 9rem;
+    min-width: 8rem;
+  }
+
+  .statue__niche {
+    height: 16rem;
+  }
+}
+
+@keyframes shine {
+  0%, 30% { left: -60%; }
+  70%, 100% { left: 120%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statue__shine {
+    animation: none;
+  }
+}

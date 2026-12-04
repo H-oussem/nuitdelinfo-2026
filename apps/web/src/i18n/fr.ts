@@ -165,6 +165,19 @@ export const fr = {
       ticketValid: "Valable jusqu'à l'effacement",
       ticketStub: 'Entrée',
     },
+    temple: {
+      title: 'Un temple pour cinq salles',
+      intro:
+        "Chaque colonne soutient une famille de réussites humaines. Dans chaque salle, un fil du temps relie le passé, le présent et le futur : une œuvre vient d'une autre et mène à la suivante.",
+      architrave: "Les réussites de l'Humanité · MMVI — MMXLVI",
+      pastName: 'Victoire de Samothrace',
+      pastMeta: 'vers 190 av. J.-C. · marbre de Paros',
+      pastRole: 'Passé · gardienne du temple',
+      futureName: 'Victoire, version 2046',
+      futureMeta: '2046 · aluminium brossé',
+      futureRole: "Futur · souvenir qui s'efface",
+      futureAlt: "La Victoire de Samothrace en aluminium brossé, telle qu'on l'imagine en 2046.",
+    },
     tree: {
       eyebrow: 'Pour le jury',
       title: "L'arbre des 5 défis",

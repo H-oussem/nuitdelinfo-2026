@@ -29,14 +29,6 @@ export function timelineYears(): number[] {
   return years;
 }
 
-/** « 2020 » for a single year, « 2006 → 2046 » for a span. */
-export function periodLabel(years: readonly number[]): string {
-  if (years.length === 0) return '';
-  const from = Math.min(...years);
-  const to = Math.max(...years);
-  return from === to ? `${from}` : `${from} → ${to}`;
-}
-
 /** The command the curl leaf copies. */
 export function curlCommand(origin: string): string {
   return `curl -s ${origin}`;
