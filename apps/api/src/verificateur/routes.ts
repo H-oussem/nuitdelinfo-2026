@@ -41,6 +41,11 @@ export interface VerificateurOptions {
   logs?: LogStore;
   /** AI client, injectable so tests never reach the network. */
   ai?: AiOptions;
+  /**
+   * Public base URL printed in the text screens; defaults to PUBLIC_URL,
+   * then to the request's own scheme and Host header (development only).
+   */
+  baseUrl?: (req: Request) => string;
 }
 
 export const MIN_CHARS = 20;
@@ -75,16 +80,26 @@ function parseCurlMode(value: string): Mode | null | undefined {
   return null;
 }
 
-function usageLines(width = 80): string[] {
+/**
+ * The public base URL: PUBLIC_URL when it is set, the request's own scheme
+ * and Host header otherwise (development only).
+ */
+function defaultBaseUrl(req: Request): string {
+  const publicUrl = process.env.PUBLIC_URL;
+  if (publicUrl) return publicUrl;
+  return `${req.protocol}://${req.get('host') ?? 'localhost'}`;
+}
+
+function usageLines(base: string, width = 80): string[] {
   return [
     ...wrap('Usage :', width),
-    ...wrap('  curl --data-urlencode "texte=..." <site>/verifier', width),
+    ...wrap(`  curl --data-urlencode "texte=..." ${base}/verifier`, width),
     ...wrap('       [--data "mode=passe|past|futur|future"]', width),
     ...wrap(`Le texte fait entre ${MIN_CHARS} et ${MAX_CHARS} caractères.`, width),
   ];
 }
 
-function curlHelp(width = 80): string {
+function curlHelp(base: string, width = 80): string {
   const lines = [
     ...wrap('LE VÉRIFICATEUR · Musée des Mémoires du Futur', width),
     '='.repeat(44),
@@ -95,7 +110,7 @@ function curlHelp(width = 80): string {
       width,
     ),
     '',
-    ...usageLines(width),
+    ...usageLines(base, width),
     '',
     ...wrap(
       'Deux modes : passé (niveau de preuve) et futur (plausibilité). Le mode ' +
@@ -186,6 +201,7 @@ export function registerVerificateurRoutes(
     limit: options.rateLimit?.limit ?? 10,
     windowMs: options.rateLimit?.windowMs ?? 60_000,
   });
+  const baseUrl = options.baseUrl ?? defaultBaseUrl;
   // The registre is an extension: in memory until PgClaimStore, so /registre
   // says it is temporary. An empty token means no admin reset at all.
   const store = options.store ?? new MemoryClaimStore();
@@ -299,7 +315,7 @@ export function registerVerificateurRoutes(
       req.body,
       req.get('content-type') ?? '',
     );
-    const usage = `${usageLines().join('\n')}\n`;
+    const usage = `${usageLines(baseUrl(req)).join('\n')}\n`;
     const mode = parseCurlMode(rawMode);
     if (mode === null) {
       send(400, usage);
@@ -336,14 +352,15 @@ export function registerVerificateurRoutes(
 
   app.get('/verifier', (req, res) => {
     if (sendApp(req, res)) return;
-    res.type('text/plain; charset=utf-8').send(curlHelp());
+    res.type('text/plain; charset=utf-8').send(curlHelp(baseUrl(req)));
   });
 
   app.get('/methode', (req, res) => {
     if (sendApp(req, res)) return;
+    const method = getMethodInfo(configuredModel(options.ai));
     res
       .type('text/plain; charset=utf-8')
-      .send(renderMethodText(getMethodInfo(configuredModel(options.ai))));
+      .send(renderMethodText(method, baseUrl(req)));
   });
 
   app.get('/registre', (req, res) => {

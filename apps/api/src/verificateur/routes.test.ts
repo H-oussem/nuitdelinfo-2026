@@ -3,7 +3,15 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'vitest';
 import type {
   Analysis,
   DemoExample,
@@ -672,6 +680,55 @@ describe('AI assistance', () => {
       expect(offMethod.model).toBeNull();
     } finally {
       await Promise.all([on.close(), off.close()]);
+    }
+  });
+});
+
+const TAG = /<[a-zA-Z/!][^>]*>/;
+
+describe('printed base URL', () => {
+  const saved = process.env.PUBLIC_URL;
+
+  afterEach(() => {
+    if (saved === undefined) delete process.env.PUBLIC_URL;
+    else process.env.PUBLIC_URL = saved;
+  });
+
+  it('prints no <site> and no HTML tag on any text screen', async () => {
+    delete process.env.PUBLIC_URL;
+    const running = await start({ rateLimit: { limit: 100 } });
+    try {
+      const help = await (await fetch(`${running.base}/verifier`)).text();
+      const method = await (await fetch(`${running.base}/methode`)).text();
+      const usage = await (
+        await curlPost(running.base, { texte: FIABLE_TEXT, mode: 'bidon' })
+      ).text();
+      const verdict = await (
+        await curlPost(running.base, { texte: TROMPEUR_TEXT })
+      ).text();
+      const registre = await (await fetch(`${running.base}/registre`)).text();
+      for (const text of [help, method, usage, verdict, registre]) {
+        expect(text).not.toContain('<site>');
+        expect(text).not.toMatch(TAG);
+      }
+      expect(help).toContain(`${running.base}/verifier`);
+      expect(method).toContain(`${running.base}/verifier`);
+      expect(usage).toContain(`${running.base}/verifier`);
+    } finally {
+      await running.close();
+    }
+  });
+
+  it('prints PUBLIC_URL as is when it is set', async () => {
+    process.env.PUBLIC_URL = 'https://museum.example';
+    const running = await start();
+    try {
+      const help = await (await fetch(`${running.base}/verifier`)).text();
+      const method = await (await fetch(`${running.base}/methode`)).text();
+      expect(help).toContain('https://museum.example/verifier');
+      expect(method).toContain('https://museum.example/verifier');
+    } finally {
+      await running.close();
     }
   });
 });

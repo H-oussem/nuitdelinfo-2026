@@ -105,7 +105,11 @@ export function renderVerdictText(verdict: Verdict, width = 80): string {
 }
 
 /** GET /methode without Accept: text/html: the method, in 80 columns. */
-export function renderMethodText(method: MethodInfo, width = 80): string {
+export function renderMethodText(
+  method: MethodInfo,
+  base: string,
+  width = 80,
+): string {
   const title = 'LE VÉRIFICATEUR · Comment marche le Vérificateur ?';
   const lines: string[] = [...wrap(title, width), '='.repeat(Math.min(title.length, width))];
   lines.push(
@@ -148,7 +152,7 @@ export function renderMethodText(method: MethodInfo, width = 80): string {
   lines.push('', ...wrap('En curl', width));
   lines.push(
     ...wrapIndented(
-      'curl --data-urlencode "texte=..." <site>/verifier ' +
+      `curl --data-urlencode "texte=..." ${base}/verifier ` +
         '[--data "mode=passe|futur"]',
       width,
       '  $ ',

@@ -16,6 +16,8 @@ import {
   WARNING_SENTENCE,
 } from './wording.js';
 
+const BASE = 'https://museum.example';
+
 const maxLine = (text: string) =>
   Math.max(...text.split('\n').map((line) => line.length));
 
@@ -113,15 +115,16 @@ describe('renderRegistreText', () => {
 
 describe('renderMethodText', () => {
   it('never exceeds 80 columns', () => {
-    expect(maxLine(renderMethodText(getMethodInfo()))).toBeLessThanOrEqual(80);
+    const text = renderMethodText(getMethodInfo(), BASE);
+    expect(maxLine(text)).toBeLessThanOrEqual(80);
   });
 
   it('lists the rules, the thresholds and the curl command', () => {
-    const text = renderMethodText(getMethodInfo());
+    const text = renderMethodText(getMethodInfo(), BASE);
     expect(text).toContain('E1');
     expect(text).toContain('Passé : faible ≤ 0 points, moyen 1 à 3 points');
     expect(text).toContain('1 sur le web');
-    expect(text).toContain('/verifier');
+    expect(text).toContain(`${BASE}/verifier`);
     expect(text).toContain('Limites connues');
   });
 });
