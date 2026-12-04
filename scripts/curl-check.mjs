@@ -18,7 +18,6 @@ import stringWidth from 'string-width';
 const run = promisify(execFile);
 const ROOT = join(import.meta.dirname, '..');
 const TRANSCRIPT = join(ROOT, 'docs', 'curl-transcript.txt');
-const PLACEHOLDER = 'https://YOUR-URL';
 const MAX_SECONDS = 10;
 const MARKER = '@@curl-check@@';
 const CURL = process.platform === 'win32' ? 'curl.exe' : 'curl';
@@ -93,8 +92,14 @@ export function bodyProblems(body) {
   return found;
 }
 
-/** `curl … https://YOUR-URL/api/…` */
-const isApi = (command) => command.includes(`${PLACEHOLDER}/api/`);
+/**
+ * The README commands name a host (the deployed one, or YOUR-URL before it is
+ * known): whatever it is, the check runs them against the base URL it is given.
+ */
+export const withBase = (text, base) => text.replace(/https?:\/\/[^/\s"']+/g, base);
+
+/** `curl … https://host/api/…` */
+const isApi = (command) => /https?:\/\/[^/\s]+\/api\//.test(command);
 
 /**
  * A jury command must be ASCII: curl.exe on Windows sends its arguments in the
@@ -110,7 +115,7 @@ export function commandProblems(command) {
 async function check(command, base) {
   const args = shellSplit(command)
     .slice(1)
-    .map((a) => a.replaceAll(PLACEHOLDER, base));
+    .map((a) => withBase(a, base));
   const full = [...args, '--max-time', String(MAX_SECONDS), '-w', `\\n${MARKER}%{http_code} %{time_total} %{content_type}`];
   const result = { command, status: '000', seconds: Number.NaN, type: '', body: '', problems: [] };
   let stdout;
@@ -188,11 +193,11 @@ async function main() {
     const r = await check(command, base);
     results.push(r);
     const ok = r.problems.length === 0;
-    console.log(`${ok ? 'OK  ' : 'FAIL'} ${r.status} ${Number.isNaN(r.seconds) ? '  -  ' : `${r.seconds.toFixed(2)}s`}  ${command.replaceAll(PLACEHOLDER, base)}`);
+    console.log(`${ok ? 'OK  ' : 'FAIL'} ${r.status} ${Number.isNaN(r.seconds) ? '  -  ' : `${r.seconds.toFixed(2)}s`}  ${withBase(command, base)}`);
     for (const p of r.problems) console.log(`       - ${p}`);
     lines.push(
       '='.repeat(80),
-      `$ ${command.replaceAll(PLACEHOLDER, base)}`,
+      `$ ${withBase(command, base)}`,
       `HTTP ${r.status} · ${Number.isNaN(r.seconds) ? 'no time' : `${r.seconds.toFixed(3)} s`} · ${r.type || 'no content type'} · ${ok ? 'OK' : 'FAIL'}`,
       ...r.problems.map((p) => `  ! ${p}`),
       '-'.repeat(80),
@@ -204,7 +209,7 @@ async function main() {
   const failed = results.filter((r) => r.problems.length > 0);
   lines.push('='.repeat(80), 'SUMMARY');
   for (const r of results) {
-    lines.push(`${r.problems.length === 0 ? 'OK  ' : 'FAIL'}  ${r.command.replaceAll(PLACEHOLDER, base)}`);
+    lines.push(`${r.problems.length === 0 ? 'OK  ' : 'FAIL'}  ${withBase(r.command, base)}`);
   }
   lines.push('', failed.length === 0 ? `All ${results.length} commands OK.` : `${failed.length} of ${results.length} commands FAILED.`);
   const posted = results.some((r) => r.command.includes('/verifier') && r.status === '200');

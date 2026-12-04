@@ -9,6 +9,7 @@ interface Script {
   juryCommands(readme: string): string[];
   bodyProblems(body: string): string[];
   commandProblems(command: string): string[];
+  withBase(text: string, base: string): string;
 }
 
 const root = join(import.meta.dirname, '../../../..');
@@ -36,9 +37,9 @@ describe('juryCommands', () => {
   it('are the README commands: curl-moi ça, then Data Detective', () => {
     expect(commands.length).toBeGreaterThanOrEqual(11);
     expect(commands.every((c) => c.startsWith('curl '))).toBe(true);
-    expect(commands.every((c) => c.includes('https://YOUR-URL'))).toBe(true);
+    expect(commands.every((c) => /^curl .*https?:\/\/[^/\s]+/.test(c))).toBe(true);
     for (const path of ['/salles', '/visite', '/verifier', '/registre', '/aide', '/api/enquete/regard-webb', '/expo/regard-webb/enquete']) {
-      expect(commands.some((c) => c.endsWith(`https://YOUR-URL${path}`)), path).toBe(true);
+      expect(commands.some((c) => c.endsWith(path)), path).toBe(true);
     }
   });
   it('have no trailing comment and no duplicate', () => {
@@ -90,5 +91,16 @@ describe('commandProblems', () => {
     for (const command of script.juryCommands(readme)) {
       expect(script.commandProblems(command), command).toEqual([]);
     }
+  });
+});
+
+describe('withBase', () => {
+  it('runs the README commands against the given base, whatever host the README names', () => {
+    const base = 'http://localhost:3000';
+    for (const host of ['https://YOUR-URL', 'https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run']) {
+      expect(script.withBase(`curl -sL --max-time 10 ${host}`, base)).toBe(`curl -sL --max-time 10 ${base}`);
+      expect(script.withBase(`curl -s ${host}/api/enquete/regard-webb`, base)).toBe(`curl -s ${base}/api/enquete/regard-webb`);
+    }
+    expect(script.withBase('texte=Une phrase.', base)).toBe('texte=Une phrase.');
   });
 });

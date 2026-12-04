@@ -42,7 +42,7 @@ docker run --rm -p 3000:3000 nuitdelinfo
 Test the deployed URL (plain text for curl, 10 s limit):
 
 ```powershell
-curl.exe -sL --max-time 10 https://YOUR-URL
+curl.exe -sL --max-time 10 https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run
 ```
 
 ## curl-moi ça : visiter le musée dans un terminal
@@ -51,26 +51,26 @@ Sous Windows, utilisez `curl.exe`. Sous Windows, si les accents s'affichent
 mal : chcp 65001, ou utilisez Windows Terminal. Ajoutez `?nocolor=1` pour un
 texte sans couleurs. En production, la variable `PUBLIC_URL` (adresse https du
 site, sans chemin ni `/` final) est obligatoire : elle sert aux commandes
-affichées. Remplacez `YOUR-URL` par l'adresse déployée.
+affichées. Le site déployé : https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run.
 
 ```sh
 # Accueil : l'histoire, le plan, les commandes
-curl -sL --max-time 10 https://YOUR-URL
+curl -sL --max-time 10 https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run
 
 # Parcours
-curl -s https://YOUR-URL/salles                  # le plan du musée
-curl -s https://YOUR-URL/salle/numerique         # un fil du temps 2006 → 2046
-curl -s https://YOUR-URL/expo/le-nuage           # une œuvre, puis suivez « Où ça mène → »
-curl -s https://YOUR-URL/visite                  # la visite guidée complète
+curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/salles                  # le plan du musée
+curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/salle/numerique         # un fil du temps 2006 → 2046
+curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/expo/le-nuage           # une œuvre, puis suivez « Où ça mène → »
+curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/visite                  # la visite guidée complète
 
 # Interaction : vérifier un souvenir, puis le retrouver au registre
-curl -s --data-urlencode "texte=Selon une etude de 2023, 40 pour cent des etudiants utilisent une IA." https://YOUR-URL/verifier
-curl -s https://YOUR-URL/registre                # il est là…
-# … et aussi sur https://YOUR-URL/registre dans un navigateur
+curl -s --data-urlencode "texte=Selon une etude de 2023, 40 pour cent des etudiants utilisent une IA." https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/verifier
+curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/registre                # il est là…
+# … et aussi sur https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/registre dans un navigateur
 
 # Comment ça marche
-curl -s https://YOUR-URL/methode
-curl -s https://YOUR-URL/aide
+curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/methode
+curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/aide
 ```
 
 ### Contrôler le site déployé
@@ -82,7 +82,7 @@ adresse seule et la commande `POST /verifier`). Il écrit tout dans
 `docs/curl-transcript.txt` et sort avec le code 1 au moindre échec.
 
 ```sh
-node scripts/curl-check.mjs https://YOUR-URL
+node scripts/curl-check.mjs https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run
 node scripts/curl-check.mjs http://localhost:3000   # après npm run build && npm start
 ```
 
@@ -95,9 +95,9 @@ Data Detective · Essayez : Un nouvel œil dans le ciel → Pourquoi ce statut ?
 Une enquête sur les preuves d'une œuvre : la règle, les sources, trois
 anomalies rejouées sur une copie des données, et un journal des décisions.
 
-- Dans un navigateur : `https://YOUR-URL/expo/regard-webb/enquete`
-- Dans le terminal : `curl -s https://YOUR-URL/expo/regard-webb/enquete`
-- Les données : `curl -s https://YOUR-URL/api/enquete/regard-webb`
+- Dans un navigateur : `https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/expo/regard-webb/enquete`
+- Dans le terminal : `curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/expo/regard-webb/enquete`
+- Les données : `curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/api/enquete/regard-webb`
 - Les décisions sont gardées en mémoire jusqu'au prochain redéploiement.
 
 ## Quality

@@ -304,7 +304,7 @@ describe('the jury README', () => {
     const registre = (await get(site, '/api/registre')).status === 200;
     for (const line of commands) {
       const { method, url, body } = parseCurl(line.replace('-sL --max-time 10', '-s'));
-      const path = new URL(url.replace('https://YOUR-URL', site.host)).pathname;
+      const path = new URL(url).pathname;
       if (!registre && path === '/registre') continue;
       const reply = await get(site, path, {
         method,
