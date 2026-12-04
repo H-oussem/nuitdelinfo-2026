@@ -33,6 +33,8 @@ export const en: Messages = {
     ephemeral: 'Fleeting exhibition',
     verifier: 'The Verifier',
     traversee: 'The Crossing',
+    jury: 'Jury area',
+    juryHint: 'The 5 challenges',
   },
   langToggle: {
     hint: 'switch the site to French',

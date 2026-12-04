@@ -33,6 +33,8 @@ export const fr = {
     ephemeral: 'Exposition éphémère',
     verifier: 'Le Vérificateur',
     traversee: 'La Traversée',
+    jury: 'Espace jury',
+    juryHint: 'Les 5 défis',
   },
   langToggle: {
     hint: 'passer le site en anglais',
