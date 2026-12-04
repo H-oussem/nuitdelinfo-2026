@@ -8,6 +8,7 @@ import type {
   Status,
 } from '@app/shared';
 import type { EventId, Lang } from '../traversee/engine';
+import type { GlitchId } from '../matrice/glitches';
 
 // All UI text lives here (French). English will be added later.
 
@@ -147,6 +148,7 @@ export const fr = {
     period: (from: number, to: number) => (from === to ? `${from}` : `${from} → ${to}`),
     periodLabel: 'Période',
     mapLabel: 'Liste des salles',
+    mapCount: 'Cinq salles, cinq fils du temps.',
   },
   roomNames: {
     sante: 'Santé',
@@ -339,6 +341,91 @@ export const fr = {
         opinion: 'opinion',
       } satisfies Record<AiClaim['kind'], string>,
     },
+  },
+  matrice: {
+    footer: {
+      report: 'Signaler une anomalie',
+      notebook: (n: number, total: number) => `Carnet d'enquête · ${n} / ${total}`,
+    },
+    dialog: {
+      title: "Qu'avez-vous remarqué sur cette page ?",
+      legend: 'Ce que vous avez remarqué',
+      nothingOption: "Rien de précis pour l'instant",
+      submit: 'Signaler',
+      close: 'Fermer',
+      chooseOne: 'Choisissez une option.',
+      foundTitle: 'Anomalie trouvée !',
+      fragmentLabel: 'Fragment du message',
+      nothing: "Rien d'anormal ici… pour l'instant. Regardez encore.",
+      again: 'Signaler autre chose',
+      allFound: 'Vous avez trouvé toutes les anomalies.',
+      toNotebook: "Voir le carnet d'enquête",
+    },
+    carnet: {
+      title: "Carnet d'enquête",
+      intro:
+        'Les souvenirs rapportés de 2046 ont des failles. Des anomalies se cachent dans le musée. Trouvez-les, puis signalez-les depuis la page où elles apparaissent.',
+      progress: (n: number, total: number) => `${n} / ${total} anomalies trouvées`,
+      messageTitle: 'Le message de 2046',
+      complete: "À vous de l'écrire.",
+      listLabel: 'Les anomalies',
+      unfound: (k: number) => `Anomalie n°${k} · À trouver`,
+      found: (name: string) => `✓ Trouvée · ${name}`,
+      where: 'Où',
+      reset: 'Effacer mon carnet',
+      resetTitle: 'Effacer le carnet ?',
+      resetText: 'Vos anomalies trouvées seront oubliées sur cet appareil.',
+      resetConfirm: 'Oui, effacer',
+      resetCancel: 'Non, garder',
+    },
+    stamp: 'Archives de la salle scellées le 4 décembre 2047.',
+    closedRoom: {
+      title: 'Oubli',
+      blurb: "Là où vont les souvenirs qui s'effacent.",
+      meta: 'Période inconnue · Salle fermée',
+    },
+    signalLine: {
+      time: '3:07',
+      text: '📡 Message reçu : « Gardez les lumières allumées. »',
+    },
+    recorded: (date: string) => `Témoignage recueilli le ${date}.`,
+    fragments: {
+      futur: 'Le futur',
+      nestPas: "n'est pas",
+      futurNestPas: "Le futur n'est pas",
+      encore: 'encore',
+      ecrit: 'écrit.',
+    },
+    glitches: {
+      'archives-2047': {
+        name: 'Une date de trop',
+        where: 'Salle Numérique, sous la frise du temps',
+        clue: 'Une salle semble avoir été fermée trop tard.',
+        explanation:
+          "Le musée s'arrête en 2046, et nous sommes revenus en 2026. Pourtant, les archives de la salle Numérique ont été scellées en 2047 : quelqu'un a continué d'écrire nos souvenirs après notre départ.",
+      },
+      'temoin-2019': {
+        name: 'Un témoin trop tôt',
+        where: "Œuvre « L’interface qui disparaît », panneau Témoignage",
+        clue: "Une voix du futur a parlé… avant d'exister.",
+        explanation:
+          "Ce témoignage a été recueilli en 2019. Mais l'œuvre qu'il raconte date de 2034, et la réparatrice a été croisée en 2046. Les époques se mélangent : une voix de l'avenir s'est glissée dans le passé.",
+      },
+      'salle-oubli': {
+        name: 'La sixième salle',
+        where: "Plan du musée, sur l'accueil et sur la page du plan",
+        clue: 'Le plan et les mots semblent raconter deux histoires différentes.',
+        explanation:
+          "Le musée annonce cinq salles, mais le plan en montre six. La sixième, « Oubli », accueille les souvenirs du futur qui s'effacent. Elle n'est pas encore construite : tant que vous vous souvenez, elle reste fermée.",
+      },
+      'signal-307': {
+        name: "Un message de l'après",
+        where: 'La Traversée, dans le journal de bord, après l’entrée dans le tunnel',
+        clue: 'Pendant la traversée, une ligne du journal arrive trop tôt.',
+        explanation:
+          "La traversée dure 3:00. Ce message est daté 3:07, et il arrive pendant la traversée, bien avant la fin. Dans le tunnel, le passage dans le temps s'entrouvre : un message de l'après est arrivé en avance.",
+      },
+    } satisfies Record<GlitchId, { name: string; where: string; clue: string; explanation: string }>,
   },
   status: {
     documented: 'Documenté',
