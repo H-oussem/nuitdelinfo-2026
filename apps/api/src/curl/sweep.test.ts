@@ -21,7 +21,8 @@ import { registerMuseumRoutes } from '../museum-routes.js';
 import { registerVerificateurRoutes } from '../verificateur/routes.js';
 import { stripAnsi } from './ansi.js';
 import { registerCurlRoutes } from './routes.js';
-import { HOST_SPEC, HOST_45, commandsOf, parseCurl, problems } from './testkit.js';
+import stringWidth from 'string-width';
+import { HOST_SPEC, HOST_45, HOST_52, commandsOf, isCommandLine, parseCurl, problems } from './testkit.js';
 
 const webDist = mkdtempSync(join(tmpdir(), 'curl-sweep-'));
 writeFileSync(join(webDist, 'index.html'), '<!doctype html><title>app</title><div id="root"></div>');
@@ -51,7 +52,7 @@ async function start(host: string): Promise<Site> {
   return { host, base: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, server };
 }
 
-const sites = [await start(HOST_SPEC), await start(HOST_45)];
+const sites = [await start(HOST_SPEC), await start(HOST_45), await start(HOST_52)];
 // One warm-up request per host: the 300 ms budget below is for a running server,
 // not for the first request while the whole suite is loading modules.
 await Promise.all(sites.map((s) => fetch(`${s.base}/`, { headers: { 'User-Agent': 'curl/8.5.0' } }).then((r) => r.text())));
@@ -114,6 +115,25 @@ describe.each(sites)('screens on a $host.length-character host', (site) => {
       });
     });
   }
+
+  it('keeps every line that is not a complete curl command within 80 columns', async () => {
+    let longCommands = 0;
+    for (const { name, path } of screens) {
+      const lines = stripAnsi((await get(site, path)).body).split('\n');
+      for (const line of lines) {
+        const width = stringWidth(line);
+        if (isCommandLine(line)) {
+          // A long command is alone on its line and printed whole, so it pastes.
+          if (width > 80) longCommands += 1;
+          continue;
+        }
+        const bareUrl = /^https?:\/\/\S+$/.test(line.trim()) && line.trim().length > 76;
+        if (!bareUrl) expect(width, `${name}: ${line}`).toBeLessThanOrEqual(80);
+      }
+    }
+    // The real host (52 characters) is the one that makes commands pass 80.
+    if (site.host.length >= 52) expect(longCommands).toBeGreaterThan(10);
+  });
 
   it('every command of every screen works exactly as printed', async () => {
     const printed = new Set<string>();

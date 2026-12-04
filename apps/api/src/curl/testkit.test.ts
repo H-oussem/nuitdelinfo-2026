@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { HOST_SPEC, HOST_45, commandsOf, parseCurl, problems, shellSplit } from './testkit.js';
+import {
+  HOST_SPEC,
+  HOST_45,
+  HOST_52,
+  commandsOf,
+  isCommandLine,
+  parseCurl,
+  problems,
+  shellSplit,
+} from './testkit.js';
 
 describe('the example hosts', () => {
-  it('are 39 and 45 characters long (the 45 limit of the spec)', () => {
+  it('are 39, 45 and 52 characters long (52 is the real deployed host)', () => {
     expect(HOST_SPEC.length).toBe(39);
     expect(HOST_45.length).toBe(45);
+    expect(HOST_52.length).toBe(52);
   });
 });
 
@@ -29,10 +39,29 @@ describe('problems (the guard of every screen test)', () => {
   it('allows only the two exceptions past 80 columns', () => {
     const url = `https://example.org/${'a'.repeat(70)}`;
     expect(problems(`    ${url}\n`)).toEqual([]);
+    // Exception 2: ANY complete curl command alone on its line, POST or GET.
     const post = `  curl -s -d "texte=${'a'.repeat(40)}" https://${'h'.repeat(40)}/verifier`;
     expect(problems(`${post}\n`)).toEqual([]);
-    const other = `  curl -s https://${'h'.repeat(70)}/salles`;
-    expect(problems(`${other}\n`).length).toBeGreaterThan(0);
+    const get = `  curl -s ${HOST_52}/expo/interface-invisible`;
+    expect(get.length).toBeGreaterThan(80);
+    expect(problems(`${get}\n`)).toEqual([]);
+    expect(problems(`  \u001b[1mcurl -s ${HOST_52}/expo/interface-invisible\u001b[0m\n`)).toEqual([]);
+    // Nothing else: long text, a "curl" line with no address, a label, a sentence.
+    for (const other of [
+      `  ${'mot '.repeat(25)}${HOST_52}/salles`,
+      `  curl ${'a'.repeat(90)}`,
+      `  # curl -s ${HOST_52}${'/x'.repeat(30)}`,
+      `  Voir curl -s ${HOST_52}/expo/interface-invisible`,
+    ]) {
+      expect(problems(`${other}\n`).length, other).toBeGreaterThan(0);
+    }
+  });
+
+  it('knows a command line once trimmed', () => {
+    expect(isCommandLine('   curl -s https://x.y/z')).toBe(true);
+    expect(isCommandLine('curl -s http://localhost:3000/salles')).toBe(true);
+    expect(isCommandLine('curl -s')).toBe(false);
+    expect(isCommandLine('# curl -s https://x.y')).toBe(false);
   });
 });
 

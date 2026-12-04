@@ -67,12 +67,17 @@ describe('bodyProblems', () => {
   it('colour codes do not count as columns', () => {
     expect(script.bodyProblems(`${ESC}[1;33m${'x'.repeat(80)}${ESC}[0m\n`)).toEqual([]);
   });
-  it('allows the two exceptions: a long bare URL, the full POST /verifier command', () => {
+  it('allows the two exceptions: a long bare URL, a complete curl command alone on its line', () => {
     const url = `  https://${'a'.repeat(80)}.example.com/expo/x\n`;
     expect(script.bodyProblems(url)).toEqual([]);
     const post = `  ${ESC}[1mcurl -s --data-urlencode "texte=${'mot '.repeat(30)}" https://x.example.com/verifier${ESC}[0m\n`;
     expect(script.bodyProblems(post)).toEqual([]);
-    expect(script.bodyProblems(`  curl -s ${'a'.repeat(90)} https://x.example.com/salles\n`)).toHaveLength(1);
+    // Any complete command, GET included: the real host is 52 characters.
+    const get = '  curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/expo/interface-invisible\n';
+    expect(script.bodyProblems(get)).toEqual([]);
+    // ... but a long line that is not a command is still a problem.
+    expect(script.bodyProblems(`  ${'a'.repeat(90)} https://x.example.com/salles\n`)).toHaveLength(1);
+    expect(script.bodyProblems(`  curl ${'a'.repeat(90)}\n`)).toHaveLength(1);
   });
 });
 

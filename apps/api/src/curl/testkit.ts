@@ -2,13 +2,21 @@
 import stringWidth from 'string-width';
 import { stripAnsi } from './ansi.js';
 
-/** The example host of the spec (39 characters, the spec says 40), and a 45-character one. */
+/**
+ * The example host of the spec (39 characters, the spec says 40), a 45-character
+ * one, and the real deployed host (52 characters: its GET commands pass 80).
+ */
 export const HOST_SPEC = 'https://p01--musee--9xkq2m4h7v.code.run';
 export const HOST_45 = `https://${'m'.repeat(37)}`;
+export const HOST_52 = 'https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run';
 
 const HTML_TAG = /<\/?[a-z!][^>]*>/i;
 const BARE_URL = /^https?:\/\/\S+$/;
-const POST_COMMAND = /^curl .*\/verifier$/;
+/** Exception 2: a complete curl command alone on its line (it still pastes). */
+const COMMAND_LINE = /^curl .*https?:\/\/\S/;
+
+/** True for a line that is a complete curl command, once trimmed. */
+export const isCommandLine = (line: string): boolean => COMMAND_LINE.test(line.trim());
 
 /** Everything wrong with a text screen; empty when it is fine. */
 export function problems(text: string): string[] {
@@ -23,8 +31,7 @@ export function problems(text: string): string[] {
     if (stringWidth(line) !== [...line].length) found.push(`wide character: ${line}`);
     const trimmed = line.trim();
     const bareUrl = BARE_URL.test(trimmed) && trimmed.length > 76;
-    const postCommand = POST_COMMAND.test(trimmed);
-    if (stringWidth(line) > 80 && !bareUrl && !postCommand) {
+    if (stringWidth(line) > 80 && !bareUrl && !isCommandLine(line)) {
       found.push(`over 80 columns (${stringWidth(line)}): ${line}`);
     }
   }

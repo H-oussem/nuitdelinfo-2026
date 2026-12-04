@@ -14,7 +14,7 @@ import { registerMuseumRoutes } from '../museum-routes.js';
 import { makeCtx, stripAnsi } from './ansi.js';
 import { JOURNAL_LINES, journalStamp, renderEnquete } from './enquete.js';
 import { registerCurlRoutes } from './routes.js';
-import { HOST_45, HOST_SPEC, commandsOf, parseCurl, problems } from './testkit.js';
+import { HOST_45, HOST_52, HOST_SPEC, commandsOf, parseCurl, problems } from './testkit.js';
 
 const exhibit = getExhibit('regard-webb');
 if (!exhibit) throw new Error('regard-webb is missing');
@@ -37,7 +37,7 @@ const render = (host: string, color: boolean, decisions: EnqueteDecision[] = [])
   renderEnquete(makeCtx(host, color), enquete, decisions);
 
 describe('renderEnquete', () => {
-  for (const host of [HOST_SPEC, HOST_45]) {
+  for (const host of [HOST_SPEC, HOST_45, HOST_52]) {
     for (const color of [true, false]) {
       it(`is clean text of at most 80 columns (${host.length}-character host, colour ${color})`, () => {
         const text = render(host, color, [

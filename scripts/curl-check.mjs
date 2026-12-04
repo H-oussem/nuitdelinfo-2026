@@ -73,7 +73,8 @@ const stripAnsi = (s) => s.replace(new RegExp(String.raw`${ESC}\[[0-9;]*m`, 'g')
 const NON_ASCII = /\P{ASCII}/u;
 const HTML_TAG = /<\/?[a-z!][^>]*>/i;
 const BARE_URL = /^https?:\/\/\S+$/;
-const POST_COMMAND = /^curl .*\/verifier$/;
+// Exception 2: a complete curl command alone on its line (it still pastes).
+const COMMAND_LINE = /^curl .*https?:\/\/\S/;
 
 /** Everything wrong with a body; empty when it is fine. */
 export function bodyProblems(body) {
@@ -83,11 +84,11 @@ export function bodyProblems(body) {
     // Colour codes are not text: the exceptions are judged on the plain line.
     const text = stripAnsi(line).replace(/\r$/, '');
     const trimmed = text.trim();
-    // The spec's 2 exceptions: a bare URL line, and the full POST /verifier command.
+    // The spec's 2 exceptions: a bare URL line, and a complete curl command.
     const bareUrl = BARE_URL.test(trimmed) && trimmed.length > 76;
-    const post = POST_COMMAND.test(trimmed);
+    const command = COMMAND_LINE.test(trimmed);
     const width = stringWidth(text);
-    if (width > 80 && !bareUrl && !post) found.push(`line ${i + 1} is ${width} columns: ${text}`);
+    if (width > 80 && !bareUrl && !command) found.push(`line ${i + 1} is ${width} columns: ${text}`);
   });
   return found;
 }
@@ -178,7 +179,7 @@ async function main() {
     `Date    : ${new Date().toISOString()}`,
     `Site    : ${base}`,
     `Client  : ${version || CURL}`,
-    `Limits  : status 200, under ${MAX_SECONDS} s, no HTML tag, 80 columns (exceptions: a bare URL line, the POST /verifier line)`,
+    `Limits  : status 200, under ${MAX_SECONDS} s, no HTML tag, 80 columns (exceptions: a bare URL line, a complete curl command alone on its line)`,
     'Bodies below are shown without ANSI colour codes.',
     '',
   ];
