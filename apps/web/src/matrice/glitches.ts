@@ -177,3 +177,9 @@ export function dialogModel(
 }
 
 export const NOTHING_OPTION = 'rien';
+
+/** The fragment a glitch gives, from the mapping that matches the enabled set. */
+export function fragmentKeyFor(id: GlitchId, enabled: Enabled = ENABLED_GLITCHES): FragmentKey | null {
+  const mapping = enabled.includes('temoin-2019') ? FRAGMENTS_4 : FRAGMENTS_3;
+  return mapping.find((entry) => entry.id === id)?.key ?? null;
+}

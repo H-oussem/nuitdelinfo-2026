@@ -361,6 +361,7 @@ export const en: Messages = {
       again: 'Report something else',
       allFound: 'You have found all the anomalies.',
       toNotebook: 'See the investigation notebook',
+      colon: ': ',
     },
     carnet: {
       title: 'Investigation notebook',

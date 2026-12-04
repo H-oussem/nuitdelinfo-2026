@@ -360,6 +360,7 @@ export const fr = {
       again: 'Signaler autre chose',
       allFound: 'Vous avez trouvé toutes les anomalies.',
       toNotebook: "Voir le carnet d'enquête",
+      colon: ' : ',
     },
     carnet: {
       title: "Carnet d'enquête",
