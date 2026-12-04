@@ -25,8 +25,8 @@ export function Temple() {
       <div className="temple-row">
         <figure className="statue">
           <div className="statue__niche">
-            {/* The same statue, turned to marble and facing the temple. */}
-            <img className="statue__photo statue__photo--marble" src="/images/victoire-2046.jpg" alt="" />
+            {/* Photo: Shonagon, Wikimedia Commons, CC0 (Louvre, 2019). */}
+            <img className="statue__photo statue__photo--louvre" src="/images/victoire-samothrace.jpg" alt={temple.pastAlt} />
           </div>
           <div aria-hidden="true" className="statue__plinth" />
           <figcaption className="statue__cartel">
