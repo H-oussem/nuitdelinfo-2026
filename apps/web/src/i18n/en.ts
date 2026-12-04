@@ -1,4 +1,12 @@
-import type { Level, Mode, Origin, RoomId, Status } from '@app/shared';
+import type {
+  AiClaim,
+  AnalysisStatus,
+  Level,
+  Mode,
+  Origin,
+  RoomId,
+  Status,
+} from '@app/shared';
 import type { fr } from './fr';
 
 export type Messages = typeof fr;
@@ -217,66 +225,121 @@ export const en: Messages = {
     map: 'See the museum map',
   },
   verificateur: {
-    navTitle: 'Le Vérificateur',
+    colon: ': ',
+    navTitle: 'The Verifier',
     intro:
-      'Certains souvenirs rapportés de 2046 sont vrais, d\'autres non. Collez ' +
-      'un texte : nous cherchons les indices.',
-    label: 'Le texte à vérifier',
-    placeholder: 'Collez ici le souvenir à vérifier (20 à 2000 caractères).',
-    submit: 'Vérifier',
-    busy: 'Vérification…',
-    examples: 'Exemples',
-    result: 'Résultat',
-    levelLabel: 'Niveau de preuve',
-    modeLegend: 'Ce texte parle…',
-    pastOption: 'du passé',
-    futureOption: 'du futur',
-    detected: 'mode détecté',
-    chosen: 'mode choisi par vous',
-    sources: (count: number) => `Sources citées : ${count} (non contrôlées)`,
-    rules: 'Règles déclenchées',
-    noRules: 'Aucune règle déclenchée.',
-    toHelp: 'Ce qui aiderait',
-    notChecked: "Ce que nous n'avons pas pu vérifier",
-    methodLink: 'Comment marche le Vérificateur ?',
-    verifierLink: 'Le Vérificateur',
-    required: 'Le texte doit faire entre 20 et 2000 caractères.',
-    tooMany: 'Trop de vérifications : réessayez dans une minute.',
-    unavailable: 'Le serveur ne répond pas pour l\'instant. Réessayez.',
-    loading: 'Chargement…',
+      'Some memories brought back from 2046 are true, others are not. Paste ' +
+      'a text: we look for clues.',
+    label: 'The text to check',
+    placeholder: 'Paste the memory to check here (20 to 2000 characters).',
+    submit: 'Check',
+    busy: 'Checking…',
+    examples: 'Examples',
+    result: 'Result',
+    levelLabel: 'Level of evidence',
+    modeLegend: 'This text is about…',
+    pastOption: 'the past',
+    futureOption: 'the future',
+    detected: 'detected mode',
+    chosen: 'mode chosen by you',
+    sources: (count: number) => `Sources cited: ${count} (not checked)`,
+    rules: 'Rules triggered',
+    noRules: 'No rule triggered.',
+    toHelp: 'What would help',
+    notChecked: 'What we could not check',
+    methodLink: 'How does the Verifier work?',
+    verifierLink: 'The Verifier',
+    required: 'The text must be between 20 and 2000 characters.',
+    tooMany: 'Too many checks: try again in a minute.',
+    unavailable: 'The server is not answering right now. Try again.',
+    offline:
+      'Checking needs the network. Try again when the connection ' +
+      'comes back.',
+    retry: 'Try again',
+    loading: 'Loading…',
     warningSentence:
-      'Un niveau de preuve faible ne veut pas dire faux : cela veut dire que ' +
-      'le texte ne donne pas de quoi le vérifier.',
+      'A low level of evidence does not mean false: it means that ' +
+      'the text gives us nothing to check it with.',
     highLevelSentence:
-      "Un niveau élevé ne veut pas dire vrai : nous n'ouvrons pas les liens.",
+      'A high level does not mean true: we do not open the links.',
     disclaimer:
-      'Évaluation fondée sur des règles, pas une probabilité de vérité.',
+      'Rule-based assessment, not a probability of truth.',
     method: {
-      title: 'Comment marche le Vérificateur ?',
+      title: 'How does the Verifier work?',
       intro:
-        'Un niveau de preuve, jamais une vérité : les règles décident seules, ' +
-        "l'IA n'influence jamais le résultat.",
-      detection: 'Deux modes, et comment ils se détectent',
-      rules: 'Règles et points',
-      pastGroup: 'Règles du passé (niveau de preuve)',
-      futureGroup: 'Règles du futur (plausibilité)',
-      thresholds: 'Seuils',
-      ai: 'Assistance IA',
-      data: 'Données',
-      curl: 'En curl',
-      limits: 'Limites connues',
-      dashboard: 'Tableau de bord',
-      noModel: 'aucun pour l\'instant',
+        'A level of evidence, never a truth: the rules alone decide, ' +
+        'the AI never influences the result.',
+      detection: 'Two modes, and how they are detected',
+      rules: 'Rules and points',
+      pastGroup: 'Past rules (level of evidence)',
+      futureGroup: 'Future rules (plausibility)',
+      thresholds: 'Thresholds',
+      ai: 'AI assistance',
+      data: 'Data',
+      curl: 'With curl',
+      limits: 'Known limits',
+      dashboard: 'Dashboard',
+      noModel: 'none for now',
+      detectionText:
+        'A year after 2026 means future, whatever the tense. With no year, only future markers count (will, going to, within, planned, should, French -ra / -ront endings): the conditional (-rait) is not one. A year before 2020 with a future sentence: the text mixes both. The years 2020–2026 count as a step of today.',
+      thresholdsPast: (low: string | number, medium: string | number, high: string | number) =>
+        `Past: low ${low}, medium ${medium}, high ${high}.`,
+      thresholdsFuture: (low: string | number, medium: string | number, high: string | number) =>
+        `Future: low ${low}, medium ${medium}, high ${high}.`,
+      aiText: (model: string, web: number, curl: number) =>
+        `The AI only suggests claims to check, in a separate panel: it never reads the verdict and never changes it. Model: ${model}. Calls per analysis: ${web} on the web, ${curl} with curl.`,
+      errorFallback: 'Error',
     },
+    registreBlurb: 'the analyses waiting, as an excerpt.',
     levelLabels: {
-      low: 'faible',
-      medium: 'moyen',
-      high: 'élevé',
+      low: 'low',
+      medium: 'medium',
+      high: 'high',
     } satisfies Record<Level, string>,
     modeLabels: {
-      past: 'passé',
-      future: 'futur',
+      past: 'past',
+      future: 'future',
     } satisfies Record<Mode, string>,
+    registre: {
+      navTitle: 'Register',
+      intro:
+        'Every non-demo analysis waits here, as an excerpt: ' +
+        'never the full text.',
+      temporary: 'Temporary register (not kept after a restart).',
+      separate: 'Kept apart from the museum works: no link to /expo.',
+      empty: 'No analysis recorded yet.',
+      pending: 'Pending',
+      channel: { web: 'web', curl: 'curl' },
+      times: (count: number) => (count > 1 ? `${count} times` : '1 time'),
+      date: (iso: string) => {
+        const date = new Date(iso);
+        return Number.isNaN(date.getTime()) ? iso : date.toLocaleString('en-GB');
+      },
+      rules: 'Rules',
+      resetHint:
+        'Admin reset: DELETE /api/registre with ADMIN_TOKEN.',
+      loadError: 'The register is not answering right now.',
+      loading: 'Loading the register…',
+      statusLabels: {
+        unverified: 'Unverified',
+        projected: 'Projected',
+      } satisfies Record<AnalysisStatus, string>,
+    },
+    ai: {
+      title: 'AI assistance',
+      label: 'Suggested by the AI, does not influence the result',
+      off: 'AI assistance is not set up: rule-based analysis only.',
+      cached: 'Suggested by the AI (example, cached).',
+      unavailable: 'AI unavailable: rule-based analysis only',
+      busy: 'The AI is thinking…',
+      none: 'No claim suggested yet.',
+      toCheck: 'To check',
+      kind: {
+        fact: 'fact',
+        forecast: 'forecast',
+        opinion: 'opinion',
+      } satisfies Record<AiClaim['kind'], string>,
+    },
   },
   status: {
     documented: 'Documented',

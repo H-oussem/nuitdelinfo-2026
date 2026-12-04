@@ -11,7 +11,7 @@ export interface AppOptions {
   /** Log store; a new one is created when omitted. */
   logs?: LogStore;
   /** Hook to register extra routes before the 404 and error handlers. */
-  routes?: (app: Express) => void;
+  routes?: (app: Express, logs: LogStore) => void;
 }
 
 export const defaultWebDist = resolve(import.meta.dirname, '../../web/dist');
@@ -56,7 +56,7 @@ export function createApp(options: AppOptions = {}): Express {
     res.json(logs.list());
   });
 
-  options.routes?.(app);
+  options.routes?.(app, logs);
 
   // SPA fallback: an unknown page requested by a browser (Accept: text/html)
   // gets the app, so client-side routes survive a reload. Without an explicit

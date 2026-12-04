@@ -1,4 +1,12 @@
-import type { Level, Mode, Origin, RoomId, Status } from '@app/shared';
+import type {
+  AiClaim,
+  AnalysisStatus,
+  Level,
+  Mode,
+  Origin,
+  RoomId,
+  Status,
+} from '@app/shared';
 import type { EventId, Lang } from '../traversee/engine';
 
 // All UI text lives here (French). English will be added later.
@@ -216,6 +224,7 @@ export const fr = {
     map: 'Voir le plan du musée',
   },
   verificateur: {
+    colon: ' : ',
     navTitle: 'Le Vérificateur',
     intro:
       'Certains souvenirs rapportés de 2046 sont vrais, d\'autres non. Collez ' +
@@ -242,6 +251,10 @@ export const fr = {
     required: 'Le texte doit faire entre 20 et 2000 caractères.',
     tooMany: 'Trop de vérifications : réessayez dans une minute.',
     unavailable: 'Le serveur ne répond pas pour l\'instant. Réessayez.',
+    offline:
+      'La vérification a besoin du réseau. Réessayez quand la connexion ' +
+      'revient.',
+    retry: 'Réessayer',
     loading: 'Chargement…',
     warningSentence:
       'Un niveau de preuve faible ne veut pas dire faux : cela veut dire que ' +
@@ -266,7 +279,17 @@ export const fr = {
       limits: 'Limites connues',
       dashboard: 'Tableau de bord',
       noModel: 'aucun pour l\'instant',
+      detectionText:
+        "Une année après 2026 = futur, quelle que soit la conjugaison. Sans année, seuls les marqueurs de futur comptent (sera, va, d'ici, prévu, devrait, -ra / -ront) : le conditionnel (-rait) n'en est pas un. Une année avant 2020 et une phrase au futur : le texte mélange les deux. Les années 2020–2026 comptent comme une étape d'aujourd'hui.",
+      thresholdsPast: (low: string | number, medium: string | number, high: string | number) =>
+        `Passé : faible ${low}, moyen ${medium}, élevé ${high}.`,
+      thresholdsFuture: (low: string | number, medium: string | number, high: string | number) =>
+        `Futur : faible ${low}, moyen ${medium}, élevé ${high}.`,
+      aiText: (model: string, web: number, curl: number) =>
+        `L'IA propose seulement des affirmations à vérifier, dans un panneau séparé : elle ne lit jamais le verdict et ne le change jamais. Modèle : ${model}. Appels par analyse : ${web} sur le web, ${curl} en curl.`,
+      errorFallback: 'Erreur',
     },
+    registreBlurb: "les analyses en attente, sous forme d'extrait.",
     levelLabels: {
       low: 'faible',
       medium: 'moyen',
@@ -276,6 +299,46 @@ export const fr = {
       past: 'passé',
       future: 'futur',
     } satisfies Record<Mode, string>,
+    registre: {
+      navTitle: 'Registre',
+      intro:
+        'Chaque analyse non-démonstration est en attente, sous forme ' +
+        "d'extrait : jamais le texte complet.",
+      temporary: 'Registre temporaire (non conservé au redémarrage).',
+      separate: 'Séparé des œuvres du musée : aucun lien vers /expo.',
+      empty: "Aucune analyse enregistrée pour l'instant.",
+      pending: 'En attente',
+      channel: { web: 'web', curl: 'curl' },
+      times: (count: number) => (count > 1 ? `${count} fois` : '1 fois'),
+      date: (iso: string) => {
+        const date = new Date(iso);
+        return Number.isNaN(date.getTime()) ? iso : date.toLocaleString('fr-FR');
+      },
+      rules: 'Règles',
+      resetHint:
+        'Effacement administrateur : DELETE /api/registre avec ADMIN_TOKEN.',
+      loadError: "Le registre ne répond pas pour l'instant.",
+      loading: 'Chargement du registre…',
+      statusLabels: {
+        unverified: 'Non vérifié',
+        projected: 'Projeté',
+      } satisfies Record<AnalysisStatus, string>,
+    },
+    ai: {
+      title: 'Assistance IA',
+      label: "Proposé par l'IA, n'influence pas le résultat",
+      off: "L'assistance IA n'est pas configurée : analyse par règles seules.",
+      cached: "Proposé par l'IA (exemple, mis en cache).",
+      unavailable: 'IA indisponible : analyse par règles uniquement',
+      busy: "L'IA réfléchit…",
+      none: "Aucune affirmation proposée pour l'instant.",
+      toCheck: 'À vérifier',
+      kind: {
+        fact: 'fait',
+        forecast: 'prévision',
+        opinion: 'opinion',
+      } satisfies Record<AiClaim['kind'], string>,
+    },
   },
   status: {
     documented: 'Documenté',
