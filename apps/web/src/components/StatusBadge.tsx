@@ -1,6 +1,7 @@
 import type { Status } from '@app/shared';
-import { fr } from '../i18n/fr';
+import { useT } from '../i18n/LanguageContext';
 
 export function StatusBadge({ status }: { status: Status }) {
-  return <span className={`badge badge--${status}`}>{fr.status[status]}</span>;
+  const t = useT();
+  return <span className={`badge badge--${status}`}>{t.status[status]}</span>;
 }

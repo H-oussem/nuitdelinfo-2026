@@ -13,10 +13,9 @@ import type {
 } from '@app/shared';
 import { StatusBadge } from '../components/StatusBadge';
 import { useDocumentTitle } from '../components/useDocumentTitle';
-import { fr } from '../i18n/fr';
+import { useT } from '../i18n/LanguageContext';
+import type { Messages } from '../i18n/en';
 import { methodePath, registrePath } from '../routes';
-
-const strings = fr.verificateur;
 
 const MIN_CHARS = 20;
 const MAX_CHARS = 2000;
@@ -32,10 +31,11 @@ function signed(points: number): string {
 }
 
 function LevelMeter({ level }: { level: Level }) {
+  const strings = useT().verificateur;
   const step = LEVEL_STEPS.indexOf(level);
   return (
     <p className="verifier-level">
-      {strings.levelLabel} : {strings.levelLabels[level]}{' '}
+      {strings.levelLabel}{strings.colon}{strings.levelLabels[level]}{' '}
       <span aria-hidden="true">
         {LEVEL_STEPS.map((_, index) => (index <= step ? '●' : '○')).join(' ')}
       </span>
@@ -51,21 +51,23 @@ interface ResultProps {
 
 /** The separate "Assistance IA" panel: never influences the result. */
 function AiPanel({ ai }: { ai: AiAssistance }) {
-  const strings = fr.verificateur.ai;
+  const colon = useT().verificateur.colon;
+  const strings = useT().verificateur.ai;
   return (
     <aside className="panel verifier-ai" aria-live="polite">
       <h2 className="panel__title">{strings.title}</h2>
       <p className="verifier-ai-label">{strings.label}</p>
-      {aiNotice(ai)}
+      {aiNotice(ai, strings)}
       {ai.claims.length > 0 ? (
         <ul>
           {ai.claims.map((claim) => (
             <li key={`${claim.kind}-${claim.text}`}>
               <p className="panel__lead">
-                <strong>{strings.kind[claim.kind]}</strong> — {claim.text}
+                <strong>{strings.kind[claim.kind]}</strong> —{' '}
+                <span lang="fr">{claim.text}</span>
               </p>
               <p>
-                {strings.toCheck} : {claim.toCheck.join(' · ')}
+                {strings.toCheck}{colon}<span lang="fr">{claim.toCheck.join(' · ')}</span>
               </p>
             </li>
           ))}
@@ -75,8 +77,7 @@ function AiPanel({ ai }: { ai: AiAssistance }) {
   );
 }
 
-function aiNotice(ai: AiAssistance) {
-  const strings = fr.verificateur.ai;
+function aiNotice(ai: AiAssistance, strings: Messages["verificateur"]["ai"]) {
   if (ai.state === 'off') return <p>{strings.off}</p>;
   if (ai.state === 'cached') return <p>{strings.cached}</p>;
   if (ai.state === 'unavailable') return <p role="status">{strings.unavailable}</p>;
@@ -85,6 +86,7 @@ function aiNotice(ai: AiAssistance) {
 }
 
 function Result({ analysis, mode, onMode }: ResultProps) {
+  const strings = useT().verificateur;
   const detected = analysis.modeSource === 'auto';
   return (
     <section className="panel">
@@ -117,8 +119,8 @@ function Result({ analysis, mode, onMode }: ResultProps) {
         </div>
         <p className="verifier-mode-note">
           {detected
-            ? `${strings.detected} : ${strings.modeLabels[analysis.mode]}`
-            : `${strings.chosen} : ${strings.modeLabels[analysis.mode]}`}
+            ? `${strings.detected}${strings.colon}${strings.modeLabels[analysis.mode]}`
+            : `${strings.chosen}${strings.colon}${strings.modeLabels[analysis.mode]}`}
         </p>
       </fieldset>
 
@@ -134,7 +136,7 @@ function Result({ analysis, mode, onMode }: ResultProps) {
         <ul>
           {analysis.hits.map((hit) => (
             <li key={`${hit.id}-${hit.reason}`}>
-              <strong>{signed(hit.points)}</strong> {hit.id} — {hit.reason}
+              <strong>{signed(hit.points)}</strong> {hit.id} — <span lang="fr">{hit.reason}</span>
             </li>
           ))}
         </ul>
@@ -143,18 +145,20 @@ function Result({ analysis, mode, onMode }: ResultProps) {
       <h3>{strings.toHelp}</h3>
       <ul>
         {analysis.toHelp.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item} lang="fr">{item}</li>
         ))}
       </ul>
 
       <h3>{strings.notChecked}</h3>
       <ul>
         {analysis.notChecked.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item} lang="fr">{item}</li>
         ))}
       </ul>
 
-      <p className="panel__lead">{analysis.explanation}</p>
+      <p className="panel__lead" lang="fr">
+        {analysis.explanation}
+      </p>
       <p>{strings.warningSentence}</p>
       <p>{strings.highLevelSentence}</p>
       <p className="verifier-disclaimer">{strings.disclaimer}</p>
@@ -166,6 +170,7 @@ function Result({ analysis, mode, onMode }: ResultProps) {
 }
 
 export function VerifierPage() {
+  const strings = useT().verificateur;
   useDocumentTitle(strings.navTitle);
   const [text, setText] = useState('');
   const [examples, setExamples] = useState<DemoExample[]>([]);
@@ -173,7 +178,7 @@ export function VerifierPage() {
   const [mode, setMode] = useState<Mode | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<keyof Messages["verificateur"] | null>(null);
   // The offline notice comes with a « Réessayer » button that resends `asked`.
   const [offline, setOffline] = useState(false);
 
@@ -208,17 +213,17 @@ export function VerifierPage() {
       if (!res.ok) {
         setError(
           res.status === 429
-            ? strings.tooMany
+            ? "tooMany"
             : res.status === 400
-              ? strings.required
-              : strings.unavailable,
+              ? "required"
+              : "unavailable",
         );
         return;
       }
       setAnalysis((await res.json()) as Analysis);
     } catch {
       setOffline(true);
-      setError(strings.offline);
+      setError("offline");
     } finally {
       setBusy(false);
     }
@@ -228,7 +233,7 @@ export function VerifierPage() {
     event.preventDefault();
     const value = text.trim();
     if (value.length < MIN_CHARS || value.length > MAX_CHARS) {
-      setError(strings.required);
+      setError("required");
       return;
     }
     setAsked({ texte: value });
@@ -260,6 +265,7 @@ export function VerifierPage() {
           className="verifier-textarea"
           value={text}
           maxLength={MAX_CHARS}
+          lang="fr"
           placeholder={strings.placeholder}
           onChange={(event) => setText(event.target.value)}
           rows={6}
@@ -273,8 +279,8 @@ export function VerifierPage() {
       </form>
 
       <p className="section__intro">
-        <Link to={registrePath}>{fr.verificateur.registre.navTitle}</Link> : les
-        analyses en attente, sous forme d'extrait.
+        <Link to={registrePath}>{strings.registre.navTitle}</Link>{strings.colon}
+        {strings.registreBlurb}
       </p>
 
       <h2 className="panel__subtitle">{strings.examples}</h2>
@@ -287,7 +293,7 @@ export function VerifierPage() {
             disabled={busy}
             onClick={() => pick(demo)}
           >
-            {demo.label}
+            <span lang="fr">{demo.label}</span>
           </button>
         ))}
       </div>
@@ -295,7 +301,7 @@ export function VerifierPage() {
       <div aria-live="polite">
         {error ? (
           <p role="alert" className="notice">
-            {error}
+            {strings[error] as string}
           </p>
         ) : null}
         {offline && asked ? (

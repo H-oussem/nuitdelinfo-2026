@@ -1,27 +1,28 @@
 import { Link } from 'react-router-dom';
 import { RoomList } from '../components/RoomList';
 import { useDocumentTitle } from '../components/useDocumentTitle';
-import { fr } from '../i18n/fr';
+import { useT } from '../i18n/LanguageContext';
 import { ephemeralPath, tourStartPath } from '../routes';
 
 export function HomePage() {
-  useDocumentTitle(fr.home.title);
+  const t = useT();
+  useDocumentTitle(t.home.title);
   return (
     <>
       <section className="hero" aria-labelledby="titre-accueil">
         <div className="hero__copy">
-          <p className="hero__eyebrow">{fr.home.eyebrow}</p>
+          <p className="hero__eyebrow">{t.home.eyebrow}</p>
           <h1 id="titre-accueil" className="hero__title">
-            {fr.siteName}
+            {t.siteName}
           </h1>
           <div className="hero__story">
-            {fr.home.story.map((sentence) => (
+            {t.home.story.map((sentence) => (
               <p key={sentence}>{sentence}</p>
             ))}
           </div>
-          <p className="hero__fading">{fr.home.fading}</p>
+          <p className="hero__fading">{t.home.fading}</p>
           <Link to={tourStartPath()} className="button button--primary button--large">
-            {fr.home.start}
+            {t.home.start}
           </Link>
         </div>
         <div className="hero__stage" aria-hidden="true">
@@ -34,20 +35,20 @@ export function HomePage() {
 
       <section className="section" aria-labelledby="titre-plan">
         <h2 id="titre-plan" className="section__title">
-          {fr.home.mapHeading}
+          {t.home.mapHeading}
         </h2>
-        <p className="section__intro">{fr.home.mapIntro}</p>
+        <p className="section__intro">{t.home.mapIntro}</p>
         <RoomList headingLevel={3} />
       </section>
 
       <section className="banner" aria-labelledby="titre-ephemere">
-        <p className="banner__kicker">{fr.home.ephemeralKicker}</p>
+        <p className="banner__kicker">{t.home.ephemeralKicker}</p>
         <h2 id="titre-ephemere" className="banner__title">
-          {fr.home.ephemeralTitle}
+          {t.home.ephemeralTitle}
         </h2>
-        <p>{fr.home.ephemeralText}</p>
+        <p>{t.home.ephemeralText}</p>
         <Link to={ephemeralPath} className="button">
-          {fr.home.ephemeralCta}
+          {t.home.ephemeralCta}
         </Link>
       </section>
     </>

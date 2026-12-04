@@ -4,17 +4,15 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { MethodInfo, RuleDefinition } from '@app/shared';
 import { useDocumentTitle } from '../components/useDocumentTitle';
-import { fr } from '../i18n/fr';
+import { useT } from '../i18n/LanguageContext';
 import { verifierPath } from '../routes';
-
-const strings = fr.verificateur;
 
 function RuleList({ rules }: { rules: RuleDefinition[] }) {
   return (
     <ul>
       {rules.map((rule) => (
         <li key={rule.id}>
-          <strong>{rule.id}</strong> {rule.label}
+          <strong>{rule.id}</strong> <span lang="fr">{rule.label}</span>
         </li>
       ))}
     </ul>
@@ -22,6 +20,7 @@ function RuleList({ rules }: { rules: RuleDefinition[] }) {
 }
 
 export function MethodePage() {
+  const strings = useT().verificateur;
   useDocumentTitle(strings.method.title);
   const [method, setMethod] = useState<MethodInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +36,7 @@ export function MethodePage() {
         if (live) setMethod(info);
       })
       .catch((cause: unknown) => {
-        if (live) setError(cause instanceof Error ? cause.message : 'Erreur');
+        if (live) setError(cause instanceof Error ? cause.message : String(cause));
       });
     return () => {
       live = false;
@@ -71,13 +70,7 @@ export function MethodePage() {
 
       <div className="panel">
         <h2 className="panel__title">{strings.method.detection}</h2>
-        <p>
-          Une année après 2026 = futur, quelle que soit la conjugaison. Sans
-          année, seuls les marqueurs de futur comptent (sera, va, d&apos;ici,
-          prévu, devrait, -ra / -ront) : le conditionnel (-rait) n&apos;en est pas
-          un. Une année avant 2020 et une phrase au futur : le texte mélange les
-          deux. Les années 2020–2026 comptent comme une étape d&apos;aujourd&apos;hui.
-        </p>
+        <p>{strings.method.detectionText}</p>
 
         <h2 className="panel__title">{strings.method.rules}</h2>
         <h3 className="panel__subtitle">{strings.method.pastGroup}</h3>
@@ -88,28 +81,34 @@ export function MethodePage() {
         <h2 className="panel__title">{strings.method.thresholds}</h2>
         <ul>
           <li>
-            Passé : faible {method.thresholds.past.low}, moyen{' '}
-            {method.thresholds.past.medium}, élevé {method.thresholds.past.high}.
+            {strings.method.thresholdsPast(
+              method.thresholds.past.low,
+              method.thresholds.past.medium,
+              method.thresholds.past.high,
+            )}
           </li>
           <li>
-            Futur : faible {method.thresholds.future.low}, moyen{' '}
-            {method.thresholds.future.medium}, élevé {method.thresholds.future.high}.
+            {strings.method.thresholdsFuture(
+              method.thresholds.future.low,
+              method.thresholds.future.medium,
+              method.thresholds.future.high,
+            )}
           </li>
         </ul>
 
         <h2 className="panel__title">{strings.method.ai}</h2>
         <p>
-          L&apos;IA propose seulement des affirmations à vérifier, dans un panneau
-          séparé : elle ne lit jamais le verdict et ne le change jamais. Modèle :{' '}
-          {method.model ?? strings.method.noModel}. Appels par analyse :{' '}
-          {method.aiCallsPerAnalysis.web} sur le web, {method.aiCallsPerAnalysis.curl}{' '}
-          en curl.
+          {strings.method.aiText(
+            method.model ?? strings.method.noModel,
+            method.aiCallsPerAnalysis.web,
+            method.aiCallsPerAnalysis.curl,
+          )}
         </p>
 
         <h2 className="panel__title">{strings.method.data}</h2>
         <ul>
           {method.dataHandling.map((line) => (
-            <li key={line}>{line}</li>
+            <li key={line} lang="fr">{line}</li>
           ))}
         </ul>
 
@@ -124,7 +123,7 @@ export function MethodePage() {
         <h2 className="panel__title">{strings.method.limits}</h2>
         <ul>
           {method.limits.map((line) => (
-            <li key={line}>{line}</li>
+            <li key={line} lang="fr">{line}</li>
           ))}
         </ul>
 
