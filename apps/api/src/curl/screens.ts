@@ -398,7 +398,7 @@ export function renderExpo(
       plain: true,
     });
   } else {
-    commands.push({ label: 'Terminer la visite →', path: '/visite', plain: true });
+    commands.push({ label: 'Revoir toutes les étapes →', path: '/visite', plain: true });
   }
   if (hasEnquete) {
     commands.push({ label: 'Pourquoi ce statut ? (enquête)', path: `/expo/${exhibit.id}/enquete` });

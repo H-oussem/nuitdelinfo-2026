@@ -35,8 +35,8 @@ export function getMethodInfo(model: string | null = null): MethodInfo {
         'faire monter le niveau.',
       'Les marqueurs de futur en -ra / -ront peuvent se tromper : notre liste ' +
         'd\'exceptions est incomplète.',
-      'Nous ne connaissons que les œuvres du musée : la comparaison avec les ' +
-        'œuvres (C2, F1) arrive à une tâche suivante.',
+      "Le texte n'est pas encore comparé aux œuvres du musée : les règles " +
+        'C2 et F1 sont prévues mais pas encore actives.',
       'Le registre est en mémoire : il est perdu au redémarrage et limité à ' +
         'une instance.',
       'L\'assistance IA ne dit jamais si un texte est vrai ou faux, et un ' +

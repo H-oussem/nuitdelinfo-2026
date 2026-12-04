@@ -7,7 +7,10 @@ interface SwGlobal {
   __WB_MANIFEST: Array<{ url: string; revision: string | null }>;
   addEventListener: (
     type: string,
-    listener: (event: { data?: { type?: string } }) => void,
+    listener: (event: {
+      data?: { type?: string };
+      waitUntil?: (promise: Promise<unknown>) => void;
+    }) => void,
   ) => void;
   skipWaiting: () => Promise<void>;
 }
@@ -16,6 +19,17 @@ const sw = self as unknown as SwGlobal;
 
 cleanupOutdatedCaches();
 precacheAndRoute((self as unknown as SwGlobal).__WB_MANIFEST);
+
+// Warm the method page's data at install, so /methode works offline even if
+// the visitor never opened it online. A failure here must not block install.
+sw.addEventListener('install', (event) => {
+  event.waitUntil?.(
+    caches
+      .open('musee-api-v1')
+      .then((cache) => cache.add('/api/methode'))
+      .catch(() => undefined),
+  );
+});
 
 sw.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
@@ -34,7 +48,8 @@ registerRoute(
     request.method === 'GET' &&
     (/^\/api\/exhibits/.test(url.pathname) ||
       url.pathname === '/api/rooms' ||
-      url.pathname === '/api/tour'),
+      url.pathname === '/api/tour' ||
+      url.pathname === '/api/methode'),
   new StaleWhileRevalidate({
     cacheName: 'musee-api-v1',
     plugins: [

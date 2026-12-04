@@ -275,6 +275,9 @@ export const fr = {
       'Évaluation fondée sur des règles, pas une probabilité de vérité.',
     method: {
       title: 'Comment marche le Vérificateur ?',
+      offline:
+        'La méthode a besoin du réseau la première fois. Réessayez quand ' +
+        'la connexion revient.',
       intro:
         'Un niveau de preuve, jamais une vérité : les règles décident seules, ' +
         "l'IA n'influence jamais le résultat.",

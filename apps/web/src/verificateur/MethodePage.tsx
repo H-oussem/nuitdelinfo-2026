@@ -19,36 +19,51 @@ function RuleList({ rules }: { rules: RuleDefinition[] }) {
   );
 }
 
+class HttpError extends Error {}
+
 export function MethodePage() {
   const strings = useT().verificateur;
   useDocumentTitle(strings.method.title);
   const [method, setMethod] = useState<MethodInfo | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // 'offline' when the request never reached the server, 'unavailable' when
+  // it answered with an error. Never show the browser's raw error text.
+  const [error, setError] = useState<'offline' | 'unavailable' | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
     fetch('/api/methode')
       .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw new HttpError();
         return res.json() as Promise<MethodInfo>;
       })
       .then((info) => {
         if (live) setMethod(info);
       })
       .catch((cause: unknown) => {
-        if (live) setError(cause instanceof Error ? cause.message : String(cause));
+        if (live) setError(cause instanceof HttpError ? 'unavailable' : 'offline');
       });
     return () => {
       live = false;
     };
-  }, []);
+  }, [attempt]);
 
   if (error) {
     return (
       <section className="section verifier-page">
         <p role="alert" className="notice">
-          {error}
+          {error === 'offline' ? strings.method.offline : strings.unavailable}
         </p>
+        <button
+          type="button"
+          className="button button--primary"
+          onClick={() => {
+            setError(null);
+            setAttempt((n) => n + 1);
+          }}
+        >
+          {strings.retry}
+        </button>
       </section>
     );
   }
