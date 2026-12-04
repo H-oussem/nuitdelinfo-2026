@@ -1,291 +1,361 @@
-# Spec: Single source for the museum content
+# Spec: Single source for the museum content (v2)
 
-Owner: Hedil · Branch: `feat/single-source` · Status: locked (plan only, not started)
+Owner: Hedil · Status: locked (plan only, not started)
 
-Start condition: `feat/curl` and `feat/data-detective` are both merged into
-`main`. Coordinate with Nour (Bug dans la matrice) before task 4, which touches
-`apps/web/src/i18n/fr.ts` and `apps/web/src/data/`.
+## Decision for tonight: Plan B
 
-## Goal
+The prerequisites (`feat/curl` and `feat/data-detective` merged into `main`)
+will not be in place by the 02:45 cut-off. **Tonight we apply Plan B**: keep
+the two copies and make every difference between them fail CI.
 
-The rooms, exhibits, labels and tour algorithm exist twice today:
+The full migration to `packages/shared` is **postponed until after the Nuit de
+l'Info**. Its design is kept below, with the reviewers' corrections, so it can
+be picked up later without re-planning.
 
-- `apps/api/src/data.ts` is used by the API, curl and Data Detective.
-- `apps/web/src/data/mockExhibits.ts` plus `museum.ts` is the web copy, bundled
-  for offline use.
+## Background
 
-The two copies are identical except one thing. On `feat/data-detective`, the
-`regard-webb` exhibit has an extra NASA source that the web copy lacks.
+The rooms, exhibits, labels and tour order exist twice:
 
-This feature moves them into `packages/shared` as **runtime code**. The API and
-the web both import that one copy, and the duplicates are deleted. Parity holds
-by construction, not by a test. The non-devs get one file and one format to
-edit, guarded by a validation test.
+| Copy | Files | Used by |
+| ---- | ----- | ------- |
+| Server | `apps/api/src/data.ts` | the API, curl, Data Detective |
+| Web | `apps/web/src/data/mockExhibits.ts` and `museum.ts`; the labels in `apps/web/src/i18n/fr.ts` | the site, bundled for offline use |
 
-## What blocks this today (checked on `main`, f6dbc21)
+Checked on `feat/data-detective` (313927d), the two copies are identical:
 
-| Place | Today | Problem for runtime values |
-| ----- | ----- | -------------------------- |
-| `packages/shared/package.json` | `exports: { ".": { "types": "./src/index.ts" } }`, no build script | There is no JS entry. `node apps/api/dist/index.js` cannot load a value from it. |
-| `packages/shared/tsconfig.json` | `moduleResolution: Bundler`, `noEmit` | It emits nothing. |
-| `packages/shared/src/index.ts` header and `AGENTS.md` | "types only, use `import type`" | The rule must change. |
-| `apps/api/package.json` | `@app/shared` is in `devDependencies` | The runtime stage (`npm ci --omit=dev`) would not link it. |
-| `Dockerfile` runtime stage | copies only `apps/api/dist` and `apps/web/dist` | `packages/shared/dist` is missing, so the server crashes with `ERR_MODULE_NOT_FOUND` at start. |
-| root `build` | web, then api | Shared must be built first. |
-| `apps/api` `dev` and `demo:cache` (tsx) | resolve `@app/shared` through its `exports` | They need a path to the TS source. |
-| `apps/web/vite.config.ts`, root `vitest.config.ts` | no alias | They need a path to the TS source. |
-| CI | lint, typecheck, test and build; never starts the built server | A broken runtime stage would pass CI. |
+- rooms, all 9 exhibits, the tour order, the room summaries and the ephemeral
+  list;
+- `STATUS_LABELS`, `ORIGIN_LABELS` and `ROOM_BLURBS` equal `fr.status`,
+  `fr.origins` and `fr.roomBlurb`.
 
-The good news: shared already uses `.js` relative imports
-(`export * from './verificateur.js'`). Those are valid NodeNext output with no
-rewrite.
+**The NASA source on `regard-webb` is confirmed in both copies.**
 
-## Mechanism (decided)
+- Server copy: added in fc41034.
+- Web copy: added in Hedil's wiring commit 5e0b138, « chore(web): wire
+  enquête ».
+- Both have the same values: label « James Webb Space Telescope (NASA) », url
+  `https://science.nasa.gov/mission/webb/`, `date: CONSULTED` (2026-12-03),
+  kind « agence spatiale ».
 
-1. **Two entries in `exports`**:
+It is **not on `main` yet**; it arrives with the `feat/data-detective` merge.
+
+## Plan B (tonight)
+
+Owner: Hedil. Branch: `fix/data-parity`, started from `main` **after**
+`feat/curl` and `feat/data-detective` are merged. Budget: **15 min**.
+Tests only: no runtime code changes, no change to either copy's content.
+
+### 1. Parity test
+
+**File**: `apps/web/src/data/parity.test.ts`. It is picked up by the root
+Vitest run (`apps/**/*.test.ts`).
+
+Why it lives on the web side: the web tsconfig uses `moduleResolution:
+Bundler`. That accepts both the web's extensionless imports and the API's
+`.js` imports. `apps/api/src/data.ts` has only `import type` imports, so
+importing it from the web test pulls in no Node code.
+
+It compares the web copy with the server copy:
+
+| Compared | Web | Server |
+| -------- | --- | ------ |
+| Rooms (id, name, firstExhibit, order) | `getRooms()` | `getRooms()` |
+| Exhibits, in order: id, year, room, previous, next, title (fr, en), text (fr, en), status, origin, sources (label, url, date, kind) | `mockExhibits` | `getExhibits()` |
+| Status labels | `fr.status` | `STATUS_LABELS` |
+| Origin labels | `fr.origins` | `ORIGIN_LABELS` |
+| Room blurbs | `fr.roomBlurb` | `ROOM_BLURBS` |
+| Tour order (ids) | `getTour().map(e => e.id)` | `getTour().map(e => e.id)` |
+
+**Failure messages name the field**:
+
+- Compare field by field, not one big `toEqual`, and put the path in the
+  assertion message, e.g. `exhibit regard-webb · sources[1].url differs (web
+  vs server)`.
+- Missing or extra ids are listed by name, e.g. `exhibit only in web:
+  nouvelle-oeuvre`.
+
+### 2. Chain checks (run on both copies)
+
+Write one helper, `checkChains(rooms, exhibits)`, and call it once per copy.
+
+- Every exhibit's `room` is an existing room.
+- `previous` and `next` point to existing ids **in the same room**.
+- Links are symmetric: `A.next === B` ⇔ `B.previous === A`.
+- For each room, the chain starts at `firstExhibit`, whose `previous` is
+  `null`. Following `next` from there:
+  - never loops (no cycle);
+  - visits **every** exhibit of that room.
+- Every exhibit appears **exactly once** in the tour.
+
+Checked on the current data, every rule holds. Numérique: le-nuage › attention
+› le-prompt › interface-invisible › memoire-partagee. The other four rooms have
+one exhibit each. No link crosses rooms.
+
+### 3. Pinned ids
+
+These ids must exist in both copies:
+
+| Id | Kind | Pinned for |
+| -- | ---- | ---------- |
+| `numerique` | room | Bug dans la matrice (`archives-2047`) |
+| `interface-invisible` | exhibit | Bug dans la matrice (`temoin-2019`) |
+| `le-prompt` | exhibit | Bug dans la matrice (witness date) |
+| `regard-webb` | exhibit | Data Detective |
+
+A failure says why the id matters, e.g. `interface-invisible is pinned by Bug
+dans la matrice`.
+
+### 4. Non-dev content
+
+- The non-dev team sends new or corrected content to **Hedil**.
+- Hedil pastes it into **both** copies: `mockExhibits.ts` and `data.ts` (and
+  `fr.ts` plus `en.ts` for labels).
+- The parity test keeps them equal; a missed copy fails CI with the field
+  name.
+- `regard-webb` sources are not edited without Hedil (the Data Detective
+  scenarios pin them).
+- **Content stops at the 04:00 freeze**, like code.
+
+### Plan B: acceptance criteria
+
+- [ ] On `fix/data-parity`, `npm run lint`, `typecheck`, `test` and `build`
+      pass.
+- [ ] The NASA source is present in both copies (confirmed above, checked by
+      the parity test).
+- [ ] Changing one field in one copy only, for example a source URL, fails
+      with a message naming the exhibit and the field. Try it locally, then
+      revert.
+- [ ] Breaking a link (a wrong `next`) fails a chain check on that copy.
+- [ ] `docs/STATUS.md`: one line saying the copies are guarded by
+      `parity.test.ts`, and that content goes to Hedil until 04:00.
+
+### Plan B: task
+
+- [ ] 1. Hedil, `fix/data-parity`:
+  - write `parity.test.ts` (parity, chains on both copies, pinned ids);
+  - prove that it fails, then revert the change used to prove it;
+  - update `STATUS.md`, open the PR, and merge it once CI is green.
+
+  (est. 15 min)
+
+## Full migration (after the Nuit de l'Info)
+
+The goal is unchanged:
+
+- move the rooms, exhibits, labels and the tour algorithm into
+  `packages/shared` as runtime code;
+- the API and the web import that one copy, and the web keeps it bundled for
+  offline use;
+- delete the duplicates, so parity holds by construction;
+- once it is done, the Plan B parity test is deleted.
+
+The reviewers' corrections are marked **(v2)**.
+
+### What blocks it (checked on `main`)
+
+| Place | Today | Problem |
+| ----- | ----- | ------- |
+| `packages/shared/package.json` | `exports: { ".": { "types": "./src/index.ts" } }`, no build script | no JS entry for Node at runtime |
+| `packages/shared/tsconfig.json` | `moduleResolution: Bundler`, `noEmit` | emits nothing |
+| `packages/shared/src/index.ts` header, `AGENTS.md` | "types only, use `import type`" | the rule must change |
+| `apps/api/package.json` | `@app/shared` in `devDependencies` | not linked by `npm ci --omit=dev` |
+| `Dockerfile` runtime stage | copies only `apps/api/dist` and `apps/web/dist` | `packages/shared/dist` missing: `ERR_MODULE_NOT_FOUND` at start |
+| root `build` | web, then api | shared must be built first |
+| API `dev` and `demo:cache` (tsx), Vite, Vitest | resolve through `exports` | need the TS source |
+| CI | never starts the built server or the image | a broken runtime stage passes CI |
+
+Shared already uses `.js` relative imports, which are valid NodeNext output.
+
+### Mechanism
+
+1. **`exports`, in this order (v2)**:
    ```json
-   ".": { "source": "./src/index.ts", "types": "./src/index.ts", "default": "./dist/index.js" }
+   ".": { "types": "./src/index.ts", "source": "./src/index.ts", "default": "./dist/index.js" }
    ```
-   Keep `types` on `src` exactly as today. Typecheck therefore sees the same
-   program as it does now. The API's `tsc` build already compiles against
-   `src/index.ts` without a `rootDir` error, so nothing new is introduced
-   there. Node at runtime takes `default`, which is the built JS.
-2. **Shared build**:
-   - Add `packages/shared/tsconfig.build.json`: extends the base,
-     `module`/`moduleResolution: NodeNext`, `rootDir: src`, `outDir: dist`,
-     `noEmit: false`, and excludes `**/*.test.ts`.
-   - Add the script `"build": "tsc -p tsconfig.build.json"`.
-   - The root `build` becomes shared, then web, then api.
-   - `dist` is already ignored by `.gitignore`/`.dockerignore`; check that
-     `.gitignore` covers it.
-3. **Dev and test read the source, never `dist`**:
-   - `apps/web/vite.config.ts` and the root `vitest.config.ts` get
-     `resolve.alias: { '@app/shared': <abs path>/packages/shared/src/index.ts }`.
-     Vite and Vitest resolve the `.js` to `.ts` imports themselves.
-   - The API `dev` and `demo:cache` scripts add `--conditions=source`. A
-     matching `"source": "./src/index.ts"` condition is placed first in
-     `exports`.
-   - Fallback if tsx does not honour it: a `predev` script that runs the shared
-     build.
-4. **Move `@app/shared` to the API's `dependencies`**, and commit the updated
-   `package-lock.json`. The web keeps it in `devDependencies`, because Vite
-   bundles it.
-5. **`Dockerfile` runtime stage**: add
-   `COPY --from=build /app/packages/shared/dist packages/shared/dist`. Its
-   `package.json` is already copied, and `npm ci --workspace apps/api` creates
-   the symlink once it is a real dependency.
-6. **CI smoke step** after `npm run build`:
-   - start `node apps/api/dist/index.js` on a spare port;
-   - `curl -fsS /api/exhibits` must contain `regard-webb`;
-   - then run `docker build .`. This is the only check that catches step 5.
+   - `types` comes first, so TypeScript sees the same program as today.
+   - Node and tsx with `--conditions=source` read the source.
+   - Plain Node at runtime takes `default`.
+2. **The package declares `"type": "module"` (v2)**. Today's
+   `packages/shared/package.json` already has it; keep it, so Node loads
+   `dist/*.js` as ESM.
+3. **Shared build**:
+   - `packages/shared/tsconfig.build.json`: extends the base;
+     `module`/`moduleResolution: NodeNext`; `rootDir: src`; `outDir: dist`;
+     `noEmit: false`; **`declaration: true` (v2)**; excludes `**/*.test.ts`.
+   - Script: `"build": "tsc -p tsconfig.build.json"`.
+   - The root `build` runs shared, then web, then api.
+4. **The shared package stays pure (v2)**: data, constants, pure functions and
+   types only. No `node:*` import, no `fs`, no `process`, no DOM. Add a lint
+   rule, or a test that greps `packages/shared/src` (tests excluded) for
+   `from 'node:`.
+5. **Dev and test read the source**:
+   - Vite (`apps/web/vite.config.ts`) and the root `vitest.config.ts` get
+     `resolve.alias['@app/shared']` pointing at
+     `packages/shared/src/index.ts`.
+   - API scripts: `"dev": "tsx watch --conditions=source src/index.ts"` and
+     `"demo:cache": "node --env-file-if-exists=../../.env --conditions=source --import tsx scripts/demo-cache.ts"`.
+   - **(v2) Check these exact commands first** on a clean clone with no
+     `packages/shared/dist`.
+   - If tsx does not pass `--conditions` through, use a `predev` script that
+     runs the shared build.
+6. **Move `@app/shared` to the API's `dependencies`**, and commit the
+   lockfile. The web keeps it as a dev dependency, because Vite bundles it.
+7. **Dockerfile runtime stage**: add
+   `COPY --from=build /app/packages/shared/dist packages/shared/dist`.
+8. **CI (v2)**, after `npm run build`:
+   - **Built API**: start `node apps/api/dist/index.js` on a spare port.
+     `GET /health` answers 200. `GET /api/exhibits` contains `regard-webb`
+     with the `science.nasa.gov` source.
+   - **Docker**: `docker build -t musee .`, then `docker run -d -p 3999:3000
+     musee`. Inside the container, check:
+     - `/health` answers;
+     - `/api/exhibits` returns `regard-webb` with its NASA source;
+     - one museum route answers: `GET /api/tour`, plus `curl /salle/numerique`
+       in text.
+   - Stop the container at the end.
 
-## Target files
+### Target files
 
-New, in `packages/shared/src/museum/`:
+- **New**, in `packages/shared/src/museum/`:
+  - `content.ts`: `ROOMS` and `EXHIBITS`. **The only file non-devs edit.**
+  - `labels.ts`: FR `STATUS_LABELS`, `ORIGIN_LABELS`, `ROOM_BLURBS`.
+  - `museum.ts`:
+    - constants: `TODAY_YEAR`, `TIMELINE_START`, `TIMELINE_END`;
+    - functions: `isFutureMemory`, `getRooms`, `getRoom`, `getExhibits`,
+      `getExhibit`, `getRoomExhibits`, `getTour(): Exhibit[]`,
+      `getRoomSummaries`, `getEphemeral`.
+  - `index.ts`.
+  - `content.test.ts`.
+  - `museum.test.ts`.
+- **Also new**: `packages/shared/tsconfig.build.json`.
+- **Changed**:
+  - `packages/shared/src/index.ts`: export the museum module, and update its
+    header comment.
+  - `apps/api/src/data.ts`:
+    - keeps `getContent()`;
+    - re-exports the labels and getters from shared;
+    - maps the shared tour to `TourEntry`.
 
-| File | Content |
-| ---- | ------- |
-| `content.ts` | `ROOMS: Room[]` and `EXHIBITS: Exhibit[]`, data only. **The only file non-devs edit.** Start it from the `feat/data-detective` copy in `apps/api/src/data.ts` (the one with the NASA source). |
-| `labels.ts` | `STATUS_LABELS`, `ORIGIN_LABELS`, `ROOM_BLURBS` (FR), moved from the API |
-| `museum.ts` | Constants `TODAY_YEAR = 2026`, `TIMELINE_START = 2006`, `TIMELINE_END = 2046`. Functions: `isFutureMemory`, `getRooms`, `getRoom`, `getExhibits`, `getExhibit`, `getRoomExhibits`, `getTour(): Exhibit[]` (the algorithm, once), `getRoomSummaries`, `getEphemeral`. |
-| `index.ts` | re-exports the three above |
-| `content.test.ts` | the validation test (see "Non-dev content") |
-| `museum.test.ts` | the data and algorithm tests moved from `apps/api/src/museum.test.ts`, plus the pure ones from `apps/web/src/data/museum.test.ts` |
+    Every `../data.js` import (app, curl, enquete, museum-routes) is
+    unchanged.
+  - `apps/web/src/data/museum.ts`: same exported names, built on shared. Its
+    importers do not change.
+  - `apps/web/src/i18n/fr.ts`:
+    - `status`, `origins` and `roomBlurb` point to the shared labels;
+    - **(v2)**: `en.ts` is typed as `typeof fr`, so `fr`'s shape must not
+      change: same keys, plain `Record<…, string>` values, not readonly
+      literal types. Run `npm run typecheck -w apps/web` to prove `en.ts`
+      still compiles.
+  - `apps/web/src/traversee/quiz.test.ts`: import from `../data/museum`.
+  - Mechanism files: the root `package.json`, `apps/api/package.json`, the
+    lockfile, `Dockerfile`, `ci.yml`, `vite.config.ts` and
+    `vitest.config.ts`.
+  - `AGENTS.md`: shared is no longer types-only.
+  - `docs/STATUS.md`.
+- **New doc**: `docs/CONTENU.md`, the non-devs' guide.
+- **Deleted**:
+  - `apps/web/src/data/mockExhibits.ts`;
+  - the data arrays and labels in `apps/api/src/data.ts`;
+  - the Plan B `apps/web/src/data/parity.test.ts`.
 
-Plus `packages/shared/tsconfig.build.json`, and in `packages/shared/src/index.ts`
-the line `export * from './museum/index.js'`. Update its header comment too.
+### Validation test, `content.test.ts` (v2)
 
-Changed:
+- Ids are unique and kebab-case. There are exactly 5 rooms, with the `RoomId`
+  values.
+- **Chain checks of Plan B**:
+  - each exhibit belongs to an existing room;
+  - `previous` and `next` stay in the same room and are symmetric;
+  - each room's chain starts at `firstExhibit`, has no cycle, and reaches
+    every exhibit of that room;
+  - each exhibit appears exactly once in the tour.
+- `year` is an integer from 2006 to 2046.
+- `title.fr`, `title.en`, `text.fr` and `text.en` are non-empty. **No rule
+  that English must differ from French (v2)**: titles can be proper nouns.
+- **Real calendar dates (v2)**: each source `date` matches `YYYY-MM-DD`
+  **and** is a real day. `2026-02-30` fails: parse it, then compare the parts
+  back.
+- `documented` exhibits have at least one source, and every source `url`
+  starts with `http://` or `https://`.
+- **Safe image paths (v2)**, when `image` is not `null`:
+  - `src` starts with `/images/` and contains no `..` and no backslash;
+  - it resolves inside `apps/web/public/images/`;
+  - its extension is `.svg`, `.png`, `.jpg`, `.jpeg` or `.webp`;
+  - the file exists;
+  - `alt` is non-empty.
+- **Pinned ids**: `numerique`, `interface-invisible`, `le-prompt`,
+  `regard-webb`.
 
-| File | After |
-| ---- | ----- |
-| `apps/api/src/data.ts` | `getContent()` (unchanged) plus re-exports of the labels and getters from `@app/shared`. `getTour()` stays here as a thin map from the shared `Exhibit[]` to `TourEntry {id, room, year}`, so the API contract and every `../data.js` import (app, curl, enquete, museum-routes) stay unchanged. |
-| `apps/api/src/museum.test.ts` | keeps only the HTTP tests (routes, `TourEntry` shape) |
-| `apps/web/src/data/museum.ts` | same exported names as today, built on `@app/shared`. Only the UI helpers stay implemented here: `getTourStep`, `getNextRoom`, `getRoomSummary`, and `getEphemeralExhibits` as an alias of `getEphemeral`. Its 9 importers (ExhibitCard, ExhibitImage, RoomList, Timeline, EphemeralPage, ExhibitPage, QuizPage, RoomPage, routes.ts) do not change. |
-| `apps/web/src/i18n/fr.ts` | `status`, `origins` and `roomBlurb` point to the shared labels. `en.ts` stays in the web, because only the web is bilingual. |
-| `apps/web/src/traversee/quiz.test.ts` | imports from `../data/museum` (or `@app/shared`), not `mockExhibits` |
-| `package.json`, `apps/api/package.json`, `package-lock.json`, `Dockerfile`, `.github/workflows/ci.yml`, `apps/web/vite.config.ts`, `vitest.config.ts` | the mechanism above |
-| `AGENTS.md` | "`packages/shared`: shared types **and the museum content** (runtime, built to `dist`)". Remove "types only". Content changes go in `content.ts`. |
-| `docs/STATUS.md` | the owner line, plus the announcement (shared file rule) |
+### Effects on the other features
 
-Deleted: `apps/web/src/data/mockExhibits.ts`, and the data arrays and labels in
-`apps/api/src/data.ts`.
+- **Getlink service worker**:
+  - The content stays in the JS bundle, which is precached as before. No
+    change to `sw.ts`.
+  - A content edit changes the bundle hash, which triggers the existing
+    "update" prompt.
+  - Run Gate A again after deploy.
+- **Curl**: its files import `../data.js`, and the names and values are
+  unchanged, so its tests pass with no edit.
+- **Data Detective**: `regard-webb` sources are the same everywhere. The
+  scenario tests pin them, so an unagreed edit fails CI.
+- **Vérificateur task 8** (museum matching):
+  - it reads `getExhibits()`, never a third copy;
+  - one test runs the demo examples against the real content and pins their
+    verdicts.
+- **Bug dans la matrice** (merged in PR #11):
+  - `salle-oubli` is a rendering-only sixth card and is never added to
+    `ROOMS`;
+  - its target ids are pinned above.
 
-New doc: `docs/CONTENU.md`. It is the non-devs' guide: the exhibit template,
-the rules the test enforces, and how to submit.
+### Migration
 
-## Migration (each commit green: lint, typecheck, test, build, smoke)
+Each commit must leave lint, typecheck, test, build and the CI Docker check
+green.
 
-1. **Plumbing, with no data moved.**
-   - Add the shared build, `exports`, the aliases, tsx conditions, the
-     dependency move, the Dockerfile copy and the CI smoke step.
-   - Move only `TODAY_YEAR`/`TIMELINE_*`/`isFutureMemory` to shared, and import
-     them in the web from shared.
-   - Proves the runtime path in dev, test, build, `npm start` and Docker before
-     any content moves.
-2. **Content in shared, with the duplicates still alive.**
-   - Add `content.ts`, `labels.ts`, `museum.ts` and both tests.
-   - Add a **temporary** `parity.test.ts`: the shared exports `toEqual` the API
-     `data.ts` exports. The API copy is the one with NASA. Nothing imports the
-     shared copy yet.
+1. **Plumbing, no data moved.**
+   - Mechanism points 1–8.
+   - Move only `TODAY_YEAR`, `TIMELINE_*` and `isFutureMemory`, which proves
+     the runtime path end to end.
+2. **Content in shared.**
+   - Add `content.ts`, `labels.ts`, `museum.ts` and their tests.
+   - Add a temporary parity test, shared vs server, that sits next to Plan B's
+     test.
 3. **API switch.**
    - `data.ts` becomes the thin re-export.
-   - Move the data tests from `apps/api/src/museum.test.ts` to shared.
-   - Delete `parity.test.ts`.
-   - The curl, enquete and museum-routes tests must pass **unchanged**. That is
-     the proof.
+   - The data tests move to shared.
+   - Curl, enquete and museum-routes tests pass **unchanged**.
 4. **Web switch.**
    - `museum.ts` becomes the wrapper.
-   - `fr.ts` takes the labels from shared.
-   - `quiz.test.ts` is updated.
-   - Delete `mockExhibits.ts`.
-   - Visible change: `/expo/regard-webb` now lists the NASA source. Tell Nour
-     and the non-devs.
-5. **Docs.** `AGENTS.md`, `docs/CONTENU.md`, `docs/STATUS.md`.
+   - `fr.ts` uses the shared labels, and `en.ts` still compiles.
+   - Update `quiz.test.ts`.
+   - Delete `mockExhibits.ts` and both parity tests.
+   - This task waits for Nour's Bug dans la matrice PR. That PR is merged
+     (#11), so the condition is met; agree the timing with Nour anyway.
+5. **Docs**: `AGENTS.md`, `docs/CONTENU.md`, `docs/STATUS.md`. Then deploy and
+   run Gate A again.
 
-Merge as one PR with a merge commit. The steps above are its commits.
+### Full migration: estimate
 
-## Effects on other features
+**90–150 min (v2)**, not 45. The time goes to:
 
-- **Getlink service worker:**
-  - The content was already in the JS bundle (from `mockExhibits`). It stays
-    in the JS bundle, and `injectManifest` precaches JS as before. No change
-    to `sw.ts` or `globPatterns`.
-  - A content edit changes the bundle hash. Visitors then get the existing
-    "update available" prompt (`registerType: 'prompt'`), which is expected.
-  - Check: run Gate A (offline reload) again after deploy.
-- **Curl:**
-  - Every curl file imports from `../data.js`, which keeps the same names and
-    values.
-  - `screens.test.ts`, `routes.test.ts` and the rest must pass with no edit;
-    any diff is a bug in task 3.
-  - The 80-column rule still applies to content: a new long title is wrapped by
-    the renderer, so nothing changes.
-- **Data Detective:**
-  - The `regard-webb` sources are now the same everywhere. The API had NASA;
-    the web gains it.
-  - The scenarios in `enquete/scenarios.test.ts` pin those sources, so a
-    non-dev edit to `regard-webb.sources` fails CI on purpose.
-    `docs/CONTENU.md` says: "don't touch regard-webb sources without Hedil".
-- **Vérificateur, task 8 (museum matching, C2/F1, not built):**
-  - Whoever builds it calls `getExhibits()`: from `@app/shared` in the web, or
-    from `../data.js` in the API. Never a third copy.
-  - `evaluate(features, exhibits)` already takes the list as a parameter, so
-    tests keep using fixtures.
-  - Add one test that runs the demo examples against the **real** content and
-    pins their verdicts. Then a content edit that flips a demo verdict fails
-    CI instead of the jury demo.
-- **Bug dans la matrice:**
-  - Web-only, with no data change, so there is no conflict on `content.ts`.
-  - The `salle-oubli` glitch card must **not** be added to `ROOMS`, because the
-    validation test pins 5 rooms.
-  - The ids the glitches rely on (`numerique` room, `interface-invisible`
-    exhibit) are pinned in `content.test.ts`, so a content edit cannot break a
-    glitch silently.
+- the Docker run check in CI;
+- the tsx and Vite resolution checks on a clean clone;
+- the `typeof fr` constraint;
+- the stronger validation test.
 
-## Non-dev content (one file, one format, one test)
+### Risks
 
-- **File:** `packages/shared/src/museum/content.ts`, and nothing else.
-- **Format:** one object per exhibit, typed `Exhibit` (from
-  `packages/shared/src/index.ts`). `docs/CONTENU.md` gives a filled-in template
-  to copy:
-  - `id` in kebab-case;
-  - `room`, `year`;
-  - `previous` and `next` (ids or `null`);
-  - `title` and `text` as `{ fr, en }`;
-  - `image` as `{ src: '/images/<file>', alt }` or `null`;
-  - `status`, `origin`;
-  - `sources` as `{ label, url, date, kind }[]`;
-  - `witness`, `anomaly`, `author`.
-- **Images:** go in `apps/web/public/images/`.
-- **Submit:** edit on a branch (the GitHub web editor is fine) and open a PR.
-  CI runs the test, and Hedil merges.
-- **Validation test** (`content.test.ts`); every rule has a readable failure
-  message:
-  - ids are unique and kebab-case;
-  - `previous`/`next` point to existing ids and are symmetric (A.next = B ⇔
-    B.previous = A);
-  - each room's `firstExhibit` exists and is in that room; there are exactly 5
-    rooms, with the `RoomId` values;
-  - `year` is an integer from 2006 to 2046;
-  - `title.fr`, `title.en`, `text.fr` and `text.en` are non-empty, and the
-    English is not identical to the French;
-  - `documented` exhibits have at least one source; every source `url` starts
-    with `http://` or `https://`, and `date` is `YYYY-MM-DD`;
-  - `image.src` matches a file in `apps/web/public/images/`, and `alt` is
-    non-empty;
-  - pinned ids exist: `regard-webb`, `interface-invisible`, and every exhibit
-    in the tour.
+1. **A production crash that unit tests cannot see** (runtime stage, or a
+   dependency still listed as dev). Covered by the CI `docker run` check.
+2. **Dev or test resolving to a missing `dist`.** Covered by the aliases, the
+   checked tsx command, and the clean-clone check.
+3. **Node-only code in shared would break the web bundle.** Covered by the
+   purity rule (point 4).
+4. **Content edits move the demo**: tour order, a Vérificateur verdict, a
+   Data Detective count. Covered by the pinned tests.
 
-## Acceptance criteria
+### Open questions (for after the event)
 
-- [ ] `grep -r "mockExhibits" apps` returns nothing. `apps/api/src/data.ts`
-      contains no exhibit literal.
-- [ ] `/api/exhibits` and `/expo/regard-webb` list the same sources, NASA
-      included.
-- [ ] The curl, enquete and museum-routes tests pass with no edit to those
-      test files.
-- [ ] `npm run dev` works from a clean clone (no `packages/shared/dist`):
-      hot-reloading a change in `content.ts` updates both the API and the web.
-- [ ] CI runs the smoke step (built server, `/api/exhibits`) and
-      `docker build .`, and both are green.
-- [ ] On the deployed URL: `/api/exhibits` answers, the site works, and
-      Gate A (offline) still passes.
-- [ ] Adding a broken exhibit (a bad `next`, a missing `en`) fails CI with a
-      clear message.
-- [ ] `AGENTS.md`, `docs/CONTENU.md` and `docs/STATUS.md` are updated.
-
-## Tasks (max 5)
-
-- [ ] 1. Plumbing: the shared build and `exports`, root build order, the Vite
-      and Vitest aliases, tsx conditions, the dependency move plus lockfile,
-      the Dockerfile copy, the CI smoke step plus `docker build`, and the
-      TIMELINE constants moved. Verify `npm start` and `docker run` locally.
-      (est. 15 min)
-- [ ] 2. Shared content, labels and algorithm, plus `content.test.ts` and
-      `museum.test.ts`, plus the temporary parity test against the API.
-      (est. 10 min)
-- [ ] 3. API switch: `data.ts` becomes a re-export, the tests move, the parity
-      test is deleted, and curl and enquete stay green untouched. (est. 5 min)
-- [ ] 4. Web switch: the `museum.ts` wrapper, `fr.ts` labels, `quiz.test.ts`,
-      and `mockExhibits.ts` deleted. Check `/expo/regard-webb` and offline.
-      **After Nour confirms.** (est. 10 min)
-- [ ] 5. Docs: `AGENTS.md`, `docs/CONTENU.md`, `docs/STATUS.md`. Merge, deploy,
-      and run Gate A again. (est. 5 min)
-
-## Risks
-
-1. **Production crash that unit tests cannot see.**
-   - Cause: the runtime stage lacks `packages/shared/dist`, or `@app/shared`
-     stays a devDependency.
-   - Mitigation: the CI smoke step plus `docker build`, a local `docker run`
-     in task 1, and the deploy check before saying done.
-2. **Dev or test resolves to a missing `dist`.**
-   - Mitigation: the aliases and `--conditions=source`, the `predev` fallback,
-     and the "clean clone" criterion.
-3. **Late-night conflicts.**
-   - Task 4 overlaps with Nour's files (`fr.ts`; `RoomList` through
-     `data/museum`). Tasks 3 and 4 overlap with whatever Hedil still has open
-     on `data.ts`.
-   - Mitigation: start only after both of Hedil's branches are merged, and
-     agree an order with Nour in `STATUS.md`.
-4. **Freeze at 04:00.** A half-done migration is worse than the duplication.
-   - Plan B, if it is not merged by **03:15**: drop the branch. Instead, add
-     only a parity test, web `mockExhibits` `toEqual` API data, after copying
-     the NASA source into the web copy. That is about 10 minutes.
-5. **Content edits move the demo.**
-   - A new exhibit can change tour order, room summaries, a Vérificateur
-     verdict or a Data Detective count.
-   - Mitigation: the pinned tests above. Content edits stop at the code freeze
-     like code.
-
-## Questions (max 3)
-
-1. **Cut-off:** if `feat/curl` and `feat/data-detective` are not both merged
-   by 02:45, do we go straight to Plan B? (Recommended: yes.)
-2. **Order with Nour:** does task 4 wait for her Bug dans la matrice PR to
-   merge? Or does she rebase onto it? (Recommended: task 4 waits. Tasks 1–3
-   do not touch her files and can go first.)
-3. **Who commits non-dev content:** do the non-devs open PRs themselves in the
-   GitHub web editor, or send text to Hedil, who pastes it into `content.ts`?
-   (Recommended: they open PRs, so CI validates and Hedil only merges.)
+1. Should non-devs open PRs themselves in the GitHub web editor, or keep
+   sending content to Hedil?
+2. Should the CI Docker job run on every push, or only on PRs to `main`? It
+   adds about 2 min.
