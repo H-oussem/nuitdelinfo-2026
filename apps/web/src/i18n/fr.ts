@@ -187,6 +187,7 @@ export const fr = {
       futureName: 'Victoire, version 2046',
       futureMeta: '2046 · aluminium brossé',
       futureRole: "Futur · souvenir qui s'efface",
+      pastAlt: 'La Victoire de Samothrace en marbre, sur sa proue de navire, au musée du Louvre.',
       futureAlt: "La Victoire de Samothrace en aluminium brossé, telle qu'on l'imagine en 2046.",
     },
     read: {

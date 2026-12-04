@@ -188,6 +188,7 @@ export const en: Messages = {
       futureName: 'Victory, 2046 version',
       futureMeta: '2046 · brushed aluminium',
       futureRole: 'Future · a fading memory',
+      pastAlt: 'The Winged Victory of Samothrace in marble, on its ship prow, at the Louvre.',
       futureAlt: 'The Winged Victory of Samothrace in brushed aluminium, as imagined in 2046.',
     },
     read: {
