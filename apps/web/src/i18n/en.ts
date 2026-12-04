@@ -12,22 +12,22 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
 
 export const en: Messages = {
   lang: 'en',
-  siteName: 'Le Musée des Mémoires du Futur', // TODO-EN
-  siteShort: 'Mémoires du Futur', // TODO-EN
-  skipToContent: 'Aller au contenu', // TODO-EN
-  pageTitle: (title: string) => `${title} · Le Musée des Mémoires du Futur`, // TODO-EN
+  siteName: 'The Museum of Memories of the Future',
+  siteShort: 'Memories of the Future',
+  skipToContent: 'Skip to content',
+  pageTitle: (title: string) => `${title} · The Museum of Memories of the Future`,
   nav: {
-    label: 'Navigation principale', // TODO-EN
-    home: 'Accueil', // TODO-EN
-    map: 'Plan du musée', // TODO-EN
-    tour: 'Visite guidée', // TODO-EN
-    ephemeral: 'Exposition éphémère', // TODO-EN
-    verifier: 'Le Vérificateur', // TODO-EN
-    traversee: 'La Traversée', // TODO-EN
+    label: 'Main navigation',
+    home: 'Home',
+    map: 'Museum map',
+    tour: 'Guided tour',
+    ephemeral: 'Fleeting exhibition',
+    verifier: 'The Verifier',
+    traversee: 'The Crossing',
   },
   footer: {
-    line: "Vos souvenirs du futur s'effacent. Le temps presse.", // TODO-EN
-    credit: 'Nuit de l\'Info 2026', // TODO-EN
+    line: 'Your memories of the future are fading. Time is running out.',
+    credit: "Nuit de l'Info 2026",
   },
   network: {
     online: 'Online · The server is reachable',
@@ -43,22 +43,22 @@ export const en: Messages = {
     reload: 'Reload',
   },
   traversee: {
-    title: 'La Traversée', // TODO-EN
+    title: 'The Crossing',
     intro:
-      'Une famille traverse la Manche en Shuttle : 35 minutes sous la mer résumées en 3 minutes. Le tunnel est un passage dans le temps : même sans réseau, le musée reste ouvert.', // TODO-EN
-    start: 'Lancer la traversée', // TODO-EN
-    stop: 'Arrêter la traversée', // TODO-EN
-    restart: 'Recommencer', // TODO-EN
-    progressLabel: 'Progression de la traversée', // TODO-EN
+      'A family crosses the Channel on the Shuttle: 35 minutes under the sea, told in 3 minutes. The tunnel is a passage through time. Even with no network, the museum stays open.',
+    start: 'Start the crossing',
+    stop: 'Stop the crossing',
+    restart: 'Start again',
+    progressLabel: 'Crossing progress',
     tunnelIndicator: '🌑 Tunnel mode',
-    logTitle: 'Journal de bord', // TODO-EN
-    logEmpty: 'Aucun événement pour l’instant. Lancez la traversée pour commencer.', // TODO-EN
-    summaryTitle: 'Traversée terminée', // TODO-EN
+    logTitle: 'Logbook',
+    logEmpty: 'Nothing yet. Start the crossing to begin.',
+    summaryTitle: 'Crossing complete',
     summaryText:
-      'Vous êtes revenus en 2026. Ce que vous avez vu en 2046 dépend de ce que nous construirons dès aujourd’hui.', // TODO-EN
+      'You are back in 2026. What you saw in 2046 depends on what we build starting today.',
     quizLink: 'Play the quiz',
     pauseTitle: 'Family break',
-    pauseClose: 'Fermer', // TODO-EN
+    pauseClose: 'Close',
     events: {
       depart:
         'The crossing begins: 35 minutes under the Channel… and twenty years of memories.',
@@ -92,128 +92,129 @@ export const en: Messages = {
     },
   },
   quiz: {
-    title: 'Quiz en famille', // TODO-EN
-    intro: 'Dix questions pour garder vivants les souvenirs du musée.', // TODO-EN
-    back: 'Retour à La Traversée', // TODO-EN
-    questionYear: (title: string) => `En quelle année situe-t-on « ${title} » ?`, // TODO-EN
-    questionRoom: (title: string) => `Dans quelle salle se trouve « ${title} » ?`, // TODO-EN
-    questionEra: (title: string) => `« ${title} » : déjà arrivé ou souvenir du futur ?`, // TODO-EN
-    past: "Jusqu’à 2026 : déjà arrivé", // TODO-EN
-    future: 'Après 2026 : souvenir du futur', // TODO-EN
-    progress: (current: number, total: number) => `Question ${current} / ${total}`, // TODO-EN
-    correct: 'Bravo !', // TODO-EN
-    incorrect: (answer: string) => `Presque : c’était ${answer}.`, // TODO-EN
-    next: 'Question suivante', // TODO-EN
-    score: (score: number, total: number) => `Votre score : ${score} / ${total}`, // TODO-EN
-    badgeApprentice: 'Apprenti·e du temps', // TODO-EN
-    badgeKeeper: 'Gardien·ne des souvenirs', // TODO-EN
-    badgeMemory: 'Mémoire du futur', // TODO-EN
-    bestScore: (score: number) => `Votre meilleur score : ${score}`, // TODO-EN
-    replay: 'Rejouer', // TODO-EN
-    empty: 'Le musée est vide pour le moment. Revenez bientôt.', // TODO-EN
+    title: 'Family quiz',
+    intro: 'Ten questions to keep the museum’s memories alive.',
+    back: 'Back to The Crossing',
+    questionYear: (title: string) => `In which year is “${title}” set?`,
+    questionRoom: (title: string) => `Which room holds “${title}”?`,
+    questionEra: (title: string) =>
+      `“${title}”: has it already happened, or is it a memory of the future?`,
+    past: 'Up to 2026: already happened',
+    future: 'After 2026: a memory of the future',
+    progress: (current: number, total: number) => `Question ${current} / ${total}`,
+    correct: 'Well done!',
+    incorrect: (answer: string) => `Almost: it was ${answer}.`,
+    next: 'Next question',
+    score: (score: number, total: number) => `Your score: ${score} / ${total}`,
+    badgeApprentice: 'Time apprentice',
+    badgeKeeper: 'Keeper of memories',
+    badgeMemory: 'Memory of the future',
+    bestScore: (score: number) => `Your best score: ${score}`,
+    replay: 'Play again',
+    empty: 'The museum is empty for now. Come back soon.',
   },
   home: {
-    title: 'Accueil', // TODO-EN
-    eyebrow: 'Archives de l’humanité · 2006 — 2046', // TODO-EN
+    title: 'Home',
+    eyebrow: 'Archives of humanity · 2006 — 2046',
     story: [
-      "En tapant quelques mots dans le prompt d'une IA obscure, nous avons été envoyés vingt ans dans le futur.", // TODO-EN
-      "Nous y avons vu les inventions, les découvertes et les innovations de 2046, puis nous sommes revenus en 2026.", // TODO-EN
-      "Ce musée partage ce que nous avons vu, pour inspirer celles et ceux qui bâtiront ce futur dès aujourd'hui.", // TODO-EN
+      'We typed a few words into the prompt of an obscure AI. It sent us twenty years into the future.',
+      'There we saw the inventions, discoveries and innovations of 2046. Then we came back to 2026.',
+      'This museum shares what we saw, to inspire those who will build that future, starting today.',
     ],
-    fading: "Vos souvenirs du futur s'effacent. Le temps presse.", // TODO-EN
-    start: 'Commencer la visite', // TODO-EN
-    mapHeading: 'Plan du musée', // TODO-EN
-    mapIntro: 'Cinq salles, cinq fils du temps. Choisissez celui que vous voulez suivre.', // TODO-EN
-    ephemeralKicker: 'Exposition éphémère', // TODO-EN
-    ephemeralTitle: 'Les hasards heureux', // TODO-EN
+    fading: 'Your memories of the future are fading. Time is running out.',
+    start: 'Start the visit',
+    mapHeading: 'Museum map',
+    mapIntro: 'Five rooms, five threads of time. Pick the one you want to follow.',
+    ephemeralKicker: 'Fleeting exhibition',
+    ephemeralTitle: 'Happy Accidents',
     ephemeralText:
-      "Des découvertes que personne n'avait prévues. Elles ne resteront pas longtemps : les souvenirs s'effacent.", // TODO-EN
-    ephemeralCta: "Entrer dans l'exposition", // TODO-EN
+      'Discoveries no one planned. They will not stay long: memories fade.',
+    ephemeralCta: 'Enter the exhibition',
   },
   rooms: {
-    title: 'Plan du musée', // TODO-EN
+    title: 'Museum map',
     intro:
-      "Chaque salle est un fil du temps : une œuvre vient d'une autre et mène à la suivante, de 2006 jusqu'à 2046.", // TODO-EN
-    enter: 'Entrer dans la salle', // TODO-EN
-    count: (n: number) => (n === 1 ? '1 œuvre' : `${n} œuvres`), // TODO-EN
-    period: (from: number, to: number) => (from === to ? `${from}` : `${from} → ${to}`), // TODO-EN
-    periodLabel: 'Période', // TODO-EN
-    mapLabel: 'Liste des salles', // TODO-EN
+      'Each room is a thread of time. One work comes from another and leads to the next, from 2006 to 2046.',
+    enter: 'Enter the room',
+    count: (n: number) => (n === 1 ? '1 work' : `${n} works`),
+    period: (from: number, to: number) => (from === to ? `${from}` : `${from} → ${to}`),
+    periodLabel: 'Period',
+    mapLabel: 'List of rooms',
   },
   roomNames: {
-    sante: 'Santé', // TODO-EN
-    climat: 'Climat', // TODO-EN
-    espace: 'Espace', // TODO-EN
-    numerique: 'Numérique', // TODO-EN
-    societe: 'Société', // TODO-EN
+    sante: 'Health',
+    climat: 'Climate',
+    espace: 'Space',
+    numerique: 'Digital',
+    societe: 'Society',
   } satisfies Record<RoomId, string>,
   roomBlurb: {
-    sante: "Soigner, comprendre le vivant, réparer les corps et les esprits.", // TODO-EN
-    climat: "Habiter la Terre sans l'épuiser : les gestes, les accords, les rêves.", // TODO-EN
-    espace: "Lever les yeux, repartir, remonter la lumière jusqu'à ses origines.", // TODO-EN
-    numerique: "Du nuage aux machines qui parlent, jusqu'à une mémoire que l'on partage.", // TODO-EN
-    societe: "Vivre ensemble autrement : voisins, villes, communs et hasards heureux.", // TODO-EN
+    sante: 'Caring, understanding living things, mending bodies and minds.',
+    climat: 'Living on Earth without wearing it out: the habits, the agreements, the dreams.',
+    espace: 'Looking up, setting out again, following the light back to its source.',
+    numerique: 'From the cloud to talking machines, to a memory we share.',
+    societe: 'Living together differently: neighbours, cities, commons and happy accidents.',
   } satisfies Record<RoomId, string>,
   room: {
-    notFoundTitle: 'Salle introuvable', // TODO-EN
-    timelineLabel: (room: string) => `Fil du temps, salle ${room}`, // TODO-EN
-    todayLabel: "2026, aujourd'hui", // TODO-EN
-    historyLegend: 'Avant 2026 : l\'histoire, nette et documentée.', // TODO-EN
-    futureLegend: "Après 2026 : des souvenirs du futur, qui s'effacent peu à peu.", // TODO-EN
-    startThread: 'Suivre le fil depuis le début', // TODO-EN
-    nextRoom: (name: string) => `Salle suivante : ${name}`, // TODO-EN
-    backToMap: 'Retour au plan du musée', // TODO-EN
-    timelineScale: 'Échelle de temps de 2006 à 2046', // TODO-EN
-    openExhibit: 'Voir l\'œuvre', // TODO-EN
+    notFoundTitle: 'Room not found',
+    timelineLabel: (room: string) => `Thread of time, ${room} room`,
+    todayLabel: '2026, today',
+    historyLegend: 'Before 2026: history, clear and documented.',
+    futureLegend: 'After 2026: memories of the future, slowly fading.',
+    startThread: 'Follow the thread from the start',
+    nextRoom: (name: string) => `Next room: ${name}`,
+    backToMap: 'Back to the museum map',
+    timelineScale: 'Timeline from 2006 to 2046',
+    openExhibit: 'See the work',
   },
   exhibit: {
-    year: 'Année', // TODO-EN
-    room: (name: string) => `Salle ${name}`, // TODO-EN
-    origin: 'Origine', // TODO-EN
-    sources: 'Sources', // TODO-EN
-    noSources: "Aucune source : ce souvenir du futur n'est pas encore documenté.", // TODO-EN
-    sourceNewTab: '(s\'ouvre dans un nouvel onglet)', // TODO-EN
-    witness: 'Témoignage', // TODO-EN
-    witnessBy: (name: string) => `${name} raconte`, // TODO-EN
-    transcript: 'Transcription', // TODO-EN
-    audioFallback: "Votre navigateur ne peut pas lire cet enregistrement. Lisez la transcription.", // TODO-EN
-    placeholderAlt: (title: string) => `Illustration à venir : ${title}`, // TODO-EN
-    futureNote: "Un souvenir du futur : il s'estompe.", // TODO-EN
-    previous: "← D'où ça vient", // TODO-EN
-    next: 'Où ça mène →', // TODO-EN
-    nextRoom: 'Salle suivante →', // TODO-EN
-    startOfThread: 'Début du fil du temps', // TODO-EN
-    endTour: 'Terminer la visite →', // TODO-EN
-    nextRoomHint: (name: string) => `Salle ${name}`, // TODO-EN
-    tourStep: (index: number, total: number) => `Étape ${index} / ${total} de la visite`, // TODO-EN
-    tourProgress: 'Progression de la visite', // TODO-EN
-    navLabel: 'Parcourir le fil du temps', // TODO-EN
-    backToRoom: 'Voir toute la salle', // TODO-EN
+    year: 'Year',
+    room: (name: string) => `${name} room`,
+    origin: 'Origin',
+    sources: 'Sources',
+    noSources: 'No source: this memory of the future is not documented yet.',
+    sourceNewTab: '(opens in a new tab)',
+    witness: 'Testimony',
+    witnessBy: (name: string) => `${name} tells the story`,
+    transcript: 'Transcript',
+    audioFallback: 'Your browser cannot play this recording. Read the transcript instead.',
+    placeholderAlt: (title: string) => `Illustration coming soon: ${title}`,
+    futureNote: 'A memory of the future: it is fading.',
+    previous: '← Where it comes from',
+    next: 'Where it leads →',
+    nextRoom: 'Next room →',
+    startOfThread: 'Start of the thread of time',
+    endTour: 'End the visit →',
+    nextRoomHint: (name: string) => `${name} room`,
+    tourStep: (index: number, total: number) => `Step ${index} / ${total} of the visit`,
+    tourProgress: 'Visit progress',
+    navLabel: 'Browse the thread of time',
+    backToRoom: 'See the whole room',
   },
   tourEnd: {
-    title: 'Fin de la visite', // TODO-EN
+    title: 'End of the visit',
     text: [
-      "Vous avez suivi tous les fils du temps, du passé jusqu'en 2046.", // TODO-EN
-      "Ce que nous avons vu s'efface déjà. Ce qui existera dépend de ce que vous construirez maintenant.", // TODO-EN
+      'You followed every thread of time, from the past to 2046.',
+      'What we saw is already fading. What will exist depends on what you build now.',
     ],
-    again: 'Recommencer la visite', // TODO-EN
-    map: 'Revoir le plan du musée', // TODO-EN
+    again: 'Start the visit again',
+    map: 'See the museum map again',
   },
   ephemeral: {
-    title: 'Les hasards heureux', // TODO-EN
-    badge: 'Exposition temporaire', // TODO-EN
-    notice: "Cette exposition ne reste pas : elle s'efface avec nos souvenirs.", // TODO-EN
+    title: 'Happy Accidents',
+    badge: 'Temporary exhibition',
+    notice: 'This exhibition will not stay: it fades with our memories.',
     intro:
-      "Une découverte n'est pas toujours cherchée. Voici les œuvres nées d'une rencontre, d'une erreur, d'un détour.", // TODO-EN
-    listLabel: 'Œuvres de l\'exposition', // TODO-EN
-    empty: "Aucune œuvre pour l'instant.", // TODO-EN
+      'A discovery is not always sought. Here are works born from a meeting, a mistake, a detour.',
+    listLabel: 'Works in the exhibition',
+    empty: 'No works yet.',
   },
   notFound: {
-    title: 'Page introuvable', // TODO-EN
-    heading: 'Cette salle est vide', // TODO-EN
-    text: "Ce souvenir s'est effacé, ou n'a jamais existé. Revenez sur vos pas.", // TODO-EN
-    home: "Retour à l'accueil", // TODO-EN
-    map: 'Voir le plan du musée', // TODO-EN
+    title: 'Page not found',
+    heading: 'This room is empty',
+    text: 'This memory has faded, or never existed. Retrace your steps.',
+    home: 'Back to home',
+    map: 'See the museum map',
   },
   verificateur: {
     navTitle: 'Le Vérificateur',
@@ -278,17 +279,17 @@ export const en: Messages = {
     } satisfies Record<Mode, string>,
   },
   status: {
-    documented: 'Documenté', // TODO-EN
-    projected: 'Projeté', // TODO-EN
-    fictional: 'Fiction', // TODO-EN
-    unverified: 'Non vérifié', // TODO-EN
+    documented: 'Documented',
+    projected: 'Projected',
+    fictional: 'Fiction',
+    unverified: 'Unverified',
   } satisfies Record<Status, string>,
   origins: {
-    'savant-fou': 'savant un peu fou', // TODO-EN
-    'concours-lepine': 'concours Lépine', // TODO-EN
-    collectif: 'collectif passionné', // TODO-EN
-    equipe: 'équipe engagée', // TODO-EN
-    'hasard-heureux': 'hasard heureux', // TODO-EN
+    'savant-fou': 'slightly mad scientist',
+    'concours-lepine': 'Lépine competition',
+    collectif: 'passionate collective',
+    equipe: 'dedicated team',
+    'hasard-heureux': 'happy accident',
   } satisfies Record<Origin, string>,
   formatDate: (iso: string) => dateFormat.format(new Date(iso)),
 };
