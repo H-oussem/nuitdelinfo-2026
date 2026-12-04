@@ -12,6 +12,7 @@ in `AGENTS.md`). Status: todo | in progress | blocked | done.
 | Bug dans la matrice | Nour | feat/bug-matrice | in progress | PR open; bonus waits for feat/data-detective on main; then the PDF | Spec: `docs/specs/bug-matrice.md`. Web only (`apps/web/src/matrice/`), no data or curl change. Steps 1–5 built (3 required glitches, report dialog, /carnet). |
 | curl-moi ça + museum data | Hedil | `feat/data-detective` (contains `feat/curl`) | ready for PR | Houssem merges the PR « curl-moi ça + Data Detective »; set `PUBLIC_URL` on Northflank BEFORE the deploy; then `node scripts/curl-check.mjs <url>` and commit `docs/curl-transcript.txt` | Levels 1–4 done, Level 3 end to end (POST `/verifier` → `/registre` → `/api/registre` → browser `/registre`); `curl-check` passes 11/11 on a local build |
 | Data Detective (enquête sur `regard-webb`) | Hedil | `feat/data-detective` | ready for PR | Same PR as curl-moi ça; then the deployed check: 3 scenarios + one decision that survives a reload | Tasks 1–6 + admin reset done; web link translated (fr/en), the enquête page itself is French only; spec `docs/specs/data-detective.md` (locked v2) |
+| Museum data (single source, Plan B) | Hedil | `fix/data-parity` | ready for PR | Houssem's agent opens the PR and merges | Museum data: two copies guarded by `apps/web/src/data/parity.test.ts`; content goes to Hedil until 04:00 |
 
 ## curl-moi ça: dependency check (task 1)
 
