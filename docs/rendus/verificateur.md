@@ -1,11 +1,11 @@
 # Le Vérificateur · Défi A2TS « Info ou intox ? »
 
-**Ce que c'est.** Le Vérificateur ({site}/verifier) est l'atelier du Musée des Mémoires du Futur. Chaque œuvre du musée porte un statut (documenté, projeté, fictionnel). Le Vérificateur applique la même exigence à n'importe quel texte. Il ne dit pas « vrai » ou « faux » : il dit quelle **preuve** le texte donne, et ce qui aiderait à le vérifier.
+**Ce que c'est.** Le Vérificateur (https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/verifier) est l'atelier du Musée des Mémoires du Futur. Chaque œuvre du musée porte un statut (documenté, projeté, fictionnel). Le Vérificateur applique la même exigence à n'importe quel texte. Il ne dit pas « vrai » ou « faux » : il dit quelle **preuve** le texte donne, et ce qui aiderait à le vérifier.
 
 **Tester en 3 minutes.**
-1. Ouvrir {site}/verifier et cliquer sur les 4 exemples : « fiable » (niveau élevé), « trompeur » (faible), « incertain » (moyen), « futur » (moyen).
+1. Ouvrir https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/verifier et cliquer sur les 4 exemples : « fiable » (niveau élevé), « trompeur » (faible), « incertain » (moyen), « futur » (moyen).
 2. Coller un texte libre.
-3. En terminal : `curl --data-urlencode "texte=..." {site}/verifier`.
+3. En terminal : `curl --data-urlencode "texte=..." https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/verifier`.
 
 **La méthode.**
 - **Des règles déterministes.** Le même texte donne toujours le même résultat.
@@ -25,4 +25,4 @@
 - Les expressions régulières ratent la négation et l'ironie.
 - C'est un barème, pas une probabilité de vérité.
 
-Présentation complète : {site}/methode.
+Présentation complète : https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/methode

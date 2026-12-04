@@ -6,7 +6,7 @@
 
 **La visite guidée.** Un parcours suit tous les fils, œuvre après œuvre, avec une barre de progression.
 
-**Accessible à tous.** Navigation entière au clavier, contrastes AA dans les trois ambiances, mouvements réduits respectés, mode hors ligne, français et anglais, et même depuis un terminal : `curl {site}` donne la visite en texte.
+**Accessible à tous.** Navigation entière au clavier, contrastes AA dans les trois ambiances, mouvements réduits respectés, mode hors ligne, français et anglais, et même depuis un terminal : `curl https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run` donne la visite en texte.
 
 **Les 5 défis intégrés.**
 - **Getlink** : La Traversée, un voyage de 3 minutes dans le tunnel, qui fonctionne sans réseau, avec un quiz en famille.

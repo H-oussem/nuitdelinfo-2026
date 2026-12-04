@@ -5,13 +5,13 @@
 **Comment le jury teste** (sous Windows : `curl.exe`)
 
 ```sh
-curl -sL --max-time 10 {site}
-curl -s {site}/salles
-curl -s {site}/expo/le-nuage
-curl -s {site}/visite
-curl -s --data-urlencode "texte=Selon une etude de 2023, 40 pour cent des etudiants utilisent une IA." {site}/verifier
-curl -s {site}/registre
-curl -s {site}/aide
+curl -sL --max-time 10 https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run
+curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/salles
+curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/expo/le-nuage
+curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/visite
+curl -s --data-urlencode "texte=Selon une etude de 2023, 40 pour cent des etudiants utilisent une IA." https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/verifier
+curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/registre
+curl -s https://p01--nuitdelinfo-2026--886fv9fqy9qm.code.run/aide
 ```
 
 **Les 4 niveaux**
